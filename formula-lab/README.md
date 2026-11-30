@@ -4,13 +4,39 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 
 | File | What it is |
 |---|---|
-| `Mosaic_Formula_Theorem_Lab_028.html` | Current lab: Alpha 001 ideas integrated |
+| `Mosaic_Formula_Theorem_Lab_029.html` | Current lab: Stage II psy engine, first batch |
+| `Mosaic_Formula_Theorem_Lab_028.html` | Alpha 001 integration, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_027.html` | Stage I consolidation, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_026.html` | Previous baseline, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_025.html` | Earlier baseline, kept unchanged |
 | `Mosaic_Project_Schematic.html` | Project schematic and stages (conceptual reference) |
 
 Open the lab from a web address (for example GitHub Pages) to use its AudioWorklet engine. Opened from disk, it falls back to the heavier compatibility engine.
+
+## 029 changes (Stage II: psy engine, batch 1)
+- **One shared psy engine**, with each preset stored as a set of settings. It covers:
+  - PolyBLEP saw, square and pulse
+  - phase reset on every trigger
+  - pitch envelopes (semitone, multiplier, sag, damped "boing", 3-octave drop, additive Hz), tape wow and flutter
+  - 2- and 3-operator FM with decaying or swelling index, hard sync and ring mod
+  - the supplied ZDF state-variable filter (LP, BP, HP and notch, saturated feedback), serial and parallel paths, formant banks
+  - shapers: tanh, wavefold, hard clip, asymmetric, atan, jivari
+  - bitcrush and downsample, comb, Karplus and dub-echo resonators
+- **Built-in 16-step sequencer.** A held note plays the preset's pattern in time with the BPM: off-beats, Euclidean, break grids and ratchets. Scales: Phrygian Dominant, Bhairav, Hungarian Minor, Locrian, Whole Tone, Chromatic, Minor Pentatonic, Lydian, natural minor. Notes are seeded, with random octaves, glides and velocity accents. Multi-layer presets can duck one layer under another.
+- **Lock psy pattern** keeps one preset's rhythm while you switch sounds. **Mutate notes** steps to a new seeded note sequence.
+- **Entries 153–161:**
+  - Laser Grid Zap
+  - 303 Acid Squelch
+  - Sub-Drop Psy-Kick
+  - Rolling K-B-B-B Low End
+  - Off-Beat Rubber Pluck
+  - Swamp Frog FM Croak
+  - Tape-Wobble Dub Chord
+  - Reese Neuro-Wobble
+  - Cosmic Radio Telemetry
+- **Each preset sets its own BPM and root.** The coefficient sets intensity (FM index and filter envelope); 0.5 plays the preset as specified.
+- **Long effects stay in Mosaic's FX bus:** reverb, chorus, phaser, ping-pong, the stem exporter and the lookahead sequencer.
+- **Filter note:** the supplied ZDF filter stays bounded at any resonance and rings for a long time above 1.0, but it doesn't truly self-oscillate.
 
 ## 028 changes (Alpha 001 integration)
 - **Cross-functional outputs.** Five new modulation destinations: gate, filter, scan (moves the target's coefficient and the harmonic-morph carrier), feedback (bounded at 0.78) and pan. The 17 original identities send Alpha 001's own field maths wherever it defines that output, and their own control curve everywhere else. Every other preset sends its control curve.
@@ -31,6 +57,8 @@ Open the lab from a web address (for example GitHub Pages) to use its AudioWorkl
 - **Mosaic styling.** Panels, headings, controls and the temporal-engine heading now match Mosaic. The 026 layout is unchanged.
 
 ## Verification
+**029:** entries 1–152 are sample-identical to 027 in all three modes. The 9 psy voices render with no NaNs, peak at the same level as the signature voices, follow their step patterns, and cost about 3–5.5% of a core each.
+
 **028:** all 152 entries are sample-identical to 027 in all three modes with the new controls at their defaults. Every new destination, carrier and Alpha variant was rendered with no NaNs and bounded peaks, and checked live in AudioWorklet.
 
 **027:** All 152 entries render offline in all three modes (Performance, Integration, Foundation) with no NaNs and no errors. Entries 1–126 are sample-identical to 026. The trajectory work is reporting only: audio is sample-identical before and after it.
