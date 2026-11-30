@@ -110,6 +110,12 @@ Open the lab from a web address (for example GitHub Pages) to use its AudioWorkl
 - **To review by ear:** 808 vs French House (both deep sub basses) and DX7 vs Kalimba (both tines).
 
 ## Integration notes (Stage III)
+- **Trial 34 (`mosaic-formula-trial-34.html`, built by `build_formula_trial.py` from the live page):** Formula as a poly source in Layer A and B, beside oscillators 1–3 and ahead of the layer's filter, envelopes and pan.
+  - **What it plays:** the 17 identities and the Foundation forms of models 18–111.
+  - **Matrix:** three destinations (Formula Coef, Depth, Level) and three sources (Formula Cycle, Beat, Wave). Cycles follow Mosaic's BPM.
+  - **Interface:** a FORMULA tab.
+  - **Checks:** static check identical outside 11 marked blocks; tier 1 699/699 sample-identical; tier 2 264/264 within Chrome's noise.
+  - **Plugin:** web only for now. The plugin ignores the formula field until the C++ port.
 - **Lab-only parts:** the Keys card and its Root header. Mosaic's own keyboard, octave/pitch controls and SEQ drive Formula's note input.
 - **Lab-only test tools:** Audition modes, Test tone, Panic and the spectral monitors. Mosaic has its own transport, scope and spectrum.
 - **Carried into Mosaic:**
