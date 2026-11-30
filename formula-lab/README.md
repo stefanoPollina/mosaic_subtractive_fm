@@ -4,7 +4,8 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 
 | File | What it is |
 |---|---|
-| `Mosaic_Formula_Theorem_Lab_030.html` | Current lab: Stage II psy library complete (44 presets) |
+| `Mosaic_Formula_Theorem_Lab_031.html` | Current lab: psy library + Alpha patches in the main list |
+| `Mosaic_Formula_Theorem_Lab_030.html` | Psy library complete, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_029.html` | Psy engine, first batch, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_028.html` | Alpha 001 integration, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_027.html` | Stage I consolidation, kept unchanged |
@@ -13,6 +14,15 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 | `Mosaic_Project_Schematic.html` | Project schematic and stages (conceptual reference) |
 
 Open the lab from a web address (for example GitHub Pages) to use its AudioWorklet engine. Opened from disk, it falls back to the heavier compatibility engine.
+
+## 031 changes
+- **Alpha 001 patches in the main preset list.** They're the "Alpha 001 patches" family (category "Patches"), after entry 196. Previous/Next and search include them, and the separate selector is gone.
+- **Acidcore Meltdown 303 reworked:**
+  - The filter-envelope decay morphs 0.25× → 1.75× over 2 bars.
+  - The cutoff sweeps ±1.1 kHz over 4 bars.
+  - tanh plus asymmetric overdrive sit after the self-oscillating filter.
+  - Its brightness moves about 1.6–2.5 kHz across the 4 bars.
+- Every other entry is sample-identical to 030 in all three modes.
 
 ## 030 changes (Stage II: psy library complete)
 - **35 more psy presets (entries 162–196), 44 in all.** Every written spec, the JSON schema example, the JSON bundle extras and the twelve new-subgenre presets: SA Psy, Morning, Cyber-Psy, Shamanic, Psy-Techno and Acidcore. Tempos and patterns follow each subgenre's rules where the JSON left them blank.
