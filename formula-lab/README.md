@@ -4,12 +4,20 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 
 | File | What it is |
 |---|---|
-| `Mosaic_Formula_Theorem_Lab_027.html` | Current lab: Stage I, consolidation |
+| `Mosaic_Formula_Theorem_Lab_028.html` | Current lab: Alpha 001 ideas integrated |
+| `Mosaic_Formula_Theorem_Lab_027.html` | Stage I consolidation, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_026.html` | Previous baseline, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_025.html` | Earlier baseline, kept unchanged |
 | `Mosaic_Project_Schematic.html` | Project schematic and stages (conceptual reference) |
 
 Open the lab from a web address (for example GitHub Pages) to use its AudioWorklet engine. Opened from disk, it falls back to the heavier compatibility engine.
+
+## 028 changes (Alpha 001 integration)
+- **Cross-functional outputs.** Five new modulation destinations: gate, filter, scan (moves the target's coefficient and the harmonic-morph carrier), feedback (bounded at 0.78) and pan. The 17 original identities send Alpha 001's own field maths wherever it defines that output, and their own control curve everywhere else. Every other preset sends its control curve.
+- **Shared inversion.** One header slider that mirrors the cycle phase (0 = off, 1 = fully inverted). It acts on anything driven by the cycle: modulators, identities and Alpha variants. Entries that run on their own clocks (most expressions, temporal formulas, signature voices) are unaffected.
+- **Carrier sources.** Harmonic morph, additive and formula-only join the waveform list. Like the existing carriers, they shape the 17 identities and blend in as depth drops below 1. Formula-only silences identity 11, which is a pure gate on the carrier.
+- **Alpha 001 identity variants.** A Variant selector (027 / alpha) on identities 1–17 plays the Alpha 001 version. Identities 1 and 12 are the same maths in both versions at depth 1, so they differ only once depth is lowered.
+- Alpha 001's front-end GUI was not used.
 
 ## 027 changes (Stage I)
 - **Names, sounds and settings realigned.** In 026, six "5-second" temporal variants had been inserted at 127–132. That shifted every signature voice's name by six. Entries 147–152 played a plain sine, and the settings and inspector text were misaligned too. Signature voices are now 127–146 (808 = 140 … Solar Aurora = 146), and the six temporal variants are 147–152, playing as temporal formulas.
@@ -18,7 +26,9 @@ Open the lab from a web address (for example GitHub Pages) to use its AudioWorkl
 - **Mosaic styling.** Panels, headings, controls and the temporal-engine heading now match Mosaic. The 026 layout is unchanged.
 
 ## Verification
-All 152 entries render offline in all three modes (Performance, Integration, Foundation) with no NaNs and no errors. Entries 1–126 are sample-identical to 026. The trajectory work is reporting only: audio is sample-identical before and after it.
+**028:** all 152 entries are sample-identical to 027 in all three modes with the new controls at their defaults. Every new destination, carrier and Alpha variant was rendered with no NaNs and bounded peaks, and checked live in AudioWorklet.
+
+**027:** All 152 entries render offline in all three modes (Performance, Integration, Foundation) with no NaNs and no errors. Entries 1–126 are sample-identical to 026. The trajectory work is reporting only: audio is sample-identical before and after it.
 
 ## Known
 - **Entry 65 (Polyrhythmic Dub Chord Stab)** is silent in Foundation mode at the default coefficient of 0.5: `max(0, sin(3πz)·sin(5πz))` = 0.
