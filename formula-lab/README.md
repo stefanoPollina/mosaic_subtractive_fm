@@ -17,6 +17,11 @@ Open the lab from a web address (for example GitHub Pages) to use its AudioWorkl
 - **Shared inversion.** One header slider that mirrors the cycle phase (0 = off, 1 = fully inverted). It acts on anything driven by the cycle: modulators, identities and Alpha variants. Entries that run on their own clocks (most expressions, temporal formulas, signature voices) are unaffected.
 - **Carrier sources.** Harmonic morph, additive and formula-only join the waveform list. Like the existing carriers, they shape the 17 identities and blend in as depth drops below 1. Formula-only silences identity 11, which is a pure gate on the carrier.
 - **Alpha 001 identity variants.** A Variant selector (027 / alpha) on identities 1–17 plays the Alpha 001 version. Identities 1 and 12 are the same maths in both versions at depth 1, so they differ only once depth is lowered.
+- **Alpha 001 patches.** A selector under the preset list loads Alpha's start-up patch (Aether on scan, Liquid Fractal generating, Echo Chamber on gate, Dub Recursion on feedback; harmonic morph, 124 BPM, A2) and an audition patch for each of the 17 identities, set up the way Alpha's "Audition alone" did. The four control-only identities (Spectral Migration, Dub Recursion, Echo Chamber, Accelerando) play over the harmonic-morph carrier, routed to filter, feedback, gate and gate. The patches sit outside the 152 entries, so no index moves.
+- **Mix: Instances / Average / Both.** Instances is the 027 behaviour, where each generator stands on its own. Average is Alpha 001's way: carrier and formula are averaged, and generators share the level. Both is an even blend. Loading a patch switches Instances to Average and leaves Both as it is.
+- **Cycle up to 1024 beats** (was 256), as in Alpha.
+- **Scan bends the FM carrier** too, as in Alpha. With nothing on scan, the FM carrier is unchanged.
+- The rack shows the Alpha name next to any identity set to the alpha variant.
 - Alpha 001's front-end GUI was not used.
 
 ## 027 changes (Stage I)
