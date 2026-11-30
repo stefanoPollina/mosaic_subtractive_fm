@@ -4,7 +4,8 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 
 | File | What it is |
 |---|---|
-| `Mosaic_Formula_Theorem_Lab_031.html` | Current lab: psy library + Alpha patches in the main list |
+| `Mosaic_Formula_Theorem_Lab_032.html` | Current lab: Mosaic styling (knobs, segmented buttons, card layout) |
+| `Mosaic_Formula_Theorem_Lab_031.html` | Psy library + Alpha patches in the main list, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_030.html` | Psy library complete, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_029.html` | Psy engine, first batch, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_028.html` | Alpha 001 integration, kept unchanged |
@@ -14,6 +15,20 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 | `Mosaic_Project_Schematic.html` | Project schematic and stages (conceptual reference) |
 
 Open the lab from a web address (for example GitHub Pages) to use its AudioWorklet engine. Opened from disk, it falls back to the heavier compatibility engine.
+
+## 032 changes (style audit: Mosaic visual language)
+- **Knobs instead of sliders.** Every continuous control now uses Mosaic's own knob: the same SVG arc, the 42 px dial, an amber mono value over a dim label.
+  - Drag up/down, with Shift for fine control; the mouse wheel and arrow keys also work.
+  - Double-click resets to the default.
+  - Cycle, cutoff and grain use a log scale.
+  - Each knob wraps the original range input, so every handler, import/export and the audio path are untouched.
+- **Segmented buttons for short choices:** Audio (On / Test / Hold / Panic), Audition, Mix, Mode, Direction, Variant, Time mode and Lock pattern. Long lists (Destination, Target, Source, Root, the library) stay dropdowns, as in Mosaic.
+- **Mosaic layout.**
+  - **Header:** a 58 px top strip with the preset ◀ ▶ bar, Export/Import, INV and VOL header knobs and BPM, plus a second strip for transport and modes.
+  - **Three columns:** Library and Keys on the left, the rack in the middle, Trajectory and the Spectral laboratory on the right.
+  - **Cards:** small amber titles, displays on top, pills (Active, Solo, Restore, Fold, ✕).
+  - **Folding:** the first instance is open and the others fold to one line with their Depth, Cycle and Level knobs.
+- **The audio engine is byte-identical to 031,** so every entry is sample-identical.
 
 ## 031 changes
 - **Alpha 001 patches in the main preset list.** They're the "Alpha 001 patches" family (category "Patches"), after entry 196. Previous/Next and search include them, and the separate selector is gone.
