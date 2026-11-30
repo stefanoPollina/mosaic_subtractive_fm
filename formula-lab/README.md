@@ -4,7 +4,8 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 
 | File | What it is |
 |---|---|
-| `Mosaic_Formula_Theorem_Lab_029.html` | Current lab: Stage II psy engine, first batch |
+| `Mosaic_Formula_Theorem_Lab_030.html` | Current lab: Stage II psy library complete (44 presets) |
+| `Mosaic_Formula_Theorem_Lab_029.html` | Psy engine, first batch, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_028.html` | Alpha 001 integration, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_027.html` | Stage I consolidation, kept unchanged |
 | `Mosaic_Formula_Theorem_Lab_026.html` | Previous baseline, kept unchanged |
@@ -12,6 +13,19 @@ A standalone laboratory for a mathematical synthesis engine, to be integrated in
 | `Mosaic_Project_Schematic.html` | Project schematic and stages (conceptual reference) |
 
 Open the lab from a web address (for example GitHub Pages) to use its AudioWorklet engine. Opened from disk, it falls back to the heavier compatibility engine.
+
+## 030 changes (Stage II: psy library complete)
+- **35 more psy presets (entries 162–196), 44 in all.** Every written spec, the JSON schema example, the JSON bundle extras and the twelve new-subgenre presets: SA Psy, Morning, Cyber-Psy, Shamanic, Psy-Techno and Acidcore. Tempos and patterns follow each subgenre's rules where the JSON left them blank.
+- **Two left out as too similar, measured** by average spectrum and by time–frequency shape over the first 250 ms against every other entry. Both pairs fell well inside the closest 5%:
+  - **Goa Acid Ribbon** sounds like the 303 Acid Squelch.
+  - **Hollow Wood Kalimba** sounds like the Forest Organic Woody Pluck.
+- **Every other suspected overlap measured as clearly different:** Psy-Kick vs both 808s, Swarm and Brass vs both supersaws, the bells vs the DX7 and glass bells, the sitar vs the existing sitars.
+- **Engine additions, stored per preset (no new controls):**
+  - **Self-oscillating filter mode** for resonance above 1.0, used by the Acidcore Meltdown and the Whistle. Negative damping is limited by tanh, so the filter sings on its own and stays bounded.
+  - Smoothed trance-gate mask
+  - Legato glides
+  - Per-step resonance jitter
+- **Effects left to Mosaic's FX bus:** chorus (Euphoria, Brass, Sitar), phaser (Theremin, Nebula) and halls (Temple Bell).
 
 ## 029 changes (Stage II: psy engine, batch 1)
 - **One shared psy engine**, with each preset stored as a set of settings. It covers:
@@ -57,6 +71,8 @@ Open the lab from a web address (for example GitHub Pages) to use its AudioWorkl
 - **Mosaic styling.** Panels, headings, controls and the temporal-engine heading now match Mosaic. The 026 layout is unchanged.
 
 ## Verification
+**030:** entries 1–152 are sample-identical to 027 and entries 153–161 to 029, in all three modes. All 35 new presets render with no NaNs, peak level-matched, follow their patterns, and cost at most 7.6% of a core each.
+
 **029:** entries 1–152 are sample-identical to 027 in all three modes. The 9 psy voices render with no NaNs, peak at the same level as the signature voices, follow their step patterns, and cost about 3–5.5% of a core each.
 
 **028:** all 152 entries are sample-identical to 027 in all three modes with the new controls at their defaults. Every new destination, carrier and Alpha variant was rendered with no NaNs and bounded peaks, and checked live in AudioWorklet.
