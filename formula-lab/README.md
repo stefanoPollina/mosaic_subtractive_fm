@@ -109,6 +109,15 @@ Open the lab from a web address (for example GitHub Pages) to use its AudioWorkl
 - **Entries 122–126** use hand-written revised models in Performance and Integration modes. Macro and grain don't drive them; the trajectory shows their own beat-locked cycles.
 - **To review by ear:** 808 vs French House (both deep sub basses) and DX7 vs Kalimba (both tines).
 
+## Integration notes (Stage III)
+- **Lab-only parts:** the Keys card and its Root header. Mosaic's own keyboard, octave/pitch controls and SEQ drive Formula's note input.
+- **Lab-only test tools:** Audition modes, Test tone, Panic and the spectral monitors. Mosaic has its own transport, scope and spectrum.
+- **Carried into Mosaic:**
+  - the library and presets, including the Alpha 001 patches and the psy engine
+  - the instance cards (knobs, segmented buttons, folding)
+  - the trajectory display
+  - Lock pattern / Mutate
+
 ## Next
 - **Stage II:** expand the library.
 - **Before Stage III:** a test harness proving Mosaic's engine output is bit-identical with Formula switched off.
