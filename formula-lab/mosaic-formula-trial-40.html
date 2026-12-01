@@ -20973,15 +20973,15 @@ function draw(){requestAnimationFrame(draw);if(!on||!cv||!cv.offsetParent)return
  if(motion){let f=hz();while(f<220)f*=2;while(f>=440)f/=2;offset+=(f/220)*0.035}
  const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.max(10,Math.round(r.width*dpr)),Hh=Math.max(10,Math.round(r.height*dpr));if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh}
  {const k=JSON.stringify(harm())+lastNote+scan()+(S()&&S().octave)+fi;if(k!==seen){seen=k;paint()}}
- const g=cv.getContext('2d'),cy=Hh/2,sy=Hh*.34,cyc=2;
+ const g=cv.getContext('2d'),cy=Hh/2,sy=Hh*.32,cyc=2;
  g.fillStyle='#090a0c';g.fillRect(0,0,W,Hh);g.strokeStyle='#1a1e26';g.lineWidth=1;g.beginPath();for(let i=1;i<COLS;i++){const x=Math.round(i*W/COLS)+.5;g.moveTo(x,0);g.lineTo(x,Hh)}for(let j=1;j<ROWS;j++){const y=Math.round(j*Hh/ROWS)+.5;g.moveTo(0,y);g.lineTo(W,y)}g.stroke();
  g.strokeStyle='#2f3540';g.lineWidth=1.5;g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.stroke();
  const step=2*dpr;
  {const kk=JSON.stringify(harm())+scan();if(kk!==tabsKey){tabsKey=kk;const{F,i,t}=pos();T={frames:F.map(f=>table(expC(f))),comp:table(mix().c),parts:[]};for(let n=1;n<=N;n++){const pa=expC(F[i],n),pb=expC(F[i+1],n),c=lerpC(pa,pb,t);let any=false;for(let h=1;h<=M;h++)if(c[0][h]||c[1][h]){any=true;break}T.parts[n]=any?table(c):null}}}
  const at=(tb,x)=>{let th=(x/W*cyc*Math.PI*2-offset)%(Math.PI*2);if(th<0)th+=Math.PI*2;return tb[Math.floor(th/(Math.PI*2)*TL)%TL]};
  g.lineWidth=1*dpr;T.frames.forEach((tb,i)=>{g.strokeStyle=i===fi?'rgba(230,235,244,.30)':'rgba(160,165,175,.16)';g.beginPath();for(let x=0;x<=W;x+=step){const y=cy-at(tb,x)*sy;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()});
- if(ghosts)for(let n=1;n<=N;n++){const tb=T.parts[n];if(!tb)continue;const hl=hot===n||(!hot&&sel+1===n&&false);g.strokeStyle=hot===n?`hsl(${(n*32)%360},75%,62%)`:`hsla(${(n*32)%360},75%,60%,${hot?.12:.28})`;g.lineWidth=(hot===n?2.4:1.25)*dpr;g.beginPath();for(let x=0;x<=W;x+=step){const y=cy-at(tb,x)*sy;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
- g.strokeStyle='#e2a84a';g.lineWidth=3*dpr;g.lineJoin='round';g.beginPath();const lim=cy-4*dpr,kq=lim*.9;
+ if(ghosts)for(let n=1;n<=N;n++){const tb=T.parts[n];if(!tb)continue;const hl=hot===n||(!hot&&sel+1===n&&false);g.strokeStyle=hot===n?`hsl(${(n*42)%360},75%,62%)`:`hsla(${(n*42)%360},75%,60%,${hot?.12:.32})`;g.lineWidth=(hot===n?2.4:1.25)*dpr;g.beginPath();for(let x=0;x<=W;x+=step){const y=cy-at(tb,x)*sy;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ g.strokeStyle='#e2a84a';g.lineWidth=2.5*dpr;g.lineJoin='round';g.beginPath();const lim=cy-4*dpr,kq=lim*.9;
  for(let x=0;x<=W;x+=dpr){let d=at(T.comp,x)*sy;if(Math.abs(d)>kq)d=Math.sign(d)*(kq+(lim-kq)*Math.tanh((Math.abs(d)-kq)/(lim-kq)));x?g.lineTo(x,cy-d):g.moveTo(x,cy-d)}g.stroke()}
 const iv=setInterval(()=>{try{if(build())clearInterval(iv)}catch(e){clearInterval(iv);console.error('WAVE harmonics:',e)}},300);
 })();</script><!--}F--><!--F{--><script id="switch-steady">(function(){function fix(){for(const s of document.querySelectorAll('.switch')){if(s.dataset.steady)continue;const t=s.textContent.trim();if(t==='ON'||t==='OFF'){s.dataset.steady='1';s.style.minWidth='43px'}}}document.addEventListener('click',()=>setTimeout(fix,0),true);window.addEventListener('load',()=>setTimeout(fix,500));setTimeout(fix,1500)})();</script><!--}F--><script id="user-safety">
