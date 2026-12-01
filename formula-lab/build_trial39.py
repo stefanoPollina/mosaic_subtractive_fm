@@ -1,0 +1,105 @@
+"""Trial 39 (built on trial 38): trial 36 plus a Fourier harmonic editor in WAVE (from the user's Fourier Synthesizer Engine file).
+The editor writes a WAVE table (FOURIER · Harmonic Draw); frames A and B morph along WAVE's SCAN.
+Every addition is inside Formula markers, so the live page is unchanged outside them.
+usage: python3 build_trial37.py <live index.html> <lab032.html> <lab worklet js> <lab meta json> <out html>
+"""
+import subprocess, sys
+live, labhtml, labw, labmeta, out = sys.argv[1:6]
+subprocess.run(['python3', '/tmp/mh/w39/b36.py', live, labhtml, labw, labmeta, '/tmp/mh/w39/_t36.html'], check=True, capture_output=True)
+s = open('/tmp/mh/w39/_t36.html', encoding='utf8').read()
+
+def R(a, b, n=1):
+    global s
+    c = s.count(a); assert c == n, (a[:80], c); s = s.replace(a, b)
+
+# 1. a WAVE engine for drawn harmonics: level and phase per harmonic, frame A to frame B along the scan position
+R("const E={};", "const E={};/*F{*/E.fourier=(p,m)=>{const F=(p&&p.F&&p.F.length)?p.F:[(p&&p.A)||{},(p&&p.B)||{}],K=F.length,x=Math.max(0,Math.min(1,m))*(K-1),i=Math.min(K-2,Math.floor(x)),t=K>1?x-i:0,a=F[Math.max(0,i)]||{},b=F[Math.min(K-1,i+1)]||{},n=Math.min(MAXH,Math.max((a.a||[]).length,(b.a||[]).length)),A=new Float64Array(n+2),P=new Float64Array(n+2);for(let h=1;h<=n;h++){const aa=+(a.a||[])[h-1]||0,ab=+(b.a||[])[h-1]||0,pa=+(a.p||[])[h-1]||0,pb=+(b.p||[])[h-1]||0;A[h]=aa+(ab-aa)*t;P[h]=pa+(pb-pa)*t}let any=false;for(let h=1;h<=n;h++)if(A[h])any=true;if(!any)A[1]=1e-9;return fromHarmonics(A,P)};/*}F*/")
+# 2. the harmonics are saved with WAVE's settings (and so with each Mosaic preset)
+R("fmRatio:2,motion:null};", "fmRatio:2,motion:null/*F{*/,harm:null/*}F*/};")
+R("const waveSignature=()=>JSON.stringify([S.table,S.scan,S.M1,S.M2,S.M3,S.M4]);",
+  "const waveSignature=()=>JSON.stringify([S.table,S.scan,S.M1,S.M2,S.M3,S.M4/*F{*/,S.table==='FOURIER'?S.harm:0/*}F*/]);")
+# 3. the table itself, added after the starter presets are made (so no new preset appears)
+R("root.__WT_STARTER_NAMES=new Set(starters.map(s=>s.name));",
+  "root.__WT_STARTER_NAMES=new Set(starters.map(s=>s.name));/*F{*/{const HD=n=>({a:Array.from({length:16},(_,i)=>n==='sq'?((i+1)%2?1/(i+1):0):1/(i+1)),p:Array(16).fill(0)});root.__WT_HARM_DEFAULT={F:[HD('saw'),HD('sq')]};const def={id:'FOURIER',name:'Harmonic Draw',bank:'Fourier',category:'Fourier',engine:'fourier',align:false,frames:64};Object.defineProperty(def,'params',{enumerable:true,get(){return S.harm||root.__WT_HARM_DEFAULT}});BANKJSON.tables.push(def);bank.byId.FOURIER=def}/*}F*/")
+R("function syncUI(){if(!page)return;",
+  "/*F{*/root.__WT_H={S,changed(){save();commit('harm');dirty=fallDirty=true;rebuildSoon()}};/*}F*/function syncUI(){if(!page)return;")
+
+# 4. the editor on the WAVE page
+UI = r"""<!--F{--><script id="wave-harmonics">/* WAVE · HARMONICS: the Fourier Synthesizer Engine as a WAVE table editor, shown as a second view inside WAVE's visual window. */
+(function(){
+const N=16,COLS=12,ROWS=8,MAXF=8,L='ABCDEFGH';let lastNote=null;
+{const P=Engine.prototype,o=P.noteOn;P.noteOn=function(id,note){if(Number.isFinite(note))lastNote=note;return o.apply(this,arguments)}}
+const H=()=>window.__WT_H,S=()=>H()&&H().S,clone=o=>JSON.parse(JSON.stringify(o));
+const SHAPES={sine:n=>[n===1?1:0,0],square:n=>[n%2?1/n:0,0],sawtooth:n=>[1/n,0],triangle:n=>[n%2?1/(n*n):0,((n-1)/2)%2===1?Math.PI:0],organ:n=>[[1,2,3,4,6,8].includes(n)?.8/Math.sqrt(n):0,0],none:()=>[0,0]};
+let seen='',fi=0,on=false,ghosts=true,motion=true,hot=0,offset=0,root=null,cv=null,tabs=null;
+function harm(){const s=S();if(!s.harm)s.harm=clone(window.__WT_HARM_DEFAULT);const h=s.harm;if(!Array.isArray(h.F)){h.F=[h.A||clone(window.__WT_HARM_DEFAULT.F[0]),h.B||clone(window.__WT_HARM_DEFAULT.F[1])];delete h.A;delete h.B}for(const f of h.F){f.a=f.a||[];f.p=f.p||[];for(let i=0;i<N;i++){f.a[i]=+f.a[i]||0;f.p[i]=+f.p[i]||0}}if(fi>=h.F.length)fi=h.F.length-1;return h}
+function hz(){const s=S(),n=lastNote==null?57:lastNote;return 440*Math.pow(2,(n+((s&&s.octave)||0)*12-69)/12)}
+function scan(){const s=S();return Math.max(0,Math.min(1,+(s&&s.scan)||0))}
+function mix(){const F=harm().F,K=F.length,x=scan()*(K-1),i=Math.min(K-2,Math.floor(x)),t=x-i,a=F[i],b=F[i+1],A=new Float64Array(N+1),P=new Float64Array(N+1);for(let n=1;n<=N;n++){A[n]=a.a[n-1]+(b.a[n-1]-a.a[n-1])*t;P[n]=a.p[n-1]+(b.p[n-1]-a.p[n-1])*t}return{A,P}}
+function useTable(){const sel=document.getElementById('wt-table');if(sel&&sel.value!=='FOURIER'){sel.value='FOURIER';sel.dispatchEvent(new Event('change'))}}
+function setScan(v){const sc=document.getElementById('wt-scan');if(sc){sc.value=v;sc.dispatchEvent(new Event('input'))}}
+function changed(){useTable();H().changed();paint()}
+function clearShape(){for(const y of root.querySelectorAll('[data-shape]'))y.classList.remove('on')}
+function shape(k){const f=harm().F[fi];for(let n=1;n<=N;n++){const[a,p]=SHAPES[k](n);f.a[n-1]=a;f.p[n-1]=p}for(const b of root.querySelectorAll('[data-shape]'))b.classList.toggle('on',b.dataset.shape===k);changed()}
+function readouts(){const{A,P}=mix();let sq=0;const terms=[];for(let n=1;n<=N;n++){const a=A[n];if(a>0.005){sq+=a*a;const deg=Math.round(P[n]*180/Math.PI);terms.push(a.toFixed(2)+'·sin('+(n===1?'ωt':n+'ωt')+(deg?' + '+deg+'°':'')+')')}}const rms=Math.sqrt(.5*sq);root.querySelector('#wh-rms').textContent=rms.toFixed(3);root.querySelector('#wh-db').textContent='('+(rms>1e-4?(20*Math.log10(rms)).toFixed(1):'−∞')+' dBFS)';root.querySelector('#wh-series').textContent=terms.length?'y(t) = '+terms.join(' + '):'y(t) = 0'}
+function frames(){const F=harm().F,K=F.length,box=root.querySelector('#wh-frames');let html='';for(let i=0;i<K;i++)html+=`<button type="button" data-frame="${i}" class="${i===fi?'on':''}" title="Edit frame ${L[i]} (scan ${(K>1?i/(K-1):0).toFixed(2)})">${L[i]}</button>`;box.innerHTML=html;root.querySelector('#wh-add').disabled=K>=MAXF;root.querySelector('#wh-del').disabled=K<=2;root.querySelector('#wh-span').textContent='SCAN '+L[0]+'→'+L[K-1]}
+function paint(){if(!root)return;readouts();frames();const f=harm().F[fi],base=hz();
+ root.querySelectorAll('.wh-card').forEach((c,i)=>{const a=f.a[i],p=f.p[i];c.querySelector('[data-k=a]').value=a;c.querySelector('[data-k=p]').value=p;c.querySelector('.wh-av').textContent=a.toFixed(2);c.querySelector('.wh-pv').textContent=Math.round(p*180/Math.PI)+'°';c.querySelector('.wh-hz').textContent=Math.round(base*(i+1))+' Hz'});
+ root.querySelector('#wh-ghost').classList.toggle('on',ghosts);root.querySelector('#wh-motion').classList.toggle('on',motion);
+ root.querySelector('#wh-morph').value=scan();root.querySelector('#wh-morph-v').textContent=scan().toFixed(2)}
+function place(){const vis=root.parentNode,w=document.getElementById('wt-wave');if(!vis||!w)return;const vr=vis.getBoundingClientRect(),wr=w.getBoundingClientRect();root.style.top=Math.round(wr.top-vr.top)+'px'}
+function show(v){on=v;root.hidden=!on;for(const t of tabs.children)t.classList.toggle('on',(t.dataset.v==='1')===on);if(on){place();const s=S();useTable();if(s&&!s.on){const b=document.getElementById('wt-on');if(b)b.click()}paint()}}
+function build(){const vis=document.querySelector('.page-wt .wtp-vis'),w=document.getElementById('wt-wave');if(!vis||!w||!H())return false;
+ if(getComputedStyle(vis).position==='static')vis.style.position='relative';
+ tabs=document.createElement('div');tabs.className='wh-tabs';tabs.innerHTML='<button type="button" data-v="0" class="on" title="WAVE scope, spectrum and landscape">SCOPE · LANDSCAPE</button><button type="button" data-v="1" id="wt-harm" title="Fourier harmonic editor in this window. Plays through WAVE.">HARMONICS</button>';vis.appendChild(tabs);for(const t of tabs.children)t.onclick=()=>show(t.dataset.v==='1');
+ root=document.createElement('div');root.className='wh';root.hidden=true;vis.appendChild(root);
+ let cards='';for(let n=1;n<=N;n++)cards+=`<div class="wh-card" data-n="${n}"><div class="wh-top"><b>H${n}</b><span class="wh-hz"></span></div><div class="wh-lab"><span>LEVEL</span><span class="wh-av"></span></div><input type="range" min="0" max="1" step="0.01" data-k="a" aria-label="Harmonic ${n} level"><div class="wh-lab"><span>PHASE</span><span class="wh-pv"></span></div><input type="range" min="0" max="6.28318" step="0.01" data-k="p" aria-label="Harmonic ${n} phase"></div>`;
+ root.innerHTML=`<div class="wh-bar"><button id="wh-ghost" type="button" title="Show each harmonic as its own wave">SHOW HARMONICS</button><button id="wh-motion" type="button" title="Waves travel at the speed of the note">MOTION</button><span class="wh-sp"></span><span class="wh-l">FRAMES</span><span class="wh-seg" id="wh-frames"></span><button type="button" id="wh-add" title="Add a frame after this one (a copy of it), up to 8">+</button><button type="button" id="wh-del" title="Remove this frame (at least 2 stay)">−</button><span class="wh-l" id="wh-span">SCAN A→B</span><input id="wh-morph" type="range" min="0" max="1" step="0.001" aria-label="Scan across the frames (WAVE scan position)"><b id="wh-morph-v"></b></div>
+ <canvas id="wh-scope" aria-label="Harmonics layered and their sum"></canvas>
+ <div class="wh-read"><span><i>WAVE ENERGY (RMS)</i> <b id="wh-rms">0.000</b> <em id="wh-db">(−∞ dBFS)</em></span><span class="wh-ser"><i>SERIES</i> <code id="wh-series">y(t) = 0</code></span></div>
+ <div class="wh-bar"><span class="wh-l">START</span><span class="wh-seg"><button type="button" data-shape="sine">SINE</button><button type="button" data-shape="square">SQUARE</button><button type="button" data-shape="sawtooth">SAW</button><button type="button" data-shape="triangle">TRI</button><button type="button" data-shape="organ">ORGAN</button></span><button type="button" class="wh-clear" data-shape="none">CLEAR</button><span class="wh-sp"></span><small>Plays through WAVE: keys, SEQ, filter, envelopes and FX</small></div>
+ <div class="wh-grid">${cards}</div>`;
+ cv=root.querySelector('#wh-scope');
+ root.querySelector('#wh-ghost').onclick=()=>{ghosts=!ghosts;paint()};root.querySelector('#wh-motion').onclick=()=>{motion=!motion;paint()};
+ root.querySelector('#wh-frames').onclick=e=>{const b=e.target.closest('[data-frame]');if(!b)return;fi=+b.dataset.frame;clearShape();const K=harm().F.length;setScan(K>1?fi/(K-1):0);paint()};
+ root.querySelector('#wh-add').onclick=()=>{const F=harm().F;if(F.length>=MAXF)return;F.splice(fi+1,0,clone(F[fi]));fi++;clearShape();changed();setScan(fi/(F.length-1))};
+ root.querySelector('#wh-del').onclick=()=>{const F=harm().F;if(F.length<=2)return;F.splice(fi,1);fi=Math.min(fi,F.length-1);clearShape();changed();setScan(fi/(F.length-1))};
+ for(const x of root.querySelectorAll('[data-shape]'))x.onclick=()=>shape(x.dataset.shape);
+ root.querySelector('#wh-morph').oninput=e=>{useTable();setScan(e.target.value);paint()};
+ root.querySelectorAll('.wh-card').forEach((c,i)=>{c.onmouseenter=()=>{hot=i+1;c.classList.add('hot')};c.onmouseleave=()=>{hot=0;c.classList.remove('hot')};
+  c.oninput=e=>{const k=e.target.dataset.k;if(!k)return;harm().F[fi][k][i]=+e.target.value;clearShape();changed()}});
+ window.addEventListener('resize',()=>{if(on)place()});
+ const st=document.createElement('style');st.textContent=`
+.page-wt .wtp-head{box-shadow:0 0 0 8px #0e0f11,0 -14px 0 8px #0e0f11}
+.wh-tabs{position:absolute;top:5px;right:10px;display:flex;gap:3px;z-index:3}
+.wh-tabs button,.wh-bar>button,.wh-seg button{background:#18191b;color:var(--dim);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:2px 8px;font:inherit;font-size:9px;letter-spacing:.1em;line-height:14px;cursor:pointer}
+.wh-tabs button.on,.wh-bar>button.on,.wh-seg button.on{background:var(--accent,#e2a84a);color:var(--accent-ink,#2a1c08);border-color:var(--accent,#e2a84a)}
+.wh-bar>button:disabled{opacity:.35;cursor:default}
+.wh{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;background:var(--panel,#111214);display:flex;flex-direction:column;gap:6px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3d42 transparent}.wh[hidden]{display:none}
+.wh-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wh-sp{flex:1}.wh-l{font-size:9px;letter-spacing:.14em;color:var(--dim)}.wh-seg{display:inline-flex;gap:3px}
+.wh .wh-clear{color:#e07a7a;border-color:#6b2c2c}.wh .wh-clear:hover{background:#6b2c2c;color:#fff}.wh small{color:var(--dim);font-size:9px}
+#wh-morph{width:110px;accent-color:var(--accent,#e2a84a)}#wh-morph-v{font:10px var(--mono,monospace);color:var(--accent,#e2a84a);min-width:30px}
+#wh-scope{width:100%;height:200px;flex:none;display:block;background:#090a0c;border:1px solid #232831;border-radius:4px}
+.wh-read{display:flex;gap:18px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:#0c0d0f;font:10px var(--mono,monospace);white-space:nowrap}.wh-read i{font-style:normal;color:var(--dim);letter-spacing:.1em;font-size:9px;font-family:var(--font,sans-serif)}.wh-read b{color:#6ee0d2}.wh-read em{font-style:normal;color:var(--dim)}.wh-ser{flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}.wh-ser code{color:var(--accent,#e2a84a);font:inherit}
+.wh-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.wh-card{background:#0c0d0f;border:1px solid var(--line);border-radius:4px;padding:5px 7px 7px}.wh-card.hot{border-color:var(--accent,#e2a84a)}
+.wh-top{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em}.wh-top b{color:var(--accent,#e2a84a)}.wh-hz{color:var(--dim)}
+.wh-lab{display:flex;justify-content:space-between;margin-top:5px;font-size:8px;letter-spacing:.12em;color:var(--dim)}.wh-lab span:last-child{font-family:var(--mono,monospace);color:var(--text)}
+.wh-card input{display:block;width:100%;margin:2px 0 0;accent-color:var(--accent,#e2a84a);height:14px}`;
+ document.head.appendChild(st);requestAnimationFrame(draw);return true}
+function draw(){requestAnimationFrame(draw);if(!on||!cv||!cv.offsetParent)return;
+ if(motion){let f=hz();while(f<220)f*=2;while(f>=440)f/=2;offset+=(f/220)*0.035}
+ const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.max(10,Math.round(r.width*dpr)),Hh=Math.max(10,Math.round(r.height*dpr));if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh}
+ {const k=JSON.stringify(harm())+lastNote+scan()+(S()&&S().octave)+fi;if(k!==seen){seen=k;paint()}}
+ const g=cv.getContext('2d'),cy=Hh/2,sy=Hh*.34,cyc=2,{A,P}=mix();
+ g.fillStyle='#090a0c';g.fillRect(0,0,W,Hh);g.strokeStyle='#1a1e26';g.lineWidth=1;g.beginPath();for(let i=1;i<COLS;i++){const x=Math.round(i*W/COLS)+.5;g.moveTo(x,0);g.lineTo(x,Hh)}for(let j=1;j<ROWS;j++){const y=Math.round(j*Hh/ROWS)+.5;g.moveTo(0,y);g.lineTo(W,y)}g.stroke();
+ g.strokeStyle='#2f3540';g.lineWidth=1.5;g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.stroke();
+ const step=2*dpr;
+ if(ghosts)for(let n=1;n<=N;n++){if(A[n]<=.005)continue;const hl=hot===n;g.strokeStyle=hl?`hsl(${(n*32)%360},75%,62%)`:`hsla(${(n*32)%360},75%,60%,${hot?.12:.28})`;g.lineWidth=(hl?2.4:1.25)*dpr;g.beginPath();for(let x=0;x<=W;x+=step){const t=x/W*cyc*Math.PI*2,y=cy-A[n]*Math.sin(n*t+P[n]-n*offset)*sy;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ g.strokeStyle='#e2a84a';g.lineWidth=3*dpr;g.lineJoin='round';g.beginPath();const lim=cy-4*dpr,kk=lim*.9;
+ for(let x=0;x<=W;x+=dpr){const t=x/W*cyc*Math.PI*2;let v=0;for(let n=1;n<=N;n++)if(A[n])v+=A[n]*Math.sin(n*t+P[n]-n*offset);let d=v*sy;if(Math.abs(d)>kk)d=Math.sign(d)*(kk+(lim-kk)*Math.tanh((Math.abs(d)-kk)/(lim-kk)));x?g.lineTo(x,cy-d):g.moveTo(x,cy-d)}g.stroke()}
+const iv=setInterval(()=>{try{if(build())clearInterval(iv)}catch(e){clearInterval(iv);console.error('WAVE harmonics:',e)}},300);
+})();</script><!--}F-->"""
+R('<script id="user-safety">', UI + '<script id="user-safety">')
+open(out, 'w', encoding='utf8').write(s)
+print('built', out, len(s))
