@@ -12,7 +12,7 @@
 'use strict';
 
 const N = 16, WS = ['sine', 'tri', 'square', 'saw'], WN = { sine: 'SIN', tri: 'TRI', square: 'SQR', saw: 'SAW' };
-const LETTERS = 'ABCDEFGH', TAU = Math.PI * 2;
+const LETTERS = 'ABCDEFGH', MAXF = 8, TAU = Math.PI * 2;
 
 /* ---------- 1. sound ---------- */
 
@@ -304,11 +304,20 @@ function slotsPaint() {
 }
 function framesPaint() {
   const F = src().F, K = F.length, box = el.querySelector('#wh-edit');
-  if (box.childElementCount !== K) box.innerHTML = F.map((_, i) => `<button type="button" data-frame="${i}" title="Edit frame ${LETTERS[i]} (and hear it: morph moves to ${(K > 1 ? i / (K - 1) : 0).toFixed(2)})">${LETTERS[i]}</button>`).join('');
-  box.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === fi));
+  if (box.childElementCount !== K) box.innerHTML = F.map((_, i) => `<button type="button" class="wh-fr" data-frame="${i}" title="Edit frame ${LETTERS[i]} (and hear it: morph moves to ${(K > 1 ? i / (K - 1) : 0).toFixed(2)})"><canvas width="40" height="16"></canvas>${LETTERS[i]}</button>`).join('');
+  box.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === fi); thumb(b.firstChild, F[i], i === fi); });
+  el.querySelector('#wh-add').disabled = K >= MAXF; el.querySelector('#wh-del').disabled = K <= 2;
+  el.querySelector('#wh-tbl').textContent = 'TABLE ' + LETTERS[K - 1]; el.querySelector('#wh-morphl').textContent = 'MORPH ' + LETTERS[0] + '→' + LETTERS[K - 1];
   const sa = el.querySelector('#wh-ta'), sb = el.querySelector('#wh-tb');
   sa.value = F[0].src || ''; sb.value = F[K - 1].src || '';
   el.querySelector('#wh-morph').value = scan(); el.querySelector('#wh-morph-v').textContent = Math.round(scan() * 100) + '%';
+}
+function thumb(c, f, lit) {
+  const g = c.getContext('2d'), W = c.width, Hh = c.height, tb = table(expC(f, M)); let pk = 1e-6;
+  for (const v of tb) pk = Math.max(pk, Math.abs(v));
+  g.clearRect(0, 0, W, Hh); g.strokeStyle = lit ? '#2a1c08' : '#e2a84a'; g.lineWidth = 1.2; g.beginPath();
+  for (let x = 0; x <= W; x++) { const y = Hh / 2 - tb[Math.floor(x / W * (TL - 1))] / pk * (Hh / 2 - 2); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke();
 }
 function lfoPaint() {
   if (!el) return; const L = lfoCfg();
@@ -425,7 +434,7 @@ const CSS = `
 #wh-waves button{padding:1px 0;font-size:8px}#wh-waves button.alt{color:#e9edf3;border-color:#5a6170}
 #wh-phases span{display:block;text-align:center;font:9px var(--mono,monospace);color:#7d828b;border:1px solid #23272e;border-radius:3px;padding:1px 0;cursor:ns-resize;user-select:none;touch-action:none}
 #wh-phases span.alt{color:#e2a84a}#wh-waves button.hot,#wh-phases span.hot{border-color:var(--accent,#e2a84a)}
-.wh-g{display:inline-flex;align-items:center;gap:6px}.wh-g:has(#wh-morph){flex:1;min-width:150px}.wh-row{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:22px}`;
+.wh-g{display:inline-flex;align-items:center;gap:6px}.wh-g:has(#wh-morph){flex:1;min-width:150px}.wh-fr{display:inline-flex;align-items:center;gap:3px;padding:1px 5px!important}.wh-fr canvas{width:40px;height:16px;display:block}.wh button:disabled{opacity:.35;cursor:default}.wh-row{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:22px}`;
 
 function build() {
   const vis = document.querySelector('.page-wt .wtp-vis'), w = document.getElementById('wt-wave');
@@ -442,7 +451,7 @@ function build() {
   <button id="wh-ghost" type="button" title="Show each harmonic as its own wave">GHOSTS</button><button id="wh-motion" type="button" title="Waves travel at a speed set by F0 (off = freeze)">MOTION</button><button id="wh-grid" type="button" title="Reference graticule">GRID</button>
   <span class="wh-seg" id="wh-spd"><button type="button" data-s="1" class="on" title="H1 moves at 1x, H2 at 2x, H3 at 3x… n·(t + offset); the summed wave stays locked">STAGGER</button><button type="button" data-s="0" title="All layers travel together with the summed wave">LOCKED</button></span>
   <span class="wh-seg" id="wh-cyc" title="Cycles shown"><button type="button" data-c="1">1</button><button type="button" data-c="2" class="on">2</button><button type="button" data-c="4">4</button></span>
-  <span class="wh-l">SPEED</span><input id="wh-speed" type="range" min="0.1" max="2" step="0.1" value="1" aria-label="Scope speed"><b id="wh-speed-v" class="wh-v">1.0×</b></div>
+  <span class="wh-l">SPEED</span><input id="wh-speed" type="range" min="0" max="2" step="0.1" value="1" aria-label="Scope speed"><b id="wh-speed-v" class="wh-v">1.0×</b></div>
  <div class="wh-ov wh-tr">F0 <span id="wh-f0tag"></span></div>
  <div class="wh-ov wh-bl"><span>RMS <b id="wh-rms">0.000</b> <em id="wh-db">(−∞ dBFS)</em></span><span>PEAK <b id="wh-peak">0.000</b></span><span>CREST <b id="wh-crest">—</b></span></div>
  <div class="wh-ov wh-br" id="wh-where"></div>
@@ -451,10 +460,10 @@ function build() {
  <canvas id="wh-bars" aria-label="Slot levels: drag to draw, mouse wheel for fine steps"></canvas>
  <div class="wh-row16" id="wh-waves">${cols(n => `<button type="button" data-n="${n}" title="H${n} waveform: click for next, shift-click for previous">SIN</button>`)}</div>
  <div class="wh-row16" id="wh-phases">${cols(n => `<span data-n="${n}" title="H${n} phase: drag up/down or mouse wheel (shift = 1°); double-click for 0°">0°</span>`)}</div></div>
-<div class="wh-row"><span class="wh-l">EDIT</span><span class="wh-seg" id="wh-edit"></span><span class="wh-sep"></span>
+<div class="wh-row"><span class="wh-l">EDIT</span><span class="wh-seg" id="wh-edit"></span><button type="button" id="wh-add" title="Add a frame after this one (a copy of it), up to 8">+ FRAME</button><button type="button" id="wh-del" title="Remove this frame (at least 2 stay)">− FRAME</button><span class="wh-sep"></span>
  <span class="wh-g"><span class="wh-l">TABLE A</span><select id="wh-ta" aria-label="Table A">${opts()}</select></span>
- <span class="wh-g"><span class="wh-l">MORPH</span><input id="wh-morph" type="range" min="0" max="1" step="0.001" aria-label="WT morph A to B (WAVE scan)"><b id="wh-morph-v" class="wh-v">50%</b></span>
- <span class="wh-g"><span class="wh-l">TABLE B</span><select id="wh-tb" aria-label="Table B">${opts()}</select></span></div>
+ <span class="wh-g"><span class="wh-l" id="wh-morphl">MORPH</span><input id="wh-morph" type="range" min="0" max="1" step="0.001" aria-label="WT morph A to B (WAVE scan)"><b id="wh-morph-v" class="wh-v">50%</b></span>
+ <span class="wh-g"><span class="wh-l" id="wh-tbl">TABLE B</span><select id="wh-tb" aria-label="Table B">${opts()}</select></span></div>
 <div class="wh-row"><button type="button" id="wh-lfo" title="LFO moves the morph around its set position">LFO</button>
  <span class="wh-seg"><button type="button" data-lfo="sine">SIN</button><button type="button" data-lfo="tri">TRI</button><button type="button" data-lfo="ramp">RAMP</button><button type="button" data-lfo="random">S&amp;H</button></span>
  <span class="wh-g"><span class="wh-l">RATE</span><input id="wh-lrate" type="range" min="0.05" max="8" step="0.05" aria-label="LFO rate"><b id="wh-lrate-v" class="wh-v"></b></span>
@@ -504,6 +513,8 @@ function build() {
 
   // frames, tables, morph
   q('#wh-edit').onclick = e => { const b = e.target.closest('[data-frame]'); if (!b) return; fi = +b.dataset.frame; const K = src().F.length; setScan(K > 1 ? fi / (K - 1) : 0); paint(); };
+  q('#wh-add').onclick = () => { const F = own().F; if (F.length >= MAXF) return; F.splice(fi + 1, 0, clone(F[fi])); fi++; setScan(fi / (F.length - 1)); changed(); };
+  q('#wh-del').onclick = () => { const F = own().F; if (F.length <= 2) return; F.splice(fi, 1); fi = Math.min(fi, F.length - 1); setScan(fi / (F.length - 1)); changed(); };
   q('#wh-ta').onchange = e => loadInto(0, e.target.value);
   q('#wh-tb').onchange = e => loadInto(own().F.length - 1, e.target.value);
   q('#wh-morph').oninput = e => { const L = lfoCfg(); if (L.on) L.base = +e.target.value; setScan(e.target.value); paint(); };
