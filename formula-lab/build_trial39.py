@@ -101,6 +101,10 @@ function draw(){requestAnimationFrame(draw);if(!on||!cv||!cv.offsetParent)return
 const iv=setInterval(()=>{try{if(build())clearInterval(iv)}catch(e){clearInterval(iv);console.error('WAVE harmonics:',e)}},300);
 })();</script><!--}F-->"""
 R('<script id="user-safety">', UI + '<script id="user-safety">')
+# ON/OFF switches keep one width, so the controls beside them do not shift when clicked
+SW = """<!--F{--><script id="switch-steady">(function(){function fix(){for(const s of document.querySelectorAll('.switch')){if(s.dataset.steady)continue;const t=s.textContent.trim();if(t==='ON'||t==='OFF'){s.dataset.steady='1';s.style.minWidth='43px'}}}document.addEventListener('click',()=>setTimeout(fix,0),true);window.addEventListener('load',()=>setTimeout(fix,500));setTimeout(fix,1500)})();</script><!--}F-->"""
+R('<script id="user-safety">', SW + '<script id="user-safety">')
+
 # the remaining visible "Alpha" wording in the Formula page (preset names were done in the page build)
 _i = s.index('<script id="formula-engine">'); _j = s.index('</script>', _i)
 _blk = s[_i:_j]
