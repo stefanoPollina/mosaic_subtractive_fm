@@ -13,7 +13,7 @@
 - Harmonic editor in WAVE (HARMONICS button beside LANE / TABLE BANK); output is a WAVE table, so keyboard, SEQ, filter, envelopes, matrix and FX apply.
 - Per-harmonic level and phase (Mosaic knobs); hover highlights that harmonic's wave. Starts: sine, square, saw, triangle, organ, clear. Frames A/B with morph.
 - Scope (full original): SHOW INDIVIDUAL HARMONICS toggle (on by default): each harmonic a faint wave, hue n x 32, 28% opacity, 1.25 px; composite 3 px on top; fixed 0.34 scale; soft limit at the edge.
-- Motion as in the original: phase-locked travel, leftward, speed = (note Hz / 220) x 0.035 per 60 fps frame; MOTION toggle (on by default), timed by the clock; SPEED multiplier default 1.
+- Motion: phase-locked travel left to right; per-frame step as in the original, (note Hz / 220) x 0.035, with the note folded into 220-440 Hz so low notes do not crawl.
 - Oscilloscope grid as in the original: 12 time x 8 amplitude divisions, brighter centre line; drawn first, in Mosaic's scope colours.
 - Each harmonic card shows its frequency (n x the note being played, e.g. 220 / 440 / 660 Hz) and updates with the note; level readout to 2 decimals, phase in degrees.
 - Editing any harmonic un-highlights the starting-shape button (the sound is now custom). CLEAR is set apart, as in the original's red button.
