@@ -32,6 +32,9 @@ ROOT = G(r'<select id=root>.*?</select>')
 ROUTE = G(r'<details class="inspector" style="margin-top:10px"><summary>ROUTING NOTES</summary>.*?</details>')
 REFS = lab[lab.index('<section id="master-models"'):]
 REFS = REFS[:REFS.index('</section>') + len('</section>')]
+REFS = R(REFS, '<section id="master-models" class="card refs"><h2>MASTER MATHEMATICAL SYNTHESIS EQUATION REFERENCE (MODELS 1–18)</h2>', '<details id="master-models" class="card refs fp-fold"><summary>Master mathematical synthesis equations <small>18 models · reference</small></summary>')
+REFS = R(REFS, 'Reference models are separate from the 126 executable library entries.', 'Reference models are separate from the 214 Formula presets.')
+REFS = REFS[:-len('</section>')] + '</details>'
 SEG = lambda i, items: '<div class=segs id=' + i + '>' + ''.join('<button data-v="%s" title="%s">%s</button>' % it for it in items) + '</div>'
 body = f'''<main class=fp>
 <div class=fp-hide>{BPM}<div id=status></div>{SEL}<input id=file type=file accept=.json hidden><small id=libraryCount></small></div>
@@ -99,7 +102,7 @@ select,input[type=search]{background:#090a0c;color:var(--text);border:1px solid 
 .fp-it:hover{background:#14161a}.fp-it.on{color:var(--accent);background:rgba(226,168,74,.12)}
 .fp-file{display:flex;gap:4px}
 .fp-lib .detail{max-height:30px;overflow:hidden;font-size:9px;line-height:1.35}
-.fp-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fp-ctl .segs{flex:1;min-width:150px}.fp-ctl select{flex:none;width:auto}.fp-gap{width:10px;display:inline-block}.fp-hg{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px 8px;align-items:center}.fp-hg>.lbl{text-align:right}.fp-hg .fp-knobs{grid-column:5;grid-row:1/4;align-self:center}.fp-cell>.segs{width:100%}.fp-src{display:flex;gap:6px;align-items:center}.fp-hg select{width:auto}.fp-main .fp-msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fp-ctl .segs{flex:1;min-width:150px}.fp-ctl select{flex:none;width:auto}.fp-gap{width:10px;display:inline-block}.refs.fp-fold>summary,.fp-fold>summary{list-style:none;cursor:pointer;font-size:9px;letter-spacing:.14em;color:var(--accent);font-weight:700;text-transform:uppercase;padding:2px 0}.fp-fold>summary::-webkit-details-marker{display:none}.fp-fold>summary::before{content:'▸ ';color:var(--dim)}.fp-fold[open]>summary::before{content:'▾ '}.fp-fold>summary small{color:var(--dim);font-weight:400;letter-spacing:.08em;text-transform:none;margin-left:6px}.fp-hg{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px 8px;align-items:center}.fp-hg>.lbl{text-align:right}.fp-hg .fp-knobs{grid-column:5;grid-row:1/4;align-self:center}.fp-cell>.segs{width:100%}.fp-src{display:flex;gap:6px;align-items:center}.fp-hg select{width:auto}.fp-main .fp-msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp-knobs{flex:none;gap:4px}.fp-knobs .knob{width:46px}.fp-knobs .knob svg{width:30px;height:30px}
 .fp-mid #rack{gap:8px}
 .refs{margin:0}
