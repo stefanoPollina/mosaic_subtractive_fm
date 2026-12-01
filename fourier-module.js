@@ -414,15 +414,13 @@ const CSS = `
 .wh-tabs{position:absolute;top:5px;right:10px;display:flex;gap:3px;z-index:3}
 .wh-tabs button,.wh button{background:#18191b;color:var(--dim);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:2px 7px;font:inherit;font-size:9px;letter-spacing:.1em;line-height:14px;cursor:pointer;white-space:nowrap}
 .wh-tabs button.on,.wh button.on{background:var(--accent,#e2a84a);color:var(--accent-ink,#2a1c08);border-color:var(--accent,#e2a84a)}
-.wh{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;background:var(--panel,#111214);display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a6170 transparent;padding-right:2px}
+.wh{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;background:var(--panel,#111214);box-shadow:0 14px 0 var(--panel,#111214);display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a6170 transparent;padding-right:2px}
 .wh::-webkit-scrollbar{width:8px}.wh::-webkit-scrollbar-thumb{background:#3a3d42;border-radius:4px}.wh[hidden]{display:none}
-.wh-scopebox{position:relative;flex:1 0 auto;min-height:170px;border:1px solid #232831;border-radius:4px;overflow:hidden;background:#090a0c}
+.wh-scopebox{position:relative;flex:1 0 auto;min-height:150px;border:1px solid #232831;border-radius:4px;overflow:hidden;background:#090a0c}
 #wh-scope{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wh-ov{position:absolute;display:flex;align-items:center;gap:5px;z-index:1}.wh-ov button{background:rgba(24,25,27,.85)}
-.wh-tl{top:6px;left:6px;flex-wrap:wrap;max-width:calc(100% - 160px)}.wh-tr{top:6px;right:8px;font:10px var(--mono,monospace);color:var(--accent,#e2a84a)}
-.wh-bl{bottom:6px;left:8px;gap:14px;font:10px var(--mono,monospace);color:var(--dim)}.wh-bl b{color:#6ee0d2;font-weight:400}.wh-bl em{font-style:normal}
-.wh-br{bottom:6px;right:8px;font:10px var(--mono,monospace);color:var(--accent,#e2a84a)}
-.wh-ser{left:8px;right:8px;bottom:24px;opacity:0;transition:opacity .15s;pointer-events:none;font:10px var(--mono,monospace);color:var(--accent,#e2a84a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(9,10,12,.75);padding:2px 4px}.wh-scopebox:hover .wh-ser{opacity:1}
+.wh-telem{font:10px var(--mono,monospace);color:var(--dim);gap:4px 14px;min-height:16px}.wh-telem b{color:#6ee0d2;font-weight:400}.wh-telem em{font-style:normal}.wh-where{color:var(--accent,#e2a84a)}
+.wh-ser{left:8px;right:8px;bottom:6px;opacity:0;transition:opacity .15s;pointer-events:none;font:10px var(--mono,monospace);color:var(--accent,#e2a84a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(9,10,12,.75);padding:2px 4px}.wh-scopebox:hover .wh-ser{opacity:1}
 .wh-l{font-size:9px;letter-spacing:.14em;color:var(--dim);white-space:nowrap}.wh-v{font:10px var(--mono,monospace);color:var(--accent,#e2a84a);font-weight:400;white-space:nowrap}
 .wh-seg{display:inline-flex;gap:3px}.wh-sep{width:1px;align-self:stretch;background:#2a2e35;margin:0 3px}.wh-sp{flex:1}
 .wh input[type=range]{accent-color:var(--accent,#e2a84a);height:14px;margin:0}
@@ -446,16 +444,13 @@ function build() {
   el = document.createElement('div'); el.className = 'wh'; el.hidden = true; vis.appendChild(el);
   const cols = fn => Array.from({ length: N }, (_, i) => fn(i + 1)).join('');
   el.innerHTML = `
-<div class="wh-scopebox"><canvas id="wh-scope" aria-label="Harmonics layered and their sum"></canvas>
- <div class="wh-ov wh-tl">
-  <button id="wh-ghost" type="button" title="Show each harmonic as its own wave">GHOSTS</button><button id="wh-motion" type="button" title="Waves travel at a speed set by F0 (off = freeze)">MOTION</button><button id="wh-grid" type="button" title="Reference graticule">GRID</button>
+<div class="wh-row wh-bar1"><button id="wh-ghost" type="button" title="Show each harmonic as its own wave">GHOSTS</button><button id="wh-motion" type="button" title="Waves travel at a speed set by F0 (off = freeze)">MOTION</button><button id="wh-grid" type="button" title="Reference graticule">GRID</button>
   <span class="wh-seg" id="wh-spd"><button type="button" data-s="1" class="on" title="H1 moves at 1x, H2 at 2x, H3 at 3x… n·(t + offset); the summed wave stays locked">STAGGER</button><button type="button" data-s="0" title="All layers travel together with the summed wave">LOCKED</button></span>
   <span class="wh-seg" id="wh-cyc" title="Cycles shown"><button type="button" data-c="1">1</button><button type="button" data-c="2" class="on">2</button><button type="button" data-c="4">4</button></span>
-  <span class="wh-l">SPEED</span><input id="wh-speed" type="range" min="0" max="2" step="0.1" value="1" aria-label="Scope speed"><b id="wh-speed-v" class="wh-v">1.0×</b></div>
- <div class="wh-ov wh-tr">F0 <span id="wh-f0tag"></span></div>
- <div class="wh-ov wh-bl"><span>RMS <b id="wh-rms">0.000</b> <em id="wh-db">(−∞ dBFS)</em></span><span>PEAK <b id="wh-peak">0.000</b></span><span>CREST <b id="wh-crest">—</b></span></div>
- <div class="wh-ov wh-br" id="wh-where"></div>
+  <span class="wh-l">SPEED</span><input id="wh-speed" type="range" min="0" max="2" step="0.1" value="1" aria-label="Scope speed"><b id="wh-speed-v" class="wh-v">1.0×</b><span class="wh-sp"></span><span class="wh-v">F0 <span id="wh-f0tag"></span></span></div>
+<div class="wh-scopebox"><canvas id="wh-scope" aria-label="Harmonics layered and their sum"></canvas>
  <div class="wh-ov wh-ser"><code id="wh-series">y(t) = 0</code></div></div>
+<div class="wh-row wh-telem"><span>RMS <b id="wh-rms">0.000</b> <em id="wh-db">(−∞ dBFS)</em></span><span>PEAK <b id="wh-peak">0.000</b></span><span>CREST <b id="wh-crest">—</b></span><span class="wh-sp"></span><span id="wh-where" class="wh-where"></span></div>
 <div class="wh-slots" id="wh-slots">
  <canvas id="wh-bars" aria-label="Slot levels: drag to draw, mouse wheel for fine steps"></canvas>
  <div class="wh-row16" id="wh-waves">${cols(n => `<button type="button" data-n="${n}" title="H${n} waveform: click for next, shift-click for previous">SIN</button>`)}</div>
