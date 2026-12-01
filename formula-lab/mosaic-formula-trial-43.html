@@ -7745,7 +7745,7 @@ function repair(state) {
 function normalize(input) {
   const n = normalizeBase(input);
   oscFilterDefaults(n, input);
-  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));
+  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));/*F{*/if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*/
   return n;
 }
 function normalizeBase(partial) {

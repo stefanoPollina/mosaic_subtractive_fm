@@ -56,3 +56,11 @@ for _a, _b in [(" if(id===14||id===15){const n=Math.floor(b*4)", " if(id===15&&s
     s = s.replace(_a, _b)
 open(out, 'w', encoding='utf8').write(s)
 print('endless cascade added')
+
+# a saved or exported Mosaic preset keeps the Formula state (normalize() drops keys it does not know)
+s = open(out, encoding='utf8').read()
+_a = "  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));\n  return n;"
+assert s.count(_a) == 1
+s = s.replace(_a, "  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));/*F{*/if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*/\n  return n;")
+open(out, 'w', encoding='utf8').write(s)
+print('formula state kept in presets')
