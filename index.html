@@ -5456,6 +5456,11 @@ Object.entries(MOSAIC_ADDED_CATEGORIES).forEach(([category,names])=>{
 const AUTO_WAVES = ['saw', 'square', 'triangle', 'sine', 'noise', 'pink'];
 const AUTO_WAVE_PATH = /^layers\.[AB]\.osc\.[012]\.wave$/;
 function isAutoWave(path) { return AUTO_WAVE_PATH.test(path); }
+// MIDI CC / host parameter (0..1) for wave lanes. SAW, SQR, TRI keep their old quarters and SIN keeps its old value (CC 111),
+// so earlier bounces and DAW automation read the same; NSE and PNK take the top of SIN's old quarter.
+const AUTO_WAVE_CC_TOP = [0.25, 0.5, 0.75, 0.9, 0.95, Infinity], AUTO_WAVE_CC_MID = [0.125, 0.375, 0.625, 0.875, 0.925, 0.975];
+function waveFromCC(r) { for (let i = 0; i < AUTO_WAVES.length; i++) if (r < AUTO_WAVE_CC_TOP[i]) return i; return AUTO_WAVES.length - 1; }
+function ccFromWave(i) { return AUTO_WAVE_CC_MID[autoWaveIndex(i)]; }
 function autoWaveIndex(value) {
   if (typeof value === 'string' && AUTO_WAVES.includes(value)) return AUTO_WAVES.indexOf(value);
   return Math.max(0, Math.min(AUTO_WAVES.length - 1, Math.round(Number(value) || 0)));
@@ -8669,11 +8674,11 @@ function mount(stage, engine) {
   }
   // every setting the bounce watches: the AUTO menu's list plus any lane a preset automates outside it
   function autoPaths() { const out = AUTO_DESTS.map((d) => d.path), lanes = state.seq.auto && state.seq.auto.lanes; if (lanes) Object.keys(lanes).forEach((p) => { if (!out.includes(p)) out.push(p); }); return out; }
-  const ccRatio = (path, v) => isAutoWave(path) ? (v + 0.5) / AUTO_WAVES.length : clamp(ratioFromLane(path, v), 0, 1);
+  const ccRatio = (path, v) => isAutoWave(path) ? ccFromWave(v) : clamp(ratioFromLane(path, v), 0, 1);
   // incoming CC on a mapped number: set that setting (batched, so a step's worth of CCs is one engine update)
   let ccDirty = false;
   function applyRatio(path, ratio) {   // set an automated setting from 0..1 (a CC / 127, or a host parameter at full resolution)
-    const v = laneFromRatio(path, clamp(ratio, 0, 1));
+    const v = isAutoWave(path) ? waveFromCC(clamp(ratio, 0, 1)) : laneFromRatio(path, clamp(ratio, 0, 1));
     try { setPath(path, isAutoWave(path) ? AUTO_WAVES[clamp(v | 0, 0, AUTO_WAVES.length - 1)] : v); } catch (e) { return false; }
     if (!ccDirty) { ccDirty = true; queueMicrotask(() => { ccDirty = false; if (engine.ready) engine.setState(state); paintAll(); }); }
     return true;

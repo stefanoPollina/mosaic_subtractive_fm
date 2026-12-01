@@ -22,3 +22,18 @@ a="  { path: 'layers.B.osc.2.wave', label: 'B OSC 3 WAVE', min: 0, max: 5, step:
 assert s.count(a)==1
 add=''.join("  { path: 'layers.%s.osc.%d.pwm', label: '%s OSC %d PW / HOLD', min: 0.05, max: 0.95 },\n"%(L,i,L,i+1) for L in 'AB' for i in range(3))
 s=s.replace(a,a+add); open(p,'w',encoding='utf8').write(s); print('added PW/HOLD lanes')
+# CC / host-parameter mapping for wave lanes: SAW/SQR/TRI/SIN keep their old CC bands and values; NSE and PNK sit at the top
+s=open(p,encoding='utf8').read()
+def R2(a,b):
+    global s; assert s.count(a)==1,(a[:70],s.count(a)); s=s.replace(a,b)
+R2("function isAutoWave(path) { return AUTO_WAVE_PATH.test(path); }",
+   "function isAutoWave(path) { return AUTO_WAVE_PATH.test(path); }\n"
+   "// MIDI CC / host parameter (0..1) for wave lanes. SAW, SQR, TRI keep their old quarters and SIN keeps its old value (CC 111),\n"
+   "// so earlier bounces and DAW automation read the same; NSE and PNK take the top of SIN's old quarter.\n"
+   "const AUTO_WAVE_CC_TOP = [0.25, 0.5, 0.75, 0.9, 0.95, Infinity], AUTO_WAVE_CC_MID = [0.125, 0.375, 0.625, 0.875, 0.925, 0.975];\n"
+   "function waveFromCC(r) { for (let i = 0; i < AUTO_WAVES.length; i++) if (r < AUTO_WAVE_CC_TOP[i]) return i; return AUTO_WAVES.length - 1; }\n"
+   "function ccFromWave(i) { return AUTO_WAVE_CC_MID[autoWaveIndex(i)]; }")
+R2("const ccRatio = (path, v) => isAutoWave(path) ? (v + 0.5) / AUTO_WAVES.length :","const ccRatio = (path, v) => isAutoWave(path) ? ccFromWave(v) :")
+R2("    const v = laneFromRatio(path, clamp(ratio, 0, 1));\n    try { setPath(path, isAutoWave(path) ? AUTO_WAVES[clamp(v | 0, 0, AUTO_WAVES.length - 1)] : v); }",
+   "    const v = isAutoWave(path) ? waveFromCC(clamp(ratio, 0, 1)) : laneFromRatio(path, clamp(ratio, 0, 1));\n    try { setPath(path, isAutoWave(path) ? AUTO_WAVES[clamp(v | 0, 0, AUTO_WAVES.length - 1)] : v); }")
+open(p,'w',encoding='utf8').write(s); print('CC mapping kept')
