@@ -155,7 +155,7 @@ js = R(js, "$('bpm').value=124;", "$('bpm').value=124;bridge.setTempo(124);")
 js = R(js, "const st=$('start');if(st)st.classList.toggle('on',!!(typeof ctx!=='undefined'&&ctx&&ctx.state==='running'));", "")
 # Alpha 001 patches: an extension of the preset list, numbered on from the last preset, with their own names
 js = R(js, "const alphaPatches=[['startup','Alpha 001 · Start-up patch']].concat(originalNames.slice(0,17).map((n,i)=>['a'+i,'Alpha 001 · Audition '+String(i+1).padStart(3,'0')+' '+n]));",
-       "const alphaPatches=[['startup','Aether Liquid Fractal Rack']].concat(originalNames.slice(0,17).map((n,i)=>['a'+i,n]));")
+       "const tcName=n=>n.replace(/\\b[A-Z][A-Z]+\\b/g,w=>w[0]+w.slice(1).toLowerCase());const alphaPatches=[['startup','Aether Liquid Fractal Rack']].concat(originalNames.slice(0,17).map((n,i)=>['a'+i,tcName(n)]));")
 js = R(js, "`<option value=\"${i}\">${escapeNote(alphaPatches.find(p=>'p:'+p[0]===i)[1])}</option>`",
        "`<option value=\"${i}\">${names.length+alphaPatches.findIndex(p=>'p:'+p[0]===i)+1} · ${escapeNote(alphaPatches.find(p=>'p:'+p[0]===i)[1])}</option>`")
 FPLIST = r"""
@@ -165,7 +165,7 @@ $('fpList').addEventListener('click',e=>{const b=e.target.closest('.fp-it');if(!
 new MutationObserver(()=>fpList()).observe($('presetChoice'),{childList:true,subtree:true});fpList();
 """
 js = js + FPLIST
-js = R(js, "const title=`${m.id} · ${escapeNote(names[m.f])}${m.variant==='alpha'&&m.f<17?` <small>· Alpha: ${originalNames[m.f]}</small>`:''}`;", "const title=`${escapeNote(names[m.f])}${m.variant==='alpha'&&m.f<17?` <small>· ${originalNames[m.f]}</small>`:''}`;")
+js = R(js, "const title=`${m.id} · ${escapeNote(names[m.f])}${m.variant==='alpha'&&m.f<17?` <small>· Alpha: ${originalNames[m.f]}</small>`:''}`;", "const title=`${escapeNote(names[m.f])}${m.variant==='alpha'&&m.f<17?` <small>· ${tcName(originalNames[m.f])}</small>`:''}`;")
 js = R(js, "${segs(m,'variant',[['027','027'],['alpha','ALPHA']])}`:''}</div>\n<div class=row><label class=fld><span class=lbl>Destination</span><select data-id=${m.id} data-key=dest>", "${segs(m,'variant',[['027','027'],['alpha','ALPHA']])}`:''}<span class=tag>Dest</span><select class=fp-sm data-id=${m.id} data-key=dest>")
 js = R(js, "</select></label><label class=fld><span class=lbl>Target instance</span><select data-id=${m.id} data-key=target><option value=0>All generators</option>${rack.filter(x=>x.id!==m.id).map(x=>`<option value=${x.id} ${m.target===x.id?'selected':''}>${x.id}</option>`).join('')}</select></label></div>", "</select><span class=tag>Target</span><select class=fp-sm data-id=${m.id} data-key=target title=\"Target instance\"><option value=0>All generators</option>${rack.filter(x=>x.id!==m.id).map(x=>`<option value=${x.id} ${m.target===x.id?'selected':''}>${escapeNote(names[x.f])}</option>`).join('')}</select></div>")
 js = js.replace("'Alpha 001 patches'", "'Rack patches'")
