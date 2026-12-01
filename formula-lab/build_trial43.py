@@ -43,3 +43,16 @@ s = s[:_i] + _blk + s[_j:]
 
 open(out, 'w', encoding='utf8').write(s)
 print('built', out, len(s))
+
+# Formula: "Nonexistence — Endless Cascade": NONEXISTENCE's upward harmonic cascade, carried on without fading
+s = open(out, encoding='utf8').read()
+for _a, _b in [(".93*old[(k+7)%8]", "(st.aloop?1:.93)*old[(k+7)%8]"),
+               ("else if(m.variant==='alpha'&&m.f<17){y=alphaVoice(st,m.f,", "else if(m.variant==='alpha'&&m.f<17){st.aloop=m.loop?1:0;y=alphaVoice(st,m.f,"),
+               ("const alphaPatches=[['startup','Aether Liquid Fractal Rack']].concat(originalNames.slice(0,17).map((n,i)=>['a'+i,tcName(n)]));",
+                "const alphaPatches=[['startup','Aether Liquid Fractal Rack']].concat(originalNames.slice(0,17).map((n,i)=>['a'+i,tcName(n)]),[['a15e','Nonexistence \\u2014 Endless Cascade']]);"),
+               ("else{const id=+key.slice(1);", "else if(key==='a15e'){wave='formula only';const m=alphaInstance(15,'generation','depth',.8,16);m.loop=true;rack=[m]}else{const id=+key.slice(1);"),
+               ("` <small>· ${tcName(originalNames[m.f])}</small>`:''}`;", "` <small>· ${tcName(originalNames[m.f])}${m.loop?' · endless':''}</small>`:''}`;")]:
+    assert s.count(_a) == 1, _a
+    s = s.replace(_a, _b)
+open(out, 'w', encoding='utf8').write(s)
+print('endless cascade added')
