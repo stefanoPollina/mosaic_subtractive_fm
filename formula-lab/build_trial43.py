@@ -44,9 +44,9 @@ s = s[:_i] + _blk + s[_j:]
 open(out, 'w', encoding='utf8').write(s)
 print('built', out, len(s))
 
-# Formula: "Nonexistence — Endless Cascade": NONEXISTENCE's upward harmonic cascade, carried on without fading
+# Formula: "Nonexistence — Endless Cascade": NONEXISTENCE's harmonic cascade climbing all the way to H32 (or the highest below Nyquist), then back down to H1, and round again
 s = open(out, encoding='utf8').read()
-for _a, _b in [(".93*old[(k+7)%8]", "(st.aloop?1:.93)*old[(k+7)%8]"),
+for _a, _b in [(" if(id===14||id===15){const n=Math.floor(b*4)", " if(id===15&&st.aloop){const K=Math.max(2,Math.min(32,Math.floor(sr*.45/Math.max(1,hz)))),L=2*K-2,n=((Math.floor(b*4)%L)+L)%L,k=n<K?n:L-n;return S((k+1)*x)/Math.sqrt(k+1)/2}\n if(id===14||id===15){const n=Math.floor(b*4)"),
                ("else if(m.variant==='alpha'&&m.f<17){y=alphaVoice(st,m.f,", "else if(m.variant==='alpha'&&m.f<17){st.aloop=m.loop?1:0;y=alphaVoice(st,m.f,"),
                ("const alphaPatches=[['startup','Aether Liquid Fractal Rack']].concat(originalNames.slice(0,17).map((n,i)=>['a'+i,tcName(n)]));",
                 "const alphaPatches=[['startup','Aether Liquid Fractal Rack']].concat(originalNames.slice(0,17).map((n,i)=>['a'+i,tcName(n)]),[['a15e','Nonexistence \\u2014 Endless Cascade']]);"),
