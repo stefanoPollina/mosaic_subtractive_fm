@@ -20915,17 +20915,17 @@ function paint(){if(!root)return;const h=harm(),f=h[frame],base=hz();
  for(const b of root.querySelectorAll('[data-frame]'))b.classList.toggle('on',b.dataset.frame===frame);
  root.querySelector('#wh-ghost').classList.toggle('on',ghosts);root.querySelector('#wh-motion').classList.toggle('on',motion);
  const sc=document.getElementById('wt-scan');if(sc){root.querySelector('#wh-morph').value=sc.value;root.querySelector('#wh-morph-v').textContent=(+sc.value).toFixed(2)}}
-function show(v){on=v;const vis=document.querySelector('.page-wt .wtp-vis');if(!vis)return;for(const id of ['wt-wave','wt-fall']){const c=document.getElementById(id);if(c)c.style.display=on?'none':''}root.hidden=!on;document.getElementById('wt-harm').classList.toggle('on',on);
- if(on){const s=S();useTable();if(s&&!s.on){const b=document.getElementById('wt-on');if(b)b.click()}paint()}}
-function build(){const head=document.querySelector('.page-wt .wtp-head'),vis=document.querySelector('.page-wt .wtp-vis'),presets=document.querySelector('.page-wt .wtp-visual-heading h4');if(!head||!vis||!presets||!H())return false;
- const b=document.createElement('button');b.id='wt-harm';b.type='button';b.textContent='HARMONICS';b.title='Fourier harmonic editor: draw the level and phase of each harmonic. Plays through WAVE.';presets.after(b);b.className='wh-tab';b.onclick=()=>show(!on);
- root=document.createElement('div');root.className='wh';root.hidden=true;
+function show(v){on=v;root.hidden=!on;document.getElementById('wt-harm').textContent=(on?'▾':'▸')+' HARMONICS · FOURIER EDITOR';
+ if(on){const s=S();useTable();if(s&&!s.on){const b=document.getElementById('wt-on');if(b)b.click()}paint();root.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function build(){const head=document.querySelector('.page-wt .wtp-head'),vis=document.querySelector('.page-wt .wtp-vis'),body=document.querySelector('.page-wt .wtp-body');if(!head||!vis||!body||!H())return false;
+ const fold=document.createElement('div');fold.className='wh-fold wtp-card';const b=document.createElement('button');b.id='wt-harm';b.type='button';b.textContent='▸ HARMONICS · FOURIER EDITOR';b.title='Fourier harmonic editor: draw the level and phase of each harmonic. Plays through WAVE.';fold.appendChild(b);b.onclick=()=>show(!on);
+ root=document.createElement('div');root.className='wh';root.hidden=true;fold.appendChild(root);
  let cards='';for(let n=1;n<=N;n++)cards+=`<div class="wh-card" data-n="${n}"><div class="wh-top"><b>H${n} · ${n}f</b><span class="wh-hz"></span></div><div class="wh-row"><span>LVL</span><input type="range" min="0" max="1" step="0.01" data-k="a" aria-label="Harmonic ${n} level"><span class="wh-av"></span></div><div class="wh-row"><span>PH</span><input type="range" min="0" max="6.28318" step="0.01" data-k="p" aria-label="Harmonic ${n} phase"><span class="wh-pv"></span></div></div>`;
  root.innerHTML=`<div class="wh-bar"><h4>HARMONICS · FOURIER</h4><button id="wh-ghost" type="button" title="Show each harmonic as its own wave">SHOW HARMONICS</button><button id="wh-motion" type="button" title="Waves travel at the speed of the note">MOTION</button><span class="wh-sp"></span><span class="wh-l">FRAME</span><span class="wh-seg"><button type="button" data-frame="A">A</button><button type="button" data-frame="B">B</button></span><span class="wh-l">MORPH A→B</span><input id="wh-morph" type="range" min="0" max="1" step="0.001" aria-label="Morph from frame A to frame B (WAVE scan position)"><b id="wh-morph-v"></b></div>
  <canvas id="wh-scope" aria-label="Harmonics layered and their sum"></canvas>
  <div class="wh-bar"><span class="wh-l">START</span><span class="wh-seg"><button type="button" data-shape="sine">SINE</button><button type="button" data-shape="square">SQUARE</button><button type="button" data-shape="sawtooth">SAW</button><button type="button" data-shape="triangle">TRI</button><button type="button" data-shape="organ">ORGAN</button></span><button type="button" class="wh-clear" data-shape="none">CLEAR</button><span class="wh-sp"></span><small>Plays through WAVE: keys, SEQ, filter, envelopes and FX</small></div>
  <div class="wh-grid">${cards}</div>`;
- vis.appendChild(root);cv=root.querySelector('#wh-scope');
+ body.after(fold);cv=root.querySelector('#wh-scope');
  root.querySelector('#wh-ghost').onclick=()=>{ghosts=!ghosts;paint()};root.querySelector('#wh-motion').onclick=()=>{motion=!motion;paint()};
  for(const x of root.querySelectorAll('[data-frame]'))x.onclick=()=>{frame=x.dataset.frame;for(const y of root.querySelectorAll('[data-shape]'))y.classList.remove('on');paint()};
  for(const x of root.querySelectorAll('[data-shape]'))x.onclick=()=>shape(x.dataset.shape);
@@ -20936,8 +20936,8 @@ function build(){const head=document.querySelector('.page-wt .wtp-head'),vis=doc
 .wh{display:flex;flex-direction:column;gap:6px;margin-top:6px}.wh[hidden]{display:none}
 .wh h4{margin:0 6px 0 0}.wh-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wh-sp{flex:1}.wh-l{font-size:9px;letter-spacing:.14em;color:var(--dim)}
 .wh-bar>button,.wh-seg button{background:#18191b;color:var(--dim);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:3px 8px;font-size:9px;letter-spacing:.1em;cursor:pointer}
-.wh-bar>button.on,.wh-seg button.on,#wt-harm.on{background:var(--accent,#e2a84a);color:var(--accent-ink,#2a1c08);border-color:var(--accent,#e2a84a)}
-.wh-seg{display:inline-flex;gap:3px}.wh-tab{margin-left:10px;background:#18191b;color:var(--text);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:3px 9px;font-size:9px;letter-spacing:.12em;cursor:pointer}.wtp-visual-heading{display:flex;align-items:center}.wh .wh-clear{color:#e07a7a;border-color:#6b2c2c}.wh .wh-clear:hover{background:#6b2c2c;color:#fff}
+.wh-bar>button.on,.wh-seg button.on,
+.wh-seg{display:inline-flex;gap:3px}.wh-fold{margin-top:8px}#wt-harm{background:none;border:0;padding:2px 0;color:var(--dim);font:inherit;font-size:10px;font-weight:600;letter-spacing:.14em;cursor:pointer}#wt-harm:hover{color:var(--text)}.wh .wh-clear{color:#e07a7a;border-color:#6b2c2c}.wh .wh-clear:hover{background:#6b2c2c;color:#fff}
 .wh small{color:var(--dim);font-size:9px}#wh-morph{width:120px;accent-color:var(--accent,#e2a84a)}#wh-morph-v{font:10px var(--mono,monospace);color:var(--accent,#e2a84a);min-width:30px}
 #wh-scope{width:100%;height:190px;display:block;background:#090a0c;border:1px solid #232831;border-radius:4px}
 .wh-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
