@@ -101,5 +101,19 @@ function draw(){requestAnimationFrame(draw);if(!on||!cv||!cv.offsetParent)return
 const iv=setInterval(()=>{try{if(build())clearInterval(iv)}catch(e){clearInterval(iv);console.error('WAVE harmonics:',e)}},300);
 })();</script><!--}F-->"""
 R('<script id="user-safety">', UI + '<script id="user-safety">')
+# the remaining visible "Alpha" wording in the Formula page (preset names were done in the page build)
+_i = s.index('<script id="formula-engine">'); _j = s.index('</script>', _i)
+_blk = s[_i:_j]
+for _a, _b in [("Average (Alpha 001)", "Average"),
+               ("Average: Alpha 001 carrier-plus-formula averaging", "Average: carrier-plus-formula averaging"),
+               ("Average: Alpha 001 \\u2014 the carrier", "Average: the carrier"),
+               ("Average = Alpha 001 carrier-plus-formula averaging", "Average = carrier-plus-formula averaging"),
+               ("Cross-functional destinations (Alpha 001):", "Cross-functional destinations:"),
+               ("<small>Alpha 001 patches / Patches</small>", "<small>Rack patches</small>"),
+               ("['alpha','ALPHA']", "['alpha','CROSS']")]:
+    assert _blk.count(_a) >= 1, _a
+    _blk = _blk.replace(_a, _b)
+s = s[:_i] + _blk + s[_j:]
+
 open(out, 'w', encoding='utf8').write(s)
 print('built', out, len(s))
