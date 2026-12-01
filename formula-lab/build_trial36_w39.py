@@ -103,7 +103,7 @@ select,input[type=search]{background:#090a0c;color:var(--text);border:1px solid 
 .fp-knobs{flex:none;gap:4px}.fp-knobs .knob{width:46px}.fp-knobs .knob svg{width:30px;height:30px}
 .fp-mid #rack{gap:8px}
 .refs{margin:0}
-#scope,#spectrum{height:92px}#spectrogram{height:120px}#trajectory{height:110px}
+#scope{height:84px}#spectrum{height:72px}#spectrogram{height:104px}#trajectory{height:86px}.fp-col:last-child .ch{min-height:16px}.fp-col:last-child .ch .r{min-width:0;overflow:hidden}.fp-col:last-child .ch small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 '''
 # ---------------- lab script: scoped to the shadow root, driven by Mosaic ----------------
 js = re.findall(r'<script>(.*?)</script>', lab, re.S)[-1]
