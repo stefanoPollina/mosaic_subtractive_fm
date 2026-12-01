@@ -7,3 +7,4 @@
 5. Formula on/off: no oversized pill. Use Mosaic's standard small on/off switch, same size and style as its other switches.
 6. Visualisers: fast views first (waveform, spectrum); Trajectory (slow, cycle-length) goes last, not at the top.
 7. Formula presets: one selector only, in the left-hand column as a browsable list (like the PRESET bank page), not a second preset bar under Mosaic's.
+8. Waveform view zoomed to about three cycles of the note being played, triggered so it holds still (done in 36).
