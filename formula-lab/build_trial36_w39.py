@@ -56,9 +56,11 @@ body = f'''<main class=fp>
  <div class="fp-col fp-mid">
   <section class=card>
    <div class=ch><h3>Formula rack</h3><span class=r><button id=test class=pill title="440 Hz test tone">TEST</button><button id=hold class=pill title="Hold the root note">HOLD</button><button id=stop class=pill title="Release every Formula voice">PANIC</button><span class=fp-gap></span><button id=restart class=pill>RESTART CYCLE</button><button id=add class=pill>+ INSTANCE</button></span></div>
-   <div class=fp-ctl><span class=lbl>Audition</span>{AUD}<span class=lbl>Mix</span>{MIX}</div>
-   <div class=fp-ctl><span class=lbl>Source</span>{WAVE}{DRY}<span class=lbl>Root</span>{ROOT}<div class="knobs fp-knobs">{INV}{VOL}</div></div>
-   <div class=fp-ctl><span class=lbl>Notes</span>{SEG('feFollow', [('A', 'Formula plays the notes Mosaic sends to layer A', 'LAYER A'), ('B', 'Formula plays the notes Mosaic sends to layer B', 'LAYER B'), ('A+B', 'Formula plays the notes of both layers', 'A + B')])}<span class=lbl>Voices</span>{SEG('feVoices', [(str(n), str(n) + (' voice' if n == 1 else ' voices'), str(n)) for n in (1, 2, 4, 6, 8)])}</div>
+   <div class=fp-hg>
+    <span class=lbl>Audition</span><div class=fp-cell>{AUD}</div><span class=lbl>Mix</span><div class=fp-cell>{MIX}</div><div class="knobs fp-knobs">{INV}{VOL}</div>
+    <span class=lbl>Notes</span><div class=fp-cell>{SEG('feFollow', [('A', 'Formula plays the notes Mosaic sends to layer A', 'LAYER A'), ('B', 'Formula plays the notes Mosaic sends to layer B', 'LAYER B'), ('A+B', 'Formula plays the notes of both layers', 'A + B')])}</div><span class=lbl>Voices</span><div class=fp-cell>{SEG('feVoices', [(str(n), str(n) + (' voice' if n == 1 else ' voices'), str(n)) for n in (1, 2, 4, 6, 8)])}</div>
+    <span class=lbl>Source</span><div class="fp-cell fp-src">{WAVE}{DRY}</div><span class=lbl>Root</span><div class=fp-cell>{ROOT}</div>
+   </div>
   </section>
   <div id=rack></div>
   {ROUTE}
@@ -97,7 +99,7 @@ select,input[type=search]{background:#090a0c;color:var(--text);border:1px solid 
 .fp-it:hover{background:#14161a}.fp-it.on{color:var(--accent);background:rgba(226,168,74,.12)}
 .fp-file{display:flex;gap:4px}
 .fp-lib .detail{max-height:30px;overflow:hidden;font-size:9px;line-height:1.35}
-.fp-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fp-ctl .segs{flex:1;min-width:150px}.fp-ctl select{flex:none;width:auto}.fp-gap{width:10px;display:inline-block}.fp-main .fp-msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fp-ctl .segs{flex:1;min-width:150px}.fp-ctl select{flex:none;width:auto}.fp-gap{width:10px;display:inline-block}.fp-hg{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px 8px;align-items:center}.fp-hg>.lbl{text-align:right}.fp-hg .fp-knobs{grid-column:5;grid-row:1/4;align-self:center}.fp-cell>.segs{width:100%}.fp-src{display:flex;gap:6px;align-items:center}.fp-hg select{width:auto}.fp-main .fp-msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp-knobs{flex:none;gap:4px}.fp-knobs .knob{width:46px}.fp-knobs .knob svg{width:30px;height:30px}
 .fp-mid #rack{gap:8px}
 .refs{margin:0}
