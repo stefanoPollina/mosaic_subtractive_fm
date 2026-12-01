@@ -803,7 +803,7 @@ footer.bed {
 @media(max-width:700px){.pro-secondary{grid-template-columns:1fr}.pro-rotary-row{gap:4px}.pro-dial{width:32px;height:32px}.page-fx{grid-template-columns:1fr!important}}
 
 
-/* Waveform automation: four explicit choices for each of the six oscillator lanes. */
+/* Waveform automation: six explicit choices for each of the six oscillator lanes. */
 .wave-auto-picker { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
 .wave-auto-picker[hidden] { display:none !important; }
 .wave-auto-choice { flex:1; min-width:46px; padding:5px 7px; border:1px solid #344558; border-radius:4px; background:#141517; color:#c3d5e2; font:inherit; font-size:10px; letter-spacing:.06em; cursor:pointer; }
@@ -5452,8 +5452,8 @@ Object.entries(MOSAIC_ADDED_CATEGORIES).forEach(([category,names])=>{
  });
 });
 
-// Discrete waveform automation: lane values 0–3 map to the existing oscillator choices.
-const AUTO_WAVES = ['saw', 'square', 'triangle', 'sine'];
+// Discrete waveform automation: lane values 0–5 map to the six oscillator choices (0–3 as before, 4 = NSE, 5 = PNK).
+const AUTO_WAVES = ['saw', 'square', 'triangle', 'sine', 'noise', 'pink'];
 const AUTO_WAVE_PATH = /^layers\.[AB]\.osc\.[012]\.wave$/;
 function isAutoWave(path) { return AUTO_WAVE_PATH.test(path); }
 function autoWaveIndex(value) {
@@ -5463,12 +5463,18 @@ function autoWaveIndex(value) {
 const AUTO_DESTS = [
 {path:'wtLab.scan',label:'TABLE SCAN',min:0,max:1},{path:'wtLab.M1',label:'TABLE MOVEMENT',min:0,max:1},{path:'wtLab.M2',label:'TABLE AGGRESSION',min:0,max:1},{path:'wtLab.M3',label:'TABLE RESONANCE',min:0,max:1},{path:'wtLab.M4',label:'TABLE WIDTH',min:0,max:1},{path:'wtLab.fmDepth',label:'TABLE MOSAIC FM',min:0,max:1},
 
-  { path: 'layers.A.osc.0.wave', label: 'A OSC 1 WAVE', min: 0, max: 3, step: 1 },
-  { path: 'layers.A.osc.1.wave', label: 'A OSC 2 WAVE', min: 0, max: 3, step: 1 },
-  { path: 'layers.A.osc.2.wave', label: 'A OSC 3 WAVE', min: 0, max: 3, step: 1 },
-  { path: 'layers.B.osc.0.wave', label: 'B OSC 1 WAVE', min: 0, max: 3, step: 1 },
-  { path: 'layers.B.osc.1.wave', label: 'B OSC 2 WAVE', min: 0, max: 3, step: 1 },
-  { path: 'layers.B.osc.2.wave', label: 'B OSC 3 WAVE', min: 0, max: 3, step: 1 },
+  { path: 'layers.A.osc.0.wave', label: 'A OSC 1 WAVE', min: 0, max: 5, step: 1 },
+  { path: 'layers.A.osc.1.wave', label: 'A OSC 2 WAVE', min: 0, max: 5, step: 1 },
+  { path: 'layers.A.osc.2.wave', label: 'A OSC 3 WAVE', min: 0, max: 5, step: 1 },
+  { path: 'layers.B.osc.0.wave', label: 'B OSC 1 WAVE', min: 0, max: 5, step: 1 },
+  { path: 'layers.B.osc.1.wave', label: 'B OSC 2 WAVE', min: 0, max: 5, step: 1 },
+  { path: 'layers.B.osc.2.wave', label: 'B OSC 3 WAVE', min: 0, max: 5, step: 1 },
+  { path: 'layers.A.osc.0.pwm', label: 'A OSC 1 PW / HOLD', min: 0.05, max: 0.95 },
+  { path: 'layers.A.osc.1.pwm', label: 'A OSC 2 PW / HOLD', min: 0.05, max: 0.95 },
+  { path: 'layers.A.osc.2.pwm', label: 'A OSC 3 PW / HOLD', min: 0.05, max: 0.95 },
+  { path: 'layers.B.osc.0.pwm', label: 'B OSC 1 PW / HOLD', min: 0.05, max: 0.95 },
+  { path: 'layers.B.osc.1.pwm', label: 'B OSC 2 PW / HOLD', min: 0.05, max: 0.95 },
+  { path: 'layers.B.osc.2.pwm', label: 'B OSC 3 PW / HOLD', min: 0.05, max: 0.95 },
   { path: 'layers.A.filter.cutoff', label: 'A CUTOFF', min: 40, max: 14000, log: true },
   { path: 'layers.A.filter.res', label: 'A RES', min: 0, max: 1 },
   { path: 'layers.A.filter.env', label: 'A ENV', min: -1, max: 1 },
@@ -5510,7 +5516,7 @@ function laneFromRatio(path, ratio) {
   const spec = destSpec(path);
   const t = clamp(ratio, 0, 1);
   if (spec.log) return Math.exp(Math.log(spec.min) + t * (Math.log(spec.max) - Math.log(spec.min)));
-  if (isAutoWave(path)) return Math.min(3, Math.floor(t * 4));
+  if (isAutoWave(path)) return Math.min(AUTO_WAVES.length - 1, Math.floor(t * AUTO_WAVES.length));
   let lane = spec.min + t * (spec.max - spec.min);
   if (spec.step) lane = Math.round(lane / spec.step) * spec.step;
   return lane;
@@ -5518,7 +5524,7 @@ function laneFromRatio(path, ratio) {
 function ratioFromLane(path, value) {
   const spec = destSpec(path);
   if (spec.log) return (Math.log(value) - Math.log(spec.min)) / (Math.log(spec.max) - Math.log(spec.min));
-  if (isAutoWave(path)) return (autoWaveIndex(value) + 0.5) / 4;
+  if (isAutoWave(path)) return (autoWaveIndex(value) + 0.5) / AUTO_WAVES.length;
   return (value - spec.min) / (spec.max - spec.min);
 }
 function mergeAuto(autoIn) {
@@ -8443,20 +8449,20 @@ function mount(stage, engine) {
       }
     });
     const autoWrap = el('div', 'auto-row');
-    autoWrap.title = 'Drag a bar to write automation. Waveform lanes switch between SAW, SQR, TRI and SIN. Alt-click clears the step. ARM records live changes.';
+    autoWrap.title = 'Drag a bar to write automation. Waveform lanes switch between SAW, SQR, TRI, SIN, NSE and PNK. Alt-click clears the step. ARM records live changes.';
     const autoTitle = el('div', 'tag', 'KNOB LANE');
     autoWrap.append(autoTitle);
     // Only waveform destinations show discrete, labelled choices.
     const wavePicker = el('div', 'wave-auto-picker');
     const waveButtons = [];
-    let selectedWave = null; // null = vertical drag selects one of four waveform bands
+    let selectedWave = null; // null = vertical drag selects one of six waveform bands
     const refreshWavePicker = () => {
       const waveLane = isAutoWave(state.seq.auto.dest);
       wavePicker.hidden = !waveLane;
-      autoTitle.textContent = waveLane ? 'WAVEFORM LANE · SAW / SQR / TRI / SIN' : 'KNOB LANE';
+      autoTitle.textContent = waveLane ? 'WAVEFORM LANE · SAW / SQR / TRI / SIN / NSE / PNK' : 'KNOB LANE';
       waveButtons.forEach((btn, i) => btn.classList.toggle('selected', selectedWave === i));
     };
-    ['SAW', 'SQR', 'TRI', 'SIN'].forEach((name, i) => {
+    ['SAW', 'SQR', 'TRI', 'SIN', 'NSE', 'PNK'].forEach((name, i) => {
       const btn = el('button', 'wave-auto-choice', name);
       btn.type = 'button';
       btn.title = 'Select ' + name + ' for painting waveform steps; click again to return to vertical drag';
@@ -8663,12 +8669,12 @@ function mount(stage, engine) {
   }
   // every setting the bounce watches: the AUTO menu's list plus any lane a preset automates outside it
   function autoPaths() { const out = AUTO_DESTS.map((d) => d.path), lanes = state.seq.auto && state.seq.auto.lanes; if (lanes) Object.keys(lanes).forEach((p) => { if (!out.includes(p)) out.push(p); }); return out; }
-  const ccRatio = (path, v) => isAutoWave(path) ? (v + 0.5) / 4 : clamp(ratioFromLane(path, v), 0, 1);
+  const ccRatio = (path, v) => isAutoWave(path) ? (v + 0.5) / AUTO_WAVES.length : clamp(ratioFromLane(path, v), 0, 1);
   // incoming CC on a mapped number: set that setting (batched, so a step's worth of CCs is one engine update)
   let ccDirty = false;
   function applyRatio(path, ratio) {   // set an automated setting from 0..1 (a CC / 127, or a host parameter at full resolution)
     const v = laneFromRatio(path, clamp(ratio, 0, 1));
-    try { setPath(path, isAutoWave(path) ? AUTO_WAVES[clamp(v | 0, 0, 3)] : v); } catch (e) { return false; }
+    try { setPath(path, isAutoWave(path) ? AUTO_WAVES[clamp(v | 0, 0, AUTO_WAVES.length - 1)] : v); } catch (e) { return false; }
     if (!ccDirty) { ccDirty = true; queueMicrotask(() => { ccDirty = false; if (engine.ready) engine.setState(state); paintAll(); }); }
     return true;
   }
