@@ -23,15 +23,27 @@ keys = re.search(r'  <div class=card>\n   <div class=ch><h3>Keys</h3>.*?</p>\n  
 root_sel = re.search(r'<select id=root>.*?</select>', keys, re.S).group(0)
 ENGINE_CARD = f'''  <div class="card engine-card">
    <div class=ch><h3>Engine</h3><span class=r><small id=feState style="font:9px var(--mono)"></small></span></div>
-   <span class=lbl>Plays layer</span><div class=segs id=feFollow><button data-v=A>A</button><button data-v=B>B</button><button data-v=A+B>A + B</button></div>
-   <span class=lbl>With Mosaic's oscillators</span><div class=segs id=feMode><button data-v=blend title="Formula plays alongside the layer's own sound">BLEND</button><button data-v=replace title="Formula replaces the layer's own oscillators and wavetable">REPLACE</button></div>
+   <span class=lbl>Takes notes from layer</span><div class=segs id=feFollow><button data-v=A>A</button><button data-v=B>B</button><button data-v=A+B>A + B</button></div>
    <span class=lbl>Voices</span><div class=segs id=feVoices><button data-v=1>1</button><button data-v=2>2</button><button data-v=4>4</button><button data-v=6>6</button><button data-v=8>8</button></div>
    <div class=ch><span class=lbl>Hold root</span><span class=r>{root_sel}</span></div>
    <p class=note>Plays from Mosaic's keyboard, MIDI, SEQ and arpeggiator at Mosaic's tempo, through Mosaic's FX bus and master. Saved with the Mosaic preset. Each voice is a complete Formula engine, so every preset keeps its own behaviour.</p>
   </div>
 '''
 body = R(body, keys, ENGINE_CARD)
-body = R(body, '<button id=start title="Enable audio">ON</button>', '<button id=start title="Formula engine on / off">ON</button>')
+body = R(body, '<button id=start title="Enable audio">ON</button>', '')
+FEBAR = """<div class=fe-bar>
+ <button id=start class=fe-power title="Formula engine on / off. Off: Mosaic plays as normal.">FORMULA <b>OFF</b></button>
+ <div class=fe-grp><span>SOUND</span><div class=segs id=feMode><button data-v=solo title="Only Formula is heard: Mosaic's layer A, layer B and WAVE are silent">FORMULA ONLY</button><button data-v=blend title="Formula plays together with Mosaic's own layers">FORMULA + MOSAIC</button></div></div>
+ <div class=fe-grp><span>EFFECTS</span><div class=segs id=feBus><button data-v=false title="Dry, exactly as in the lab, straight to Mosaic's master volume">DRY</button><button data-v=true title="Through Mosaic's FX page: drive, delay, reverb, chorus, compressor, limiter">MOSAIC FX</button></div></div>
+ <div class=fe-grp><span>KEYS</span><div class=segs id=feKeys><button data-v=root title="Each preset's home note sits on C, as on the lab's keyboard">PRESET ROOT</button><button data-v=abs title="Every key plays its own pitch">AS PLAYED</button></div></div>
+ <span class=fe-msg id=feMsg></span>
+</div>
+"""
+body = R(body, '<div class=strip>', FEBAR + '<div class=strip>')
+css += ('.fe-bar{display:flex;align-items:center;gap:18px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(232,169,72,.05);flex-wrap:wrap}'
+ '.fe-power{height:34px;padding:0 16px;font:600 11px var(--font);letter-spacing:.14em;border-radius:17px}.fe-power b{margin-left:6px}.fe-power.on{background:var(--accent);color:#16120a;border-color:var(--accent)}'
+ '.fe-grp{display:flex;align-items:center;gap:8px}.fe-grp>span{font:600 9px var(--font);letter-spacing:.16em;color:var(--dim,#8b8f96)}.fe-grp .segs button{height:30px;padding:0 12px;font-size:10px}'
+ '.fe-msg{margin-left:auto;font:10px var(--mono);color:var(--dim,#8b8f96)}')
 
 # ---------------- lab script: scoped to the shadow root, driven by Mosaic ----------------
 js = re.findall(r'<script>(.*?)</script>', lab, re.S)[-1]
@@ -44,19 +56,21 @@ js = js[:i] + js[j:]
 js = js.replace('document.addEventListener(', 'root.addEventListener(')
 # audio: Mosaic's context, voices, output into Mosaic's FX bus
 i = js.index('async function enable(){'); j = js.index('\n', i)
-TOP = r"""var FE={on:false,follow:'A',mode:'blend',voices:1},voices=[],lastVoice=null,moduleReady=null,lastApplied='';function paintEngine(){for(const [id,k] of [['feFollow','follow'],['feMode','mode'],['feVoices','voices']])for(const b of $(id).children)b.classList.toggle('on',String(FE[k])===b.dataset.v);$('feState').textContent=FE.on?(voices.length+' voice'+(voices.length===1?'':'s')):'off';$('status').textContent=FE.on?'Formula engine · playing layer '+FE.follow+' · '+FE.mode:'Formula engine off';$('start').classList.toggle('on',FE.on)}
+TOP = r"""var FE={on:false,follow:'A',mode:'solo',voices:1,bus:false,keys:'root'},voices=[],lastVoice=null,moduleReady=null,lastApplied='';function paintEngine(){for(const [id,k] of [['feFollow','follow'],['feMode','mode'],['feVoices','voices'],['feBus','bus'],['feKeys','keys']])for(const b of $(id).children)b.classList.toggle('on',String(FE[k])===b.dataset.v);$('feState').textContent=FE.on?(voices.length+' voice'+(voices.length===1?'':'s')):'off';const msg=!FE.on?'Off — Mosaic plays as normal':(FE.mode==='solo'?'You hear Formula only':'You hear Formula and Mosaic')+' · notes from layer '+FE.follow+' · '+(FE.bus?'Mosaic FX':'dry');$('status').textContent=msg;$('feMsg').textContent=msg;$('start').classList.toggle('on',FE.on);$('start').lastChild.textContent=FE.on?'ON':'OFF'}
+function route(){if(!an)return;try{an.disconnect()}catch(e){}an.connect(FE.bus?bridge.output():bridge.master())}
+function mapKey(n){return FE.keys==='root'?+$('root').value+(n-bridge.keyBase()):n}
 function follows(layer){return FE.follow==='A+B'||FE.follow===(layer||'A')}
 function startNote(id,n){if(!FE.on)return;let v=voices.find(x=>x.note===null)||voices.slice().sort((a,b)=>a.t-b.t)[0];if(!v)return;v.note=n;v.id=id;v.reset++;v.t=performance.now();lastVoice=v;note=n;sync()}
 function endNote(id){const v=voices.find(x=>x.id===id);if(!v)return;v.note=null;v.id=null;note=lastVoice&&lastVoice.note!==null?lastVoice.note:null;sync()}
 function at(time,fn){const d=ctx&&time?Math.max(0,(time-ctx.currentTime)*1000):0;d>1?setTimeout(fn,d):fn()}
-function labState(){return {on:FE.on,follow:FE.follow,mode:FE.mode,voices:FE.voices,rack,audition:$('audition').value,wave:$('wave').value,inversion:+$('inversion').value,mix:$('mix').value,psyPat:psyLocked,psySeed,volume:+$('volume').value,dry:$('dry').checked,root:+$('root').value}}
+function labState(){return {on:FE.on,follow:FE.follow,mode:FE.mode,voices:FE.voices,bus:FE.bus,keys:FE.keys,rack,audition:$('audition').value,wave:$('wave').value,inversion:+$('inversion').value,mix:$('mix').value,psyPat:psyLocked,psySeed,volume:+$('volume').value,dry:$('dry').checked,root:+$('root').value}}
 function persist(){if(!FE.on&&!lastApplied)return;const j=JSON.stringify(labState());if(j===lastApplied)return;lastApplied=j;bridge.write(JSON.parse(j))}
-function applyLab(a){FE.on=!!a.on;FE.follow=['A','B','A+B'].includes(a.follow)?a.follow:'A';FE.mode=a.mode==='replace'?'replace':'blend';FE.voices=[1,2,4,6,8].includes(+a.voices)?+a.voices:1;if(Array.isArray(a.rack)&&a.rack.length&&a.rack.length<=8&&a.rack.every(m=>Number.isInteger(m.f)&&m.f>=0&&m.f<names.length)){rack=a.rack;serial=Math.max(0,...rack.map(m=>m.id))}for(const k of ['audition','wave','mix'])if(a[k]!=null)$(k).value=a[k];$('inversion').value=Number.isFinite(+a.inversion)?+a.inversion:0;if(Number.isFinite(+a.volume))$('volume').value=+a.volume;$('dry').checked=!!a.dry;if(Number.isFinite(+a.root))$('root').value=+a.root;psyLocked=Array.isArray(a.psyPat)?a.psyPat:null;$('psyLock').checked=!!psyLocked;psySeed=+a.psySeed||0;for(const v of voices){v.note=null;v.id=null}note=null;reset++;if(FE.on)enable();render();paintEngine()}
+function applyLab(a){FE.on=!!a.on;FE.follow=['A','B','A+B'].includes(a.follow)?a.follow:'A';FE.mode=a.mode==='blend'?'blend':'solo';FE.voices=[1,2,4,6,8].includes(+a.voices)?+a.voices:1;FE.bus=!!a.bus;FE.keys=a.keys==='abs'?'abs':'root';route();if(Array.isArray(a.rack)&&a.rack.length&&a.rack.length<=8&&a.rack.every(m=>Number.isInteger(m.f)&&m.f>=0&&m.f<names.length)){rack=a.rack;serial=Math.max(0,...rack.map(m=>m.id))}for(const k of ['audition','wave','mix'])if(a[k]!=null)$(k).value=a[k];$('inversion').value=Number.isFinite(+a.inversion)?+a.inversion:0;if(Number.isFinite(+a.volume))$('volume').value=+a.volume;$('dry').checked=!!a.dry;if(Number.isFinite(+a.root))$('root').value=+a.root;psyLocked=Array.isArray(a.psyPat)?a.psyPat:null;$('psyLock').checked=!!psyLocked;psySeed=+a.psySeed||0;for(const v of voices){v.note=null;v.id=null}note=null;reset++;if(FE.on)enable();render();paintEngine()}
 
 function makeVoice(){const n=new AudioWorkletNode(ctx,'formula-lab',{outputChannelCount:[2]}),v={node:n,note:null,id:null,reset:0,t:0};n.onprocessorerror=()=>{$('status').textContent='Formula voice stopped — switch the engine off and on';};n.port.onmessage=e=>{if(v===lastVoice||!lastVoice){liveBeat=e.data.beat||0;trajLive(e.data.probes)}};n.connect(master);return v}
 function ensureVoices(){if(!ctx||!master||!moduleReady)return;while(voices.length<FE.voices)voices.push(makeVoice());while(voices.length>FE.voices){const v=voices.pop();try{v.node.port.postMessage({note:null});setTimeout(()=>{try{v.node.disconnect()}catch(e){}},400)}catch(e){}if(lastVoice===v)lastVoice=null}}
 """
-js = js[:i] + r"""async function enable(){if(starting)return starting;starting=(async()=>{try{await bridge.ensureAudio();ctx=bridge.ctx();if(!ctx)throw Error('Mosaic audio is not running');if(!ctx.audioWorklet)throw Error('this browser has no AudioWorklet');if(!master){master=ctx.createGain();master.gain.value=0;an=ctx.createAnalyser();an.fftSize=2048;master.connect(an);an.connect(bridge.output())}if(!moduleReady){moduleReady=(async()=>{const url=URL.createObjectURL(new Blob([worklet],{type:'text/javascript'}));try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}return true})()}await moduleReady;engineName='Formula engine';ensureVoices();if(!drawing){drawing=true;draw()}sync();paintEngine();return true}catch(e){$('status').textContent='Audio error: '+e.message;return false}})();try{return await starting}finally{starting=null}}
+js = js[:i] + r"""async function enable(){if(starting)return starting;starting=(async()=>{try{await bridge.ensureAudio();ctx=bridge.ctx();if(!ctx)throw Error('Mosaic audio is not running');if(!ctx.audioWorklet)throw Error('this browser has no AudioWorklet');if(!master){master=ctx.createGain();master.gain.value=0;an=ctx.createAnalyser();an.fftSize=2048;master.connect(an);an.connect(FE.bus?bridge.output():bridge.master())}if(!moduleReady){moduleReady=(async()=>{const url=URL.createObjectURL(new Blob([worklet],{type:'text/javascript'}));try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}return true})()}await moduleReady;engineName='Formula engine';ensureVoices();if(!drawing){drawing=true;draw()}sync();paintEngine();return true}catch(e){$('status').textContent='Audio error: '+e.message;return false}})();try{return await starting}finally{starting=null}}
 """ + js[j:]
 js = R(js, "function sync(){if(node)node.port.postMessage({rack:rack.map(m=>({...m,expression:isTemporal(m.f)?(m.expression??equations[m.f]):undefined,...trajRates(m)})),reset,audition:$('audition').value,bpm:Math.max(40,Math.min(220,+$('bpm').value||140)),note,wave:$('wave').value,inversion:+$('inversion').value,mix:$('mix').value,psyPat:psyLocked,psySeed,dry:$('dry').checked});if(master)master.gain.setTargetAtTime(+$('volume').value,ctx.currentTime,.03)}",
        "function sync(){const base={rack:rack.map(m=>({...m,expression:isTemporal(m.f)?(m.expression??equations[m.f]):undefined,...trajRates(m)})),audition:$('audition').value,bpm:Math.max(40,Math.min(220,bridge.getBpm())),wave:$('wave').value,inversion:+$('inversion').value,mix:$('mix').value,psyPat:psyLocked,psySeed,dry:$('dry').checked};for(const v of voices)v.node.port.postMessage(Object.assign({},base,{note:v.note,reset:reset*64+v.reset}));if(master)master.gain.setTargetAtTime(FE.on?+$('volume').value:0,ctx.currentTime,.03);persist()}")
@@ -68,7 +82,7 @@ $('hold').onclick=async()=>{held=!held;$('hold').classList.toggle('active',held)
 $('stop').onclick=()=>{held=false;$('hold').classList.remove('active');for(const v of voices){v.note=null;v.id=null}note=null;sync()};
 for(let id of ['volume','wave','dry','root','inversion','mix'])$(id).oninput=()=>{if(held){const v=voices.find(x=>x.id==='hold');if(v){v.note=+$('root').value;v.reset++}}sync()};
 $('bpm').oninput=()=>bridge.setTempo(+$('bpm').value);
-root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#feFollow button,#feMode button,#feVoices button');if(!b)return;const k={feFollow:'follow',feMode:'mode',feVoices:'voices'}[b.parentNode.id];FE[k]=k==='voices'?+b.dataset.v:b.dataset.v;if(k==='voices')ensureVoices();for(const v of voices){v.note=null;v.id=null}sync();paintEngine()});
+root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#feFollow button,#feMode button,#feVoices button,#feBus button,#feKeys button');if(!b)return;const k={feFollow:'follow',feMode:'mode',feVoices:'voices',feBus:'bus',feKeys:'keys'}[b.parentNode.id];FE[k]=k==='voices'?+b.dataset.v:k==='bus'?b.dataset.v==='true':b.dataset.v;if(k==='voices')ensureVoices();if(k==='bus')route();for(const v of voices){v.note=null;v.id=null}sync();paintEngine()});
 """ + js[j:]
 js = R(js, 'function draw(){requestAnimationFrame(draw);', "function draw(){requestAnimationFrame(draw);if(document.activeElement!==root.host&&$('bpm')!==root.activeElement)$('bpm').value=bridge.getBpm();if(!root.host.offsetParent)return;")
 # presets set Mosaic's tempo, as loading a Mosaic preset does
@@ -81,11 +95,11 @@ js = R(js, "const alphaPatches=[['startup','Alpha 001 · Start-up patch']].conca
 js = R(js, "`<option value=\"${i}\">${escapeNote(alphaPatches.find(p=>'p:'+p[0]===i)[1])}</option>`",
        "`<option value=\"${i}\">${names.length+alphaPatches.findIndex(p=>'p:'+p[0]===i)+1} · ${escapeNote(alphaPatches.find(p=>'p:'+p[0]===i)[1])}</option>`")
 API = r"""
-return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;const go=()=>startNote(id,n);if(!ctx){enable().then(go);return}at(opts&&opts.time,go)},
+return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;const go=()=>startNote(id,mapKey(n));if(!ctx){enable().then(go);return}at(opts&&opts.time,go)},
  noteOff(e,id,time){if(!voices.some(v=>v.id===id))return;at(time,()=>endNote(id))},
  panic(){for(const v of voices){v.note=null;v.id=null}note=null;if(voices.length)sync()},
- replaces(e,opts){return FE.on&&FE.mode==='replace'&&follows(opts&&opts.layer)},
- applyPreset(st){const j=st&&st.formulaLab?JSON.stringify(st.formulaLab):'';if(j===lastApplied)return;lastApplied=j;if(!j){if(FE.on){FE.on=false;for(const v of voices){v.note=null;v.id=null}sync();paintEngine()}return}applyLab(JSON.parse(j))},
+ replaces(e,opts){return FE.on&&FE.mode==='solo'},
+ applyPreset(st){const j=st&&st.formulaLab?JSON.stringify(st.formulaLab):'';if(!j||j===lastApplied)return;lastApplied=j;applyLab(JSON.parse(j))},
  tempo(){if(voices.length)sync()}};
 """
 LABFN = 'function initFormulaLab(root, bridge) {\n' + TOP + '\n' + js + API + '}\n'
@@ -117,7 +131,7 @@ s = R(s, "    pageNode.append(grid);\n", r"""    const views = el('div', 'fx-for
     pageNode.append(views, host, grid);
 """)
 s = R(s, "  function buildFormulaPage() {", r"""  function formulaBridge() {
-    return { ensureAudio: () => engine.ensure(state), ctx: () => engine.ctx, output: () => engine.gate,
+    return { ensureAudio: () => engine.ensure(state), ctx: () => engine.ctx, output: () => engine.gate, master: () => engine.master, keyBase: () => 12 * (octave + 1),
       getBpm: () => (state.seq && state.seq.bpm) || 120,
       setTempo: (v) => { if (!state.seq || !Number.isFinite(v)) return; const b = clamp(Math.round(v), 60, 180); if (state.seq.bpm === b) return; state.seq.bpm = b; schedule(); paintAll(); bankArpPaint(); },   // the same steps as Mosaic's own BPM buttons
       write: (o) => { state.formulaLab = o; schedule(); } };
