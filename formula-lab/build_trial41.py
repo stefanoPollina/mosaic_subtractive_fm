@@ -68,11 +68,12 @@ function drawBars(){if(!bars||!bars.offsetParent)return;const r=bars.getBounding
   if(i===sel){g.strokeStyle='#e2a84a';g.lineWidth=1.5*dpr;g.strokeRect(x+.5,top+.5,w-1,span-1)}
   g.fillStyle=i===sel?'#e2a84a':'#8b8f96';g.font=`${9*dpr}px sans-serif`;g.textAlign='center';g.fillText(String(i+1),x+w/2,Hh-1*dpr);
   if(f.w[i]!=='sine'&&!ph){g.fillStyle='#c0c6d0';g.font=`${7*dpr}px sans-serif`;g.fillText({tri:'TRI',square:'SQR',saw:'SAW'}[f.w[i]],x+w/2,top+9*dpr)}}}
+function info(){if(!root)return;const f=harm().F[fi],k=hot?hot-1:sel;root.querySelector('#wh-info').innerHTML=`<b>H${k+1}</b>${k===sel?'':' (hover)'} · ${Math.round(hz()*(k+1))} Hz · level <b>${f.a[k].toFixed(2)}</b> · phase <b>${Math.round(f.p[k]*180/Math.PI)}°</b> · ${WN[f.w[k]]}`}
 function paint(){if(!root)return;readouts();frames();const f=harm().F[fi],base=hz(),K=harm().F.length;
  for(const b of root.querySelectorAll('#wh-ptabs [data-p]'))b.classList.toggle('on',b.dataset.p===pane);
  for(const p of root.querySelectorAll('.wh-pane'))p.classList.toggle('on',p.dataset.pane.split(' ').includes(pane));
  for(const p of root.querySelectorAll('.wh-pfoot'))p.classList.toggle('on',p.dataset.only===pane);
- root.querySelector('#wh-info').innerHTML=`<b>H${sel+1}</b> · ${Math.round(base*(sel+1))} Hz · level <b>${f.a[sel].toFixed(2)}</b> · phase <b>${Math.round(f.p[sel]*180/Math.PI)}°</b> · ${WN[f.w[sel]]}`;
+ info();
  root.querySelectorAll('.wh-wcol').forEach((c,i)=>{for(const b of c.querySelectorAll('[data-hw]'))b.classList.toggle('on',b.dataset.hw===f.w[i]);c.classList.toggle('sel',i===sel)});
  root.querySelector('#wh-where').textContent='frame '+L[fi]+' of '+L[0]+'–'+L[K-1]+' · scan '+scan().toFixed(2);
  root.querySelector('#wh-ghost').classList.toggle('on',ghosts);root.querySelector('#wh-motion').classList.toggle('on',motion);
@@ -93,7 +94,7 @@ function build(){const vis=document.querySelector('.page-wt .wtp-vis'),w=documen
   <div class="wh-ov wh-ser"><code id="wh-series">y(t) = 0</code></div></div>
  <div class="wh-strip">
   <div class="wh-ptabs" id="wh-ptabs"><button type="button" data-p="levels" class="on">LEVELS</button><button type="button" data-p="phase">PHASE</button><button type="button" data-p="wave">WAVE</button><button type="button" data-p="frames">FRAMES · LFO</button><button type="button" data-p="shapes">SHAPES</button><span class="wh-sp"></span><span class="wh-info" id="wh-info"></span></div>
-  <div class="wh-pane" data-pane="levels phase"><canvas id="wh-bars" aria-label="Harmonic levels: drag to draw"></canvas><div class="wh-pfoot" data-only="phase"><span class="wh-l">PHASE</span><span class="wh-seg"><button type="button" id="wh-ph0" title="Set every harmonic in this frame to 0° (peaks line up)">ZERO</button><button type="button" id="wh-ph45" title="Snap every phase in this frame to the nearest 45°">SNAP 45°</button></span><small>Drag up or down on a bar to set its phase (0–360°)</small></div><div class="wh-pfoot" data-only="levels"><small>Drag across the bars to draw levels · click a bar to select its harmonic</small></div></div>
+  <div class="wh-pane" data-pane="levels phase"><canvas id="wh-bars" aria-label="Harmonic levels: drag to draw"></canvas><div class="wh-pfoot" data-only="phase"><span class="wh-l">PHASE</span><span class="wh-seg"><button type="button" id="wh-ph0" title="Set every harmonic in this frame to 0° (peaks line up)">ZERO</button><button type="button" id="wh-ph45" title="Snap every phase in this frame to the nearest 45°">SNAP 45°</button></span><small>Drag up or down on a bar to set its phase (0–360°)</small></div><div class="wh-pfoot" data-only="levels"><small>Drag across the bars to draw · click to select · mouse wheel over a bar for fine steps (shift = finer)</small></div></div>
   <div class="wh-pane" data-pane="wave"><div class="wh-wgrid" id="wh-wave">${waves}</div></div>
   <div class="wh-pane" data-pane="frames"><div class="wh-bar"><span class="wh-l">FRAMES</span><span class="wh-seg" id="wh-frames"></span><button type="button" id="wh-add" title="Add a frame after this one (a copy of it), up to 8">+ FRAME</button><button type="button" id="wh-del" title="Remove this frame (at least 2 stay)">− FRAME</button><span class="wh-sp"></span><span class="wh-l" id="wh-span">SCAN A→B</span><input id="wh-morph" type="range" min="0" max="1" step="0.001" aria-label="Scan across the frames (WAVE scan position)"><b id="wh-morph-v" class="wh-v"></b></div>
    <div class="wh-bar"><button type="button" id="wh-lfo" title="LFO sweeps the scan around its set position">LFO</button><span class="wh-seg"><button type="button" data-lfo="sine">SIN</button><button type="button" data-lfo="tri">TRI</button><button type="button" data-lfo="ramp">RAMP</button><button type="button" data-lfo="random">S&amp;H</button></span><span class="wh-l">RATE</span><input id="wh-lrate" type="range" min="0.05" max="8" step="0.05" aria-label="LFO rate"><b id="wh-lrate-v" class="wh-v"></b><span class="wh-l">DEPTH</span><input id="wh-ldepth" type="range" min="0" max="1" step="0.01" aria-label="LFO depth"><b id="wh-ldepth-v" class="wh-v"></b></div></div>
@@ -121,8 +122,9 @@ function build(){const vis=document.querySelector('.page-wt .wtp-vis'),w=documen
  {let drag=false,moved=false;const at=e=>{const r=bars.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor((e.clientX-r.left)/r.width*N))),v=Math.max(0,Math.min(1,1-(e.clientY-r.top-6)/(r.height-18)));return[i,v]};
   const set=e=>{const[i,v]=at(e),f=harm().F[fi];if(pane==='phase')f.p[i]=v*Math.PI*2;else f.a[i]=v<.015?0:v;sel=i;clearShape();changed()};
   bars.onpointerdown=e=>{drag=true;moved=false;bars.setPointerCapture(e.pointerId);sel=at(e)[0];paint()};
-  bars.onpointermove=e=>{const[i]=at(e);hot=i+1;if(drag){moved=true;set(e)}};
-  bars.onpointerup=e=>{if(drag&&!moved&&e.detail>1)set(e);drag=false};bars.ondblclick=e=>set(e);bars.onpointerleave=()=>{if(!drag)hot=0}}
+  bars.onpointermove=e=>{const[i]=at(e);if(hot!==i+1){hot=i+1;info()}if(drag){moved=true;set(e)}};
+  bars.onwheel=e=>{e.preventDefault();const[i]=at(e),f=harm().F[fi],d=(e.deltaY<0?1:-1)*(e.shiftKey?.001:.01);if(pane==='phase')f.p[i]=((f.p[i]+d*Math.PI*2*(e.shiftKey?1:2.5))%(Math.PI*2)+Math.PI*2)%(Math.PI*2);else f.a[i]=Math.max(0,Math.min(1,+(f.a[i]+d).toFixed(3)));sel=i;clearShape();changed()};
+  bars.onpointerup=e=>{if(drag&&!moved&&e.detail>1)set(e);drag=false};bars.ondblclick=e=>set(e);bars.onpointerleave=()=>{if(!drag){hot=0;info()}}}
  window.addEventListener('resize',()=>{if(on){place();paint()}});
  const st=document.createElement('style');st.textContent=`
 .page-wt .wtp-head{box-shadow:0 0 0 8px #0e0f11,0 -14px 0 8px #0e0f11}
