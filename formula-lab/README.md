@@ -110,6 +110,16 @@ Open the lab from a web address (for example GitHub Pages) to use its AudioWorkl
 - **To review by ear:** 808 vs French House (both deep sub basses) and DX7 vs Kalimba (both tines).
 
 ## Integration notes (Stage III)
+- **Trial 35 (`mosaic-formula-trial-35.html`, built by `build_trial35.py`):** the complete Formula | Theorem engine inside Mosaic, wired like WAVE (TABLE).
+  - **Engine and interface:** the Lab 032 engine and interface run unchanged in content on the FORMULA › ENGINE page. The interface sits in its own shadow root, so neither side's styles leak.
+  - **Content:** all 196 sounds, plus the Alpha 001 patches as numbered presets 197–214 ("Alpha: …"). The rack, the temporal and psy engines, Lock and Mutate, the trajectory, the spectral laboratory and the inspector are all included.
+  - **Playing:** Mosaic's keyboard, MIDI, SEQ and arpeggiator play it, timed to each note's scheduled time. It follows Mosaic's BPM, and choosing a Formula preset sets Mosaic's tempo (60–180, as Mosaic's own BPM buttons do).
+  - **Output:** into Mosaic's FX bus, compressor, limiter and master.
+  - **Layers:** plays layer A, B or A + B, and BLENDs with or REPLACEs the layer's oscillators and wavetable.
+  - **Voices:** 1–8, each a complete engine, so every preset keeps its behaviour.
+  - **Presets:** saved inside the Mosaic preset (`formulaLab`). Presets without it load with Formula off.
+  - **Checks:** static identical outside 13 marked blocks; tier 1 699/699; tier 2 263/263. Forest Canopy Choir was added to the Chrome-unstable list: the live page itself varies by 20 dB on it.
+  - **Layer source:** the trial 34 layer source is kept under FORMULA › LAYER SOURCE.
 - **Trial 34 (`mosaic-formula-trial-34.html`, built by `build_formula_trial.py` from the live page):** Formula as a poly source in Layer A and B, beside oscillators 1–3 and ahead of the layer's filter, envelopes and pan.
   - **What it plays:** the 17 identities and the Foundation forms of models 18–111.
   - **Matrix:** three destinations (Formula Coef, Depth, Level) and three sources (Formula Cycle, Beat, Wave). Cycles follow Mosaic's BPM.
