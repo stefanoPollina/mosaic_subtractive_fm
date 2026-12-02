@@ -21657,18 +21657,18 @@ const st=document.createElement('style');st.textContent=
 document.head.appendChild(st);
 window.__mfWait&&window.__mfWait.add('play fit:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('play fit:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('play fit:');console.error('play fit:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="wave-colours">(function(){
-const C={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#E8836B'};
+const CA={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#E8836B'},CB={osc:'#FFFFFF',filter:'#8EB7FF',env:'#CFE3FF',lfo:'#A99CF0'},C=CA;const plugEl=()=>document.querySelector('.plugin');const isB=()=>{const p=plugEl();return !!p&&p.classList.contains('layer-b')};
 function tint(canvas,col){
   if(!canvas||canvas.__wfc)return;const g=canvas.getContext('2d');if(!g)return;canvas.__wfc=1;
   const P=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'strokeStyle');
   const acc=String(getComputedStyle(document.querySelector('.plugin')||document.body).getPropertyValue('--accent')).trim().toLowerCase();
-  const swap=new Set(['#e2a84a','#6ee0d2',acc]);
-  Object.defineProperty(g,'strokeStyle',{configurable:true,get(){return P.get.call(this)},set(v){P.set.call(this,(typeof v==='string'&&swap.has(v.trim().toLowerCase()))?col:v)}})}
+  const swap=new Set(['#e2a84a','#6ee0d2','#8eb7ff',acc]);
+  Object.defineProperty(g,'strokeStyle',{configurable:true,get(){return P.get.call(this)},set(v){P.set.call(this,(typeof v==='string'&&swap.has(v.trim().toLowerCase()))?(isB()?CB:CA)[col]:v)}})}
 function go(){
   const play=document.querySelector('.page-play');if(!play)return false;let n=0;
   for(const p of play.querySelectorAll('section.panel')){const h=((p.querySelector(':scope > h3')||{}).firstChild||{}).textContent||'';let k=null;
     if(/^OSC/.test(h))k='osc';else if(/^FILTER ENV/.test(h)||/^AMP ENV/.test(h))k='env';else if(/^FILTER/.test(h))k='filter';else if(/^LFO/.test(h))k='lfo';
-    if(k){tint(p.querySelector('canvas.display'),C[k]);n++}}
+    if(k){tint(p.querySelector('canvas.display'),k);n++}}
   if(n<8)return false;window.dispatchEvent(new Event('resize'));return true}
 window.__mfWait&&window.__mfWait.add('wave colours:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('wave colours:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('wave colours:');console.error('wave colours:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="macro-fit">(function(){
