@@ -8,7 +8,6 @@ def rep(old, new, count=1):
     n = s.count(old); assert n == count, (old[:90], n); s = s.replace(old, new)
 
 RENAME = {
-    '94 Spiral Acid-Tekno Gate Squelch': '94 Free-Party Acid-Tekno Gate Squelch',
  'Velvet Sub-Moog Solo Lead': 'Velvet Sub Ladder Solo Lead',
  '1991 Orbital Rave Hoover': '1991 Hardcore Rave Hoover',
  '1987 Hybrid Fantasia Bell-Pad': '1987 Hybrid Bell-Pad',
