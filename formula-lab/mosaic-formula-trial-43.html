@@ -21461,7 +21461,31 @@ Mr98TjFROoGi5JGU/Zyijjk6Pjz+P7jopW1GcZQA
  };
 })();
 </script>
-<!--F{--><script id="engines-row">(function(){
+<!--F{--><script id="seq-groups">(function(){
+function group(){
+  const tr=document.querySelector('.page-seq .transport');if(!tr)return false;if(tr.classList.contains('grp'))return true;
+  const k=[...tr.children],by=t=>k.find(e=>e.textContent.trim()===t),sel=i=>k.filter(e=>e.tagName==='SELECT')[i];
+  const knob=l=>k.find(e=>e.querySelector&&e.querySelector('.kl')&&e.querySelector('.kl').textContent===l);
+  const sw=document.querySelector('.page-seq .sq-switch');
+  const need=[k[0],by('Stop'),by('Clear'),knob('BPM'),knob('SWING'),sel(0),sel(1),sel(2),sel(3),sel(4),sel(5),sel(6),sel(7),by('AUTO'),by('ARM'),by('CLEAR LANE'),by('LOOP-READY'),by('+MIDI'),by('BOUNCE'),by('↓ .MID'),by('DRIP+LFO'),by('⚡ PSY GEN'),sw];
+  if(need.some(x=>!x))return false;   // layout not as expected: leave it untouched
+  const G=[['TRANSPORT',[k[0],by('Stop'),by('Clear'),knob('BPM'),knob('SWING')]],
+   ['PATTERN',[sel(0),sel(1),sel(2),by('‹'),k.find(e=>e.classList&&e.classList.contains('page-label')),by('›')]],
+   ['EXPORT',[by('LOOP-READY'),by('+MIDI'),by('BOUNCE'),by('↓ .MID')]],'BR',
+   ['GENERATE',[sel(5),sel(6),sel(7),by('DRIP+LFO'),by('⚡ PSY GEN')]],
+   ['AUTOMATION',[by('AUTO'),by('ARM'),sel(3),by('CLEAR LANE'),sel(4)]],'SP',['VIEW',[sw]]];
+  const used=new Set(G.flatMap(g=>Array.isArray(g)?g[1]:[]));const rest=k.filter(e=>!used.has(e));
+  tr.classList.add('grp');tr.textContent='';let first=true;
+  for(const it of G){
+    if(it==='BR'||it==='SP'){const d=document.createElement('div');d.className=it==='BR'?'sq-br':'sq-sp';tr.appendChild(d);if(it==='BR')first=true;continue}
+    const g=document.createElement('div');g.className='sq-g'+(first?' first':'');first=false;
+    g.innerHTML='<span class="sq-gl">'+it[0]+'</span><div class="sq-gr"></div>';for(const e of it[1])if(e)g.lastChild.appendChild(e);tr.appendChild(g)}
+  for(const e of rest)tr.appendChild(e);   // anything not listed stays on the page
+  return true}
+const st=document.createElement('style');st.textContent='.page-seq .transport.grp{display:flex!important;flex-wrap:wrap;gap:10px 0;align-items:stretch}.sq-g{display:flex;flex-direction:column;gap:6px;padding:0 14px;border-left:1px solid #2a2e35}.sq-g.first{border-left:0;padding-left:0}.sq-gl{font-size:9px;letter-spacing:.16em;color:var(--dim,#8a8f98)}.sq-gr{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap}.sq-br{flex-basis:100%;height:0}.sq-sp{flex:1}.sq-g select{max-width:150px}.sq-g .sq-switch{position:static!important;transform:none!important;margin:0!important}';
+document.head.appendChild(st);
+const iv=setInterval(()=>{try{if(group())clearInterval(iv)}catch(e){clearInterval(iv);console.error('seq groups:',e)}},300);
+})();</script><!--}F--><!--F{--><script id="engines-row">(function(){
 /* One row, three engines. Any mix plays: MOSAIC = layers A/B, WT = the wavetable kit, FORMULA = the Formula engine.
    It sets what already exists (WAVE: ON + ROUTE, Formula: ON + mode), so presets saved before it behave as they did. */
 const WT=()=>window.MosaicWT, FO=()=>window.MosaicFormula;
