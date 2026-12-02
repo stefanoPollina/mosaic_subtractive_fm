@@ -44,3 +44,8 @@ Ideas for future engine, mode and macro-set names. Parked, not in use unless mar
 ## Clash check before using a name
 
 Mosaic already uses these words for controls: DRIVE, GRIT, RES / RESONANCE, MUTATE, PHASER, CHAOS, MORPH, FOLD, WIDTH, SPACE (FX), ENGINES (the MOSAIC · WT · FORMULA row).
+
+## Formula page
+
+- **AXIOM**: candidate subtitle for the FORMULA tab, in place of "Theorem" (FORMULA · Axiom). Leaning this way, undecided.
+- **SIGMA / Σ**: fits the Fourier editor (a sum of harmonics). Safer as the Σ symbol or a tag than as a big word, because "sigma" has a meme meaning online.
