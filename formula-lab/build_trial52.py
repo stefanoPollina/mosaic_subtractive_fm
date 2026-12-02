@@ -79,16 +79,18 @@ def is_quad(p):
     t=p['o'].get('top',{});ly=p['o'].get('layers',{})
     return bool((t.get('wtLab') or {}).get('on') and (t.get('formulaLab') or {}).get('on') and all((ly.get(k) or {}).get('enabled') for k in 'AB'))
 quad=[p['name'] for p in P if is_quad(p)]
+EXTRA=json.load(open('boutique/engine-tags-52.json'))   # 3-engine presets across the whole bank (from a load-every-preset scan) and the 13 trial-45 presets
 ICON = r'''<!--F{--><style id="quad-css">.qe-tag{display:inline-block;margin-left:6px;padding:1px 5px;font-size:8px;letter-spacing:.8px;line-height:normal;color:rgb(160,165,175);border:1px solid rgb(58,61,66);border-radius:4px;vertical-align:baseline;white-space:nowrap}</style><script id="quad-tag">
 (function(){
-  const Q=new Set(__QUAD__);window.MOSAIC_QUAD=Q;window.MOSAIC_NEW=new Set(__NEW__);
+  const Q=new Set(__QUAD__),T=new Set(__TRI__);window.MOSAIC_QUAD=Q;window.MOSAIC_TRI=T;window.MOSAIC_NEW=new Set(__NEW__);
   const nameOf=(e)=>(e.firstChild&&e.firstChild.nodeType===3?e.firstChild.textContent:e.textContent).trim();
-  const tag=()=>{const t=document.createElement('span');t.className='qe-tag';t.textContent='QUAD ENGINE';t.title='Uses Layer A, Layer B, Wave and Formula together';return t};
-  function mark(){for(const nm of document.querySelectorAll('.bk-r .bk-nm')){if(nm.querySelector('.qe-tag')||!Q.has(nameOf(nm)))continue;nm.appendChild(tag())}
-    const n=document.querySelector('.bka-nm');if(n&&!n.querySelector('.qe-tag')&&Q.has(nameOf(n)))n.appendChild(tag())}
+  const tag=(n)=>{const t=document.createElement('span');t.className='qe-tag';const q=Q.has(n);t.textContent=q?'QUAD ENGINE':'3 ENGINE';t.title=q?'Uses Layer A, Layer B, Wave and Formula together':'Uses three of the four engines (Layer A, Layer B, Wave, Formula)';return t};
+  const has=(n)=>Q.has(n)||T.has(n);
+  function mark(){for(const nm of document.querySelectorAll('.bk-r .bk-nm')){const k=nameOf(nm);if(nm.querySelector('.qe-tag')||!has(k))continue;nm.appendChild(tag(k))}
+    const n=document.querySelector('.bka-nm');if(n){const k=nameOf(n),e=n.querySelector('.qe-tag');if(e&&!has(k))e.remove();else if(e&&e.textContent!==(Q.has(k)?'QUAD ENGINE':'3 ENGINE')){e.replaceWith(tag(k))}else if(!e&&has(k))n.appendChild(tag(k))}}
   setInterval(mark,500);
 })();
-</script><!--}F-->'''.replace('__QUAD__', json.dumps(quad)).replace('__NEW__', json.dumps(names))
+</script><!--}F-->'''.replace('__QUAD__', json.dumps(quad)).replace('__TRI__', json.dumps(EXTRA['tri'])).replace('__NEW__', json.dumps(names + EXTRA['new45'] + [n + ' · Psy' for n in EXTRA['new45']]))
 print(len(quad),'quad-engine presets')
 rep(ANCHOR, ICON + ANCHOR)
 
@@ -99,7 +101,7 @@ s = s[:m.end()-1] + """/*F{*/\n    'New': [18, '<path d="M9 3.5c.5 3.2 2.4 5.1 5
 rep("if (buckets.has('Imported')) cats.push({ key: 'Imported', rows: buckets.get('Imported') });",
     "if (buckets.has('Imported')) cats.push({ key: 'Imported', rows: buckets.get('Imported') });/*F{*/if(window.MOSAIC_NEW){const nw=all.filter((e)=>!e.user&&window.MOSAIC_NEW.has(e.name));if(nw.length)cats.push({key:'New',rows:nw});}/*}F*/")
 rep("if (keysOnly(r.e)) it.append(keysIcon(r.e)); b.append(it); }",
-    "if (keysOnly(r.e)) it.append(keysIcon(r.e));/*F{*/if(window.MOSAIC_QUAD&&window.MOSAIC_QUAD.has(r.e.name)){const q=el('span','qe-tag','QUAD ENGINE');q.title='Uses Layer A, Layer B, Wave and Formula together';it.append(q);}/*}F*/ b.append(it); }")
+    "if (keysOnly(r.e)) it.append(keysIcon(r.e));/*F{*/if(window.MOSAIC_QUAD&&window.MOSAIC_QUAD.has(r.e.name)){const q=el('span','qe-tag','QUAD ENGINE');q.title='Uses Layer A, Layer B, Wave and Formula together';it.append(q);}else if(window.MOSAIC_TRI&&window.MOSAIC_TRI.has(r.e.name)){const q=el('span','qe-tag','3 ENGINE');q.title='Uses three of the four engines (Layer A, Layer B, Wave, Formula)';it.append(q);}/*}F*/ b.append(it); }")
 
 # ---- Formula: switch off when the next preset has no Formula settings (only if a preset switched it on), and idle when silent ----
 rep("applyPreset(st){const j=st&&st.formulaLab?JSON.stringify(st.formulaLab):'';if(!j||j===lastApplied)return;lastApplied=j;applyLab(JSON.parse(j))},",
