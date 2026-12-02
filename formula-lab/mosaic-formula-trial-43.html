@@ -21473,7 +21473,7 @@ function groupArp(){
   const box=document.createElement('div');box.className='grp sq-arp-head';let first=true,view=null;
   for(const it of G){
     if(it==='BR'||it==='SP'){const d=document.createElement('div');d.className=it==='BR'?'sq-br':'sq-sp';box.appendChild(d);if(it==='BR')first=true;continue}
-    const g=document.createElement('div');g.className='sq-g'+(first?' first':'');first=false;
+    const g=document.createElement('div');g.className='sq-g'+(first?' first':'')+(it[0]==='VIEW'?' sq-view':'');first=false;
     g.innerHTML='<span class="sq-gl">'+it[0]+'</span><div class="sq-gr"></div>';for(const e of it[1])g.lastChild.appendChild(e);box.appendChild(g);if(it[0]==='VIEW')view=g.lastChild}
   band.textContent='';band.appendChild(box);band.classList.add('sq-band-grp');
   return view}
@@ -21493,15 +21493,26 @@ function group(){
   tr.classList.add('grp');tr.textContent='';let first=true;
   for(const it of G){
     if(it==='BR'||it==='SP'){const d=document.createElement('div');d.className=it==='BR'?'sq-br':'sq-sp';tr.appendChild(d);if(it==='BR')first=true;continue}
-    const g=document.createElement('div');g.className='sq-g'+(first?' first':'');first=false;
+    const g=document.createElement('div');g.className='sq-g'+(first?' first':'')+(it[0]==='VIEW'?' sq-view':'');first=false;
     g.innerHTML='<span class="sq-gl">'+it[0]+'</span><div class="sq-gr"></div>';for(const e of it[1])if(e)g.lastChild.appendChild(e);tr.appendChild(g)}
   for(const e of rest)tr.appendChild(e);   // anything not listed stays on the page
   // the ARP view gets the same chassis: grouped header, VIEW in the same place
   const page=document.querySelector('.page-seq'),home=tr.querySelector('.sq-g:last-child .sq-gr'),arpHome=groupArp();
-  const place=()=>{const arp=page.classList.contains('sq-show-arp');const to=arp?(arpHome||page):home;if(sw.parentElement!==to)to.appendChild(sw)};
+  // STEPS and ARP share one frame: the ARP header takes the exact box of the STEPS header, so switching views never moves anything
+  const band=document.querySelector('.page-seq .sq-band');
+  const fit=()=>{if(!band||!arpHome)return;band.style.cssText='';tr.style.height='';
+    const k=(tr.getBoundingClientRect().width/tr.offsetWidth)||1,cs=getComputedStyle(tr);   // the page is scaled to fit the window: work in its own pixels
+    const arp=page.classList.contains('sq-show-arp');
+    if(arp){Object.assign(band.style,{boxSizing:'border-box',width:tr.offsetWidth+'px',minHeight:'0',margin:'0',padding:cs.padding,background:cs.backgroundColor,borderColor:cs.borderTopColor,borderRadius:cs.borderRadius})}
+    const h=Math.max(tr.offsetHeight,arp?band.offsetHeight:0);tr.style.height=h+'px';
+    if(!arp)return;band.style.height=h+'px';
+    const t=tr.getBoundingClientRect(),b=band.getBoundingClientRect();
+    band.style.position='relative';band.style.left=((t.left-b.left)/k)+'px';band.style.top=((t.top-b.top)/k)+'px'};
+  const place=()=>{const arp=page.classList.contains('sq-show-arp');const to=arp?(arpHome||page):home;if(sw.parentElement!==to)to.appendChild(sw);requestAnimationFrame(fit)};
+  window.addEventListener('resize',()=>requestAnimationFrame(fit));
   new MutationObserver(place).observe(page,{attributes:true,attributeFilter:['class']});place();
   return true}
-const st=document.createElement('style');st.textContent='.page-seq .transport.grp{display:flex!important;flex-wrap:wrap;gap:10px 0;align-items:stretch}.sq-g{display:flex;flex-direction:column;gap:6px;padding:0 14px;border-left:1px solid #2a2e35}.sq-g.first{border-left:0;padding-left:0}.sq-gl{font-size:9px;letter-spacing:.16em;color:var(--dim,#8a8f98)}.sq-gr{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap}.sq-br{flex-basis:100%;height:0}.sq-sp{flex:1}.sq-g select{max-width:150px}.sq-g .sq-switch{position:static!important;transform:none!important;margin:0!important}';
+const st=document.createElement('style');st.textContent='.page-seq .transport.grp{display:flex!important;flex-wrap:wrap;gap:10px 0;align-items:stretch}.sq-g{display:flex;flex-direction:column;gap:6px;padding:0 14px;border-left:1px solid #2a2e35}.sq-g.first{border-left:0;padding-left:0}.sq-gl{font-size:9px;letter-spacing:.16em;color:var(--dim,#8a8f98)}.sq-gr{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap}.sq-br{flex-basis:100%;height:0}.sq-sp{flex:1}.sq-g select{max-width:150px}.sq-g .sq-switch{position:static!important;transform:none!important;margin:0!important}.page-seq .transport.grp,.sq-band.sq-band-grp{position:relative}.sq-g.sq-view{position:absolute;right:8px;bottom:8px;border-left:0}';
 st.textContent+='.sq-band.sq-band-grp{display:block;min-height:0;padding:10px 14px}.sq-arp-head{display:flex;flex-wrap:wrap;gap:10px 0;align-items:stretch}.sq-arp-head .sq-hide{display:none}.sq-arp-head .ae-live{margin-left:0}.sq-arp-head .bk-r2{gap:8px}.sq-arp-head .sq-gr{gap:10px}.sq-arp-head .sq-bg-roll{min-width:150px}.sq-arp-head .ae-roll{width:170px}';
 document.head.appendChild(st);
 const iv=setInterval(()=>{try{if(group())clearInterval(iv)}catch(e){clearInterval(iv);console.error('seq groups:',e)}},300);
