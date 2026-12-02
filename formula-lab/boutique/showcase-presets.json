@@ -11404,5 +11404,5829 @@
     ]
    }
   }
+ },
+ {
+  "name": "93 Warehouse Dub-Squelch Lab",
+  "cat": "Bass",
+  "tags": [
+   "warehouse",
+   "oldskool",
+   "dub",
+   "squelch"
+  ],
+  "o": {
+   "top": {
+    "unison": 4,
+    "detune": 16,
+    "polyphony": 8,
+    "lfoSeq": {
+     "on": true,
+     "steps": 16,
+     "div": "1/16",
+     "xfade": 0.08,
+     "retrig": false,
+     "grid": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048,
+      4096,
+      8192,
+      16384,
+      32768
+     ]
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.86,
+     "character": 0.45,
+     "fmMode": "fm",
+     "pdDepth": 0.35,
+     "pdCurve": "bend",
+     "fmRatio": 2.8,
+     "fmIndex": 2.4,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.82,
+       "pwm": 0.72,
+       "fold": 0.18,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.5
+      },
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": -16,
+       "level": 0.48,
+       "pwm": 0.56,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.42,
+       "pwm": 0.82,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1850,
+      "res": 0.92,
+      "comb": 0.55,
+      "env": 0.24,
+      "lfo": 0.18,
+      "key": 0.2,
+      "ping": 0.85,
+      "sweep": 2.2,
+      "fall": 0.055,
+      "bubble": 0.55,
+      "fm": 0.4,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.012,
+      "d": 0.22,
+      "s": 0.62,
+      "r": 0.35
+     },
+     "filt": {
+      "a": 0.008,
+      "d": 0.18,
+      "s": 0.24,
+      "r": 0.35
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.48,
+     "character": 0.2,
+     "fmMode": "off",
+     "pdDepth": 0.3,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 1.2,
+     "osc": [
+      {
+       "wave": "triangle",
+       "octave": -1,
+       "semi": 0,
+       "fine": -4,
+       "level": 0.88,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.6
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 7,
+       "fine": 4,
+       "level": 0.38,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "square",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.22,
+       "pwm": 0.35,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 420,
+      "res": 0.28,
+      "comb": 0.2,
+      "env": 0.32,
+      "lfo": 0.1,
+      "key": 0.2
+     },
+     "amp": {
+      "a": 0.01,
+      "d": 0.35,
+      "s": 0.78,
+      "r": 0.32
+     },
+     "filt": {
+      "a": 0.01,
+      "d": 0.25,
+      "s": 0.2,
+      "r": 0.28
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.74,
+    "phaserOn": true,
+    "phaserWet": 0.38,
+    "phaserRate": 0.22,
+    "phaserDepth": 0.48,
+    "busFilter": 0.08,
+    "busFilterRes": 0.84,
+    "delaySync": "1/8",
+    "delayTime": 0.48,
+    "delayFb": 0.62,
+    "delayWet": 0.42,
+    "reverbWet": 0.42,
+    "reverbDecay": 2.2
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Ceremonial Rain-Modulated Temple",
+  "cat": "Ceremonial",
+  "tags": [
+   "ceremonial",
+   "rain",
+   "temple",
+   "ambient"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 8,
+    "polyphony": 6,
+    "lfoSeq": {
+     "on": true,
+     "steps": 4,
+     "div": "2/1",
+     "xfade": 0.2,
+     "retrig": false,
+     "grid": [
+      16,
+      80,
+      144,
+      208
+     ]
+    }
+   },
+   "mod": [
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "rain",
+     "dest": "fm",
+     "amount": 0.28,
+     "target": "both"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.24,
+     "target": "A"
+    },
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.14,
+     "target": "both"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pitch",
+     "amount": 0.015,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.3,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.12,
+     "target": "both"
+    },
+    {
+     "src": "filter",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "A"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.88,
+     "character": 0.16,
+     "fmMode": "phase",
+     "pdDepth": 0.38,
+     "pdCurve": "res",
+     "fmRatio": 2.756,
+     "fmIndex": 1.4,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 1.5,
+       "level": 0.9,
+       "pwm": 0.5,
+       "fold": 0.12,
+       "sync": 0,
+       "ring": 0.1,
+       "xmod": 0,
+       "sub": 0.5
+      },
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": -1.5,
+       "level": 0.88,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.74,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 1450,
+      "res": 0.42,
+      "comb": 0.46,
+      "env": 0.24,
+      "lfo": 0.18,
+      "key": 0.45,
+      "ping": 0.68,
+      "sweep": 1.8,
+      "fall": 0.06,
+      "bubble": 0.52,
+      "fm": 0.35,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 1,
+      "d": 2.8,
+      "s": 0.92,
+      "r": 4.5
+     },
+     "filt": {
+      "a": 1.1,
+      "d": 2.8,
+      "s": 0.8,
+      "r": 4.2
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.66,
+     "character": 0.12,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 5.404,
+     "fmIndex": 1.25,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": 2,
+       "level": 0.78,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.14,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 2,
+       "semi": 7,
+       "fine": -2,
+       "level": 0.52,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 3,
+       "semi": 0,
+       "fine": 3,
+       "level": 0.28,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "comb",
+      "cutoff": 1850,
+      "res": 0.28,
+      "comb": 0.68,
+      "env": 0.22,
+      "lfo": 0.2,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 1.35,
+      "d": 3,
+      "s": 0.9,
+      "r": 4.8
+     },
+     "filt": {
+      "a": 1.45,
+      "d": 3,
+      "s": 0.78,
+      "r": 4.5
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.14,
+    "gcOn": true,
+    "gcMix": 0.36,
+    "gcRegen": 0.44,
+    "gcSize": 200,
+    "gcDens": 15,
+    "gcPitch": 12,
+    "ppOn": true,
+    "ppSync": "3/8",
+    "ppFb": 0.56,
+    "ppMix": 0.32,
+    "reverbWet": 0.58,
+    "reverbDecay": 6.2,
+    "shimmerOn": true,
+    "shimmerLevel": 0.36,
+    "shimmerMode": "drone"
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Bristol DnB Macro-Morph Reese",
+  "cat": "Bass",
+  "tags": [
+   "dnb",
+   "reese",
+   "neuro",
+   "bass"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 18,
+    "polyphony": 1,
+    "glide": 0.05,
+    "lfoSeq": {
+     "on": true,
+     "steps": 8,
+     "div": "1/8",
+     "xfade": 0.1,
+     "retrig": false,
+     "grid": [
+      8,
+      32,
+      128,
+      512,
+      2048,
+      8192,
+      1024,
+      64
+     ]
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.92,
+     "character": 0.58,
+     "fmMode": "fm",
+     "pdDepth": 0.46,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 2.2,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -14,
+       "level": 0.88,
+       "pwm": 0.5,
+       "fold": 0.28,
+       "sync": 0.12,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.75
+      },
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": 14,
+       "level": 0.88,
+       "pwm": 0.5,
+       "fold": 0.28,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.95,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 540,
+      "res": 0.74,
+      "comb": 0.45,
+      "env": 0.48,
+      "lfo": 0.28,
+      "key": 0.35,
+      "drive": 0.35
+     },
+     "amp": {
+      "a": 0.008,
+      "d": 0.38,
+      "s": 0.9,
+      "r": 0.2
+     },
+     "filt": {
+      "a": 0.012,
+      "d": 0.32,
+      "s": 0.52,
+      "r": 0.2
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.64,
+     "character": 0.48,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 3,
+     "fmIndex": 1.6,
+     "osc": [
+      {
+       "wave": "square",
+       "octave": 0,
+       "semi": 0,
+       "fine": 8,
+       "level": 0.78,
+       "pwm": 0.32,
+       "fold": 0.3,
+       "sync": 0.14,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 7,
+       "fine": -8,
+       "level": 0.44,
+       "pwm": 0.5,
+       "fold": 0.24,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.85,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.65
+      }
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1150,
+      "res": 0.62,
+      "comb": 0.55,
+      "env": 0.52,
+      "lfo": 0.34,
+      "key": 0.4
+     },
+     "amp": {
+      "a": 0.01,
+      "d": 0.36,
+      "s": 0.84,
+      "r": 0.2
+     },
+     "filt": {
+      "a": 0.014,
+      "d": 0.3,
+      "s": 0.48,
+      "r": 0.2
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.64,
+    "phaserOn": true,
+    "phaserWet": 0.34,
+    "phaserRate": 0.2,
+    "phaserDepth": 0.55,
+    "busFilter": 0.04,
+    "busFilterRes": 0.72,
+    "tcOn": true,
+    "tcSub": 0.55,
+    "tcTube": 0.45,
+    "tcSilk": 0.32,
+    "nyOn": true,
+    "nySmash": 0.68,
+    "nyBody": 0.48,
+    "nyMix": 0.34,
+    "mstOn": true,
+    "mstMono": 140,
+    "mstLowCut": 30,
+    "reverbWet": 0.14,
+    "reverbDecay": 1.8,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 4.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Tibetan Gong & Rain-Cycle Temple",
+  "cat": "Ceremonial",
+  "tags": [
+   "ceremonial",
+   "gong",
+   "rain",
+   "temple",
+   "ambient"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 7,
+    "polyphony": 6,
+    "lfoSeq": {
+     "on": true,
+     "steps": 8,
+     "div": "2/1",
+     "xfade": 0.22,
+     "retrig": false,
+     "grid": [
+      8,
+      32,
+      96,
+      256,
+      640,
+      1536,
+      4096,
+      12288
+     ]
+    }
+   },
+   "mod": [
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "rain",
+     "dest": "fm",
+     "amount": 0.32,
+     "target": "both"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.26,
+     "target": "A"
+    },
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.16,
+     "target": "both"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pitch",
+     "amount": 0.012,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.14,
+     "target": "both"
+    },
+    {
+     "src": "filter",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "A"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.9,
+     "character": 0.18,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 1.414,
+     "fmIndex": 1.48,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.94,
+       "pwm": 0.5,
+       "fold": 0.14,
+       "sync": 0,
+       "ring": 0.12,
+       "xmod": 0,
+       "sub": 0.65
+      },
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 1.8,
+       "level": 0.86,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 7,
+       "fine": -2,
+       "level": 0.38,
+       "pwm": 0.5,
+       "fold": 0.1,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 1250,
+      "res": 0.38,
+      "comb": 0.48,
+      "env": 0.26,
+      "lfo": 0.18,
+      "key": 0.45,
+      "ping": 0.65,
+      "sweep": 1.8,
+      "fall": 0.06,
+      "bubble": 0.48,
+      "fm": 0.35,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 1.1,
+      "d": 3,
+      "s": 0.92,
+      "r": 4.8
+     },
+     "filt": {
+      "a": 1.2,
+      "d": 3,
+      "s": 0.8,
+      "r": 4.5
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.68,
+     "character": 0.12,
+     "fmMode": "phase",
+     "pdDepth": 0.44,
+     "pdCurve": "res",
+     "fmRatio": 2.756,
+     "fmIndex": 1.32,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 0,
+       "fine": 1.5,
+       "level": 0.82,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.14,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": -1.5,
+       "level": 0.64,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 7,
+       "fine": 2.5,
+       "level": 0.36,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "comb",
+      "cutoff": 1950,
+      "res": 0.28,
+      "comb": 0.72,
+      "env": 0.24,
+      "lfo": 0.2,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 1.4,
+      "d": 3.2,
+      "s": 0.9,
+      "r": 5
+     },
+     "filt": {
+      "a": 1.5,
+      "d": 3.2,
+      "s": 0.78,
+      "r": 4.8
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.14,
+    "gcOn": true,
+    "gcMix": 0.38,
+    "gcRegen": 0.46,
+    "gcSize": 210,
+    "gcDens": 15,
+    "gcPitch": 12,
+    "ppOn": true,
+    "ppSync": "3/8",
+    "ppFb": 0.56,
+    "ppMix": 0.32,
+    "reverbWet": 0.6,
+    "reverbDecay": 6.4,
+    "shimmerOn": true,
+    "shimmerLevel": 0.38,
+    "shimmerMode": "drone"
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "94 Spiral Acid-Tekno Gate Squelch",
+  "cat": "Leads & Rave",
+  "tags": [
+   "oldskool",
+   "warehouse",
+   "acid",
+   "tekno",
+   "squelch"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 14,
+    "polyphony": 1,
+    "glide": 0.042,
+    "lfoSeq": {
+     "on": true,
+     "steps": 16,
+     "div": "1/16",
+     "xfade": 0.05,
+     "retrig": false,
+     "grid": [
+      1,
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096,
+      16384,
+      32768,
+      8192,
+      2048,
+      512,
+      128,
+      32,
+      8,
+      2
+     ]
+    }
+   },
+   "mod": [
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.4,
+     "target": "both"
+    },
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.22,
+     "target": "both"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.28,
+     "target": "A"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.18,
+     "target": "both"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "both"
+    },
+    {
+     "src": "lfo1",
+     "dest": "pwm",
+     "amount": 0.15,
+     "target": "A"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.45,
+     "target": "both"
+    },
+    {
+     "src": "filter",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "A"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.92,
+     "character": 0.68,
+     "fmMode": "fm",
+     "pdDepth": 0.48,
+     "pdCurve": "res",
+     "fmRatio": 2.5,
+     "fmIndex": 3.2,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -4,
+       "level": 0.9,
+       "pwm": 0.68,
+       "fold": 0.34,
+       "sync": 0.16,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.65
+      },
+      {
+       "wave": "square",
+       "octave": 0,
+       "semi": 0,
+       "fine": 4,
+       "level": 0.62,
+       "pwm": 0.3,
+       "fold": 0.28,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.85,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 980,
+      "res": 0.93,
+      "comb": 0.42,
+      "env": 0.62,
+      "lfo": 0.26,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 0.003,
+      "d": 0.26,
+      "s": 0.72,
+      "r": 0.22
+     },
+     "filt": {
+      "a": 0.003,
+      "d": 0.2,
+      "s": 0.28,
+      "r": 0.2
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.58,
+     "character": 0.45,
+     "fmMode": "phase",
+     "pdDepth": 0.4,
+     "pdCurve": "bend",
+     "fmRatio": 3,
+     "fmIndex": 1.8,
+     "osc": [
+      {
+       "wave": "square",
+       "octave": 1,
+       "semi": 0,
+       "fine": -6,
+       "level": 0.72,
+       "pwm": 0.24,
+       "fold": 0.26,
+       "sync": 0.14,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 7,
+       "fine": 6,
+       "level": 0.48,
+       "pwm": 0.5,
+       "fold": 0.2,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.75,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1850,
+      "res": 0.68,
+      "comb": 0.5,
+      "env": 0.54,
+      "lfo": 0.3,
+      "key": 0.55
+     },
+     "amp": {
+      "a": 0.004,
+      "d": 0.28,
+      "s": 0.68,
+      "r": 0.22
+     },
+     "filt": {
+      "a": 0.004,
+      "d": 0.22,
+      "s": 0.26,
+      "r": 0.2
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.76,
+    "phaserOn": true,
+    "phaserWet": 0.34,
+    "phaserRate": 0.24,
+    "phaserDepth": 0.52,
+    "busFilter": 0.06,
+    "busFilterRes": 0.82,
+    "fgOn": true,
+    "fgSteps": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "fgCut": 0.52,
+    "fgRes": 0.42,
+    "fgDepth": 0.85,
+    "delaySync": "1/8",
+    "delayTime": 0.48,
+    "delayFb": 0.56,
+    "delayWet": 0.36,
+    "reverbWet": 0.28,
+    "reverbDecay": 2.4,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 4.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Cosmic Nebula Vowel-Drip Choir",
+  "cat": "Pads",
+  "tags": [
+   "cosmos",
+   "choir",
+   "drip",
+   "vowel",
+   "ambient"
+  ],
+  "o": {
+   "top": {
+    "unison": 3,
+    "detune": 12,
+    "polyphony": 6,
+    "wtLab": {
+     "on": true,
+     "table": "WT16",
+     "scan": 0.32,
+     "M1": 0.14,
+     "M2": 0.9,
+     "M3": 0.52,
+     "M4": 0.94,
+     "level": 0.62,
+     "attack": 0.85,
+     "decay": 2.2,
+     "sustain": 0.88,
+     "release": 3.4,
+     "cutoff": 1850,
+     "res": 0.22,
+     "unison": 2,
+     "detune": 12,
+     "octave": 1,
+     "follow": "A+B",
+     "poly": 6,
+     "mode": "blend",
+     "fmDepth": 0.52,
+     "selfFm": 0.08,
+     "fmRatio": 1.618,
+     "motion": {
+      "on": true,
+      "scene": 0.2,
+      "mode": "window",
+      "rate": "1/4",
+      "swing": 0,
+      "slew": 0.38,
+      "lanes": [
+       {
+        "name": "Scan",
+        "unit": "u",
+        "steps": [
+         0.15,
+         0.3,
+         0.48,
+         0.66,
+         0.82,
+         0.92,
+         0.76,
+         0.6,
+         0.44,
+         0.28,
+         0.18,
+         0.38,
+         0.58,
+         0.78,
+         0.62,
+         0.32
+        ],
+        "targets": [
+         "scan"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "mod": [
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "rain",
+     "dest": "fm",
+     "amount": 0.22,
+     "target": "both"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.2,
+     "target": "A"
+    },
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.16,
+     "target": "both"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pitch",
+     "amount": 0.015,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.4,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.12,
+     "target": "both"
+    },
+    {
+     "src": "filter",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "A"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.86,
+     "character": 0.22,
+     "fmMode": "phase",
+     "pdDepth": 0.36,
+     "pdCurve": "res",
+     "fmRatio": 2,
+     "fmIndex": 1.35,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -6,
+       "level": 0.84,
+       "pwm": 0.5,
+       "fold": 0.18,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.5
+      },
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 7,
+       "fine": 6,
+       "level": 0.66,
+       "pwm": 0.5,
+       "fold": 0.14,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.76,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 1450,
+      "res": 0.48,
+      "comb": 0.42,
+      "env": 0.32,
+      "lfo": 0.22,
+      "key": 0.5,
+      "ping": 0.72,
+      "sweep": 2,
+      "fall": 0.055,
+      "bubble": 0.54,
+      "fm": 0.38,
+      "dripMode": "both",
+      "vowel": 0.68
+     },
+     "amp": {
+      "a": 0.85,
+      "d": 2.2,
+      "s": 0.9,
+      "r": 3.6
+     },
+     "filt": {
+      "a": 0.95,
+      "d": 2.4,
+      "s": 0.75,
+      "r": 3.4
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.68,
+     "character": 0.16,
+     "fmMode": "phase",
+     "pdDepth": 0.4,
+     "pdCurve": "res",
+     "fmRatio": 3,
+     "fmIndex": 1.3,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 0,
+       "fine": 3,
+       "level": 0.78,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.12,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 7,
+       "fine": -3,
+       "level": 0.54,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": 4,
+       "level": 0.32,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 2150,
+      "res": 0.36,
+      "comb": 0.52,
+      "env": 0.28,
+      "lfo": 0.24,
+      "key": 0.55,
+      "vowel": 0.74
+     },
+     "amp": {
+      "a": 1.1,
+      "d": 2.5,
+      "s": 0.88,
+      "r": 4
+     },
+     "filt": {
+      "a": 1.2,
+      "d": 2.6,
+      "s": 0.76,
+      "r": 3.8
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.18,
+    "vowOn": true,
+    "vowPos": 0.48,
+    "vowRate": 0.22,
+    "vowRes": 0.48,
+    "fsOn": true,
+    "fsShift": 14,
+    "fsFb": 0.36,
+    "fsMix": 0.28,
+    "ppOn": true,
+    "ppSync": "3/8",
+    "ppFb": 0.56,
+    "ppMix": 0.32,
+    "reverbWet": 0.58,
+    "reverbDecay": 5.8,
+    "shimmerOn": true,
+    "shimmerLevel": 0.36,
+    "shimmerMode": "drone"
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Quad-Engine Gong & Crystal Temple",
+  "cat": "Ceremonial",
+  "tags": [
+   "ceremonial",
+   "gong",
+   "formula",
+   "wtlab",
+   "temple"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 8,
+    "polyphony": 6,
+    "wtLab": {
+     "on": true,
+     "table": "WT60",
+     "scan": 0.35,
+     "M1": 0.15,
+     "M2": 0.88,
+     "M3": 0.5,
+     "M4": 0.94,
+     "level": 0.58,
+     "attack": 0.9,
+     "decay": 2.6,
+     "sustain": 0.88,
+     "release": 4,
+     "cutoff": 3200,
+     "res": 0.35,
+     "unison": 1,
+     "detune": 12,
+     "octave": 1,
+     "follow": "A+B",
+     "poly": 8,
+     "mode": "blend",
+     "fmDepth": 0.48,
+     "selfFm": 0.08,
+     "fmRatio": 2.756
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 2,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 271,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.92,
+       "cycle": 64,
+       "level": 0.62,
+       "coef": 0.55,
+       "pan": -0.2,
+       "direction": "ping-pong",
+       "on": true,
+       "macro": 5,
+       "grainHz": 24,
+       "timeMix": 0.35,
+       "timeMode": "mirror",
+       "modDepth": 0.25,
+       "spectral": 0.2,
+       "cutoff": 14000,
+       "resonance": 0.15,
+       "feedback": 0.2,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.24,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "mod": [
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.14,
+     "target": "A"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pan",
+     "amount": 0.24,
+     "target": "A"
+    },
+    {
+     "src": "filter",
+     "dest": "res",
+     "amount": 0.18,
+     "target": "A"
+    },
+    {
+     "src": "rain",
+     "dest": "fm",
+     "amount": 0.22,
+     "target": "both"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.18,
+     "target": "A"
+    },
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.4,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.1,
+     "target": "both"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.86,
+     "character": 0.16,
+     "fmMode": "phase",
+     "pdDepth": 0.38,
+     "pdCurve": "res",
+     "fmRatio": 2.756,
+     "fmIndex": 1.35,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 1.5,
+       "level": 0.9,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.1,
+       "xmod": 0,
+       "sub": 0.5
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.82,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 7,
+       "fine": -2,
+       "level": 0.44,
+       "pwm": 0.5,
+       "fold": 0.12,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1450,
+      "res": 0.46,
+      "comb": 0.42,
+      "env": 0.34,
+      "lfo": 0.18,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 0.85,
+      "d": 2.6,
+      "s": 0.9,
+      "r": 4.2
+     },
+     "filt": {
+      "a": 0.95,
+      "d": 2.6,
+      "s": 0.78,
+      "r": 4
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.64,
+     "character": 0.12,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 5.404,
+     "fmIndex": 1.2,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": 2,
+       "level": 0.78,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.12,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 7,
+       "fine": -2,
+       "level": 0.52,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 3,
+       "semi": 0,
+       "fine": 3,
+       "level": 0.28,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 3800,
+      "res": 0.24,
+      "comb": 0.55,
+      "env": 0.24,
+      "lfo": 0.16,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 1.2,
+      "d": 2.9,
+      "s": 0.88,
+      "r": 4.6
+     },
+     "filt": {
+      "a": 1.3,
+      "d": 2.9,
+      "s": 0.76,
+      "r": 4.4
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.22,
+    "phaserOn": true,
+    "phaserWet": 0.32,
+    "phaserRate": 0.16,
+    "phaserDepth": 0.52,
+    "chorusOn": true,
+    "chorusRate": 0.45,
+    "chorusDepth": 0.48,
+    "chorusMix": 0.24,
+    "chorusHp": 140,
+    "dubOn": true,
+    "dubDiv": 1,
+    "dubFb": 0.56,
+    "dubMix": 0.36,
+    "ensOn": true,
+    "ensRate": 0.28,
+    "ensDepth": 0.52,
+    "ensMix": 0.38,
+    "reverbWet": 0.56,
+    "reverbDecay": 6.2,
+    "shimmerOn": true,
+    "shimmerLevel": 0.34,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Bio-Telemetry Mirror-Grain Swarm",
+  "cat": "Experimental",
+  "tags": [
+   "experimental",
+   "grain",
+   "formula",
+   "cosmos",
+   "wtlab"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 22,
+    "polyphony": 6,
+    "wtLab": {
+     "on": true,
+     "table": "WT60",
+     "scan": 0.52,
+     "M1": 0.35,
+     "M2": 0.85,
+     "M3": 0.6,
+     "M4": 0.92,
+     "level": 0.64,
+     "attack": 0.04,
+     "decay": 0.65,
+     "sustain": 0.72,
+     "release": 1.8,
+     "cutoff": 6800,
+     "res": 0.76,
+     "unison": 1,
+     "detune": 18,
+     "octave": 0,
+     "follow": "A",
+     "poly": 8,
+     "mode": "blend",
+     "fmDepth": 0.58,
+     "selfFm": 0.24,
+     "fmRatio": 3.14
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 2,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 104,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 1,
+       "cycle": 16,
+       "level": 0.68,
+       "coef": 0.5,
+       "pan": 0,
+       "direction": "ping-pong",
+       "on": true,
+       "macro": 5,
+       "grainHz": 32,
+       "timeMix": 0.65,
+       "timeMode": "mirror",
+       "modDepth": 0.45,
+       "spectral": 0.35,
+       "cutoff": 16000,
+       "resonance": 0.25,
+       "feedback": 0.3,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.26,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "mod": [
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.24,
+     "target": "A"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pan",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "filter",
+     "dest": "res",
+     "amount": 0.26,
+     "target": "A"
+    },
+    {
+     "src": "rain",
+     "dest": "fm",
+     "amount": 0.34,
+     "target": "both"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.32,
+     "target": "A"
+    },
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.4,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.5,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.22,
+     "target": "both"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.84,
+     "character": 0.48,
+     "fmMode": "both",
+     "pdDepth": 0.45,
+     "pdCurve": "res",
+     "fmRatio": 3.14,
+     "fmIndex": 2.8,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.84,
+       "pwm": 0.52,
+       "fold": 0.28,
+       "sync": 0.14,
+       "ring": 0.2,
+       "xmod": 0.18,
+       "sub": 0.45
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 8,
+       "level": 0.52,
+       "pwm": 0.5,
+       "fold": 0.22,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 6,
+       "fine": -6,
+       "level": 0.42,
+       "pwm": 0.5,
+       "fold": 0.3,
+       "sync": 0,
+       "ring": 0.18,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 640,
+      "res": 0.78,
+      "comb": 0.48,
+      "env": 0.56,
+      "lfo": 0.34,
+      "key": 0.55,
+      "ping": 0.9,
+      "sweep": 2.6,
+      "fall": 0.05,
+      "bubble": 0.68,
+      "fm": 0.5,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.08,
+      "d": 0.45,
+      "s": 0.55,
+      "r": 2.8
+     },
+     "filt": {
+      "a": 0.09,
+      "d": 0.32,
+      "s": 0.18,
+      "r": 0.4
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.58,
+     "character": 0.3,
+     "fmMode": "phase",
+     "pdDepth": 0.38,
+     "pdCurve": "bend",
+     "fmRatio": 5.404,
+     "fmIndex": 1.6,
+     "osc": [
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 0,
+       "fine": -5,
+       "level": 0.72,
+       "pwm": 0.5,
+       "fold": 0.26,
+       "sync": 0,
+       "ring": 0.16,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.68,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "saw",
+       "octave": 2,
+       "semi": 7,
+       "fine": 8,
+       "level": 0.32,
+       "pwm": 0.5,
+       "fold": 0.2,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "comb",
+      "cutoff": 1450,
+      "res": 0.52,
+      "comb": 0.74,
+      "env": 0.36,
+      "lfo": 0.28,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 0.24,
+      "d": 0.8,
+      "s": 0.72,
+      "r": 3.6
+     },
+     "filt": {
+      "a": 0.18,
+      "d": 0.55,
+      "s": 0.3,
+      "r": 0.8
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.68,
+    "phaserOn": true,
+    "phaserWet": 0.48,
+    "phaserRate": 0.22,
+    "phaserDepth": 0.78,
+    "delaySync": "free",
+    "delayTime": 0.32,
+    "delayFb": 0.48,
+    "delayWet": 0.46,
+    "dubOn": true,
+    "dubDiv": 1,
+    "dubFb": 0.62,
+    "dubMix": 0.42,
+    "springOn": true,
+    "springBoing": 0.6,
+    "springDecay": 0.54,
+    "springMix": 0.34,
+    "fsOn": true,
+    "fsShift": 26,
+    "fsFb": 0.4,
+    "fsMix": 0.28,
+    "reverbWet": 0.48,
+    "reverbDecay": 5.6,
+    "shimmerOn": true,
+    "shimmerLevel": 0.28,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Quad-Engine 94 Jungle-Dub Monolith",
+  "cat": "Bass",
+  "tags": [
+   "jungle",
+   "oldskool",
+   "dub",
+   "formula",
+   "bass"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 16,
+    "polyphony": 4,
+    "glide": 0.048,
+    "wtLab": {
+     "on": true,
+     "table": "WT04",
+     "scan": 0.36,
+     "M1": 0.2,
+     "M2": 0.82,
+     "M3": 0.48,
+     "M4": 0.88,
+     "level": 0.56,
+     "attack": 0.004,
+     "decay": 0.42,
+     "sustain": 0.8,
+     "release": 0.28,
+     "cutoff": 420,
+     "res": 0.28,
+     "unison": 1,
+     "detune": 10,
+     "octave": -1,
+     "follow": "A",
+     "poly": 4,
+     "mode": "blend",
+     "fmDepth": 0.48,
+     "selfFm": 0.12,
+     "fmRatio": 1
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 1,
+     "bus": false,
+     "keys": "root",
+     "rack": [
+      {
+       "id": 1,
+       "f": 414,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.9,
+       "cycle": 16,
+       "level": 0.58,
+       "coef": 0.5,
+       "pan": 0,
+       "direction": "forward",
+       "on": true,
+       "macro": 5,
+       "grainHz": 30,
+       "timeMix": 0,
+       "timeMode": "mirror",
+       "modDepth": 0.15,
+       "spectral": 0,
+       "cutoff": 8000,
+       "resonance": 0.15,
+       "feedback": 0.1,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.22,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.92,
+     "character": 0.54,
+     "fmMode": "phase",
+     "pdDepth": 0.38,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 1.6,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.95,
+       "pwm": 0.5,
+       "fold": 0.16,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.75
+      },
+      {
+       "wave": "triangle",
+       "octave": -1,
+       "semi": 0,
+       "fine": 6,
+       "level": 0.68,
+       "pwm": 0.5,
+       "fold": 0.22,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -8,
+       "level": 0.48,
+       "pwm": 0.5,
+       "fold": 0.24,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 480,
+      "res": 0.48,
+      "comb": 0.26,
+      "env": 0.46,
+      "lfo": 0.18,
+      "key": 0.35,
+      "drive": 0.35
+     },
+     "amp": {
+      "a": 0.005,
+      "d": 0.48,
+      "s": 0.86,
+      "r": 0.26
+     },
+     "filt": {
+      "a": 0.006,
+      "d": 0.34,
+      "s": 0.42,
+      "r": 0.24
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.64,
+     "character": 0.44,
+     "fmMode": "off",
+     "pdDepth": 0.32,
+     "pdCurve": "bend",
+     "fmRatio": 1.5,
+     "fmIndex": 1.2,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -6,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0.22,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "square",
+       "octave": 0,
+       "semi": 7,
+       "fine": 6,
+       "level": 0.56,
+       "pwm": 0.34,
+       "fold": 0.18,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 3,
+       "fine": 0,
+       "level": 0.34,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1450,
+      "res": 0.52,
+      "comb": 0.42,
+      "env": 0.52,
+      "lfo": 0.24,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 0.004,
+      "d": 0.32,
+      "s": 0.18,
+      "r": 0.32
+     },
+     "filt": {
+      "a": 0.004,
+      "d": 0.26,
+      "s": 0.12,
+      "r": 0.28
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.72,
+    "phaserOn": true,
+    "phaserWet": 0.32,
+    "phaserRate": 0.18,
+    "phaserDepth": 0.55,
+    "dubOn": true,
+    "dubDiv": 1,
+    "dubFb": 0.6,
+    "dubMix": 0.38,
+    "springOn": true,
+    "springBoing": 0.55,
+    "springDecay": 0.48,
+    "springMix": 0.28,
+    "tcOn": true,
+    "tcSub": 0.55,
+    "tcTube": 0.45,
+    "tcSilk": 0.3,
+    "mstOn": true,
+    "mstMono": 140,
+    "mstLowCut": 30,
+    "reverbWet": 0.28,
+    "reverbDecay": 2.6,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 4
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Continuum Mosaic Quad Symphony #80",
+  "cat": "Pads",
+  "tags": [
+   "flagship",
+   "symphony",
+   "formula",
+   "wtlab",
+   "ceremonial"
+  ],
+  "o": {
+   "top": {
+    "unison": 3,
+    "detune": 12,
+    "polyphony": 8,
+    "wtLab": {
+     "on": true,
+     "table": "WT60",
+     "scan": 0.36,
+     "M1": 0.16,
+     "M2": 0.9,
+     "M3": 0.54,
+     "M4": 0.95,
+     "level": 0.62,
+     "attack": 0.85,
+     "decay": 2.4,
+     "sustain": 0.9,
+     "release": 3.8,
+     "cutoff": 3200,
+     "res": 0.26,
+     "unison": 2,
+     "detune": 12,
+     "octave": 1,
+     "follow": "A+B",
+     "poly": 8,
+     "mode": "blend",
+     "fmDepth": 0.52,
+     "selfFm": 0.08,
+     "fmRatio": 1.618,
+     "motion": {
+      "on": true,
+      "scene": 0.2,
+      "mode": "window",
+      "rate": "1/4",
+      "swing": 0,
+      "slew": 0.38,
+      "lanes": [
+       {
+        "name": "Scan",
+        "unit": "u",
+        "steps": [
+         0.16,
+         0.3,
+         0.46,
+         0.62,
+         0.78,
+         0.9,
+         0.74,
+         0.58,
+         0.42,
+         0.28,
+         0.18,
+         0.36,
+         0.54,
+         0.72,
+         0.56,
+         0.32
+        ],
+        "targets": [
+         "scan"
+        ]
+       }
+      ]
+     }
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 2,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 400,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.94,
+       "cycle": 64,
+       "level": 0.65,
+       "coef": 0.58,
+       "pan": -0.18,
+       "direction": "ping-pong",
+       "on": true,
+       "macro": 5,
+       "grainHz": 24,
+       "timeMix": 0.35,
+       "timeMode": "mirror",
+       "modDepth": 0.25,
+       "spectral": 0.2,
+       "cutoff": 16000,
+       "resonance": 0.18,
+       "feedback": 0.2,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.26,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "mod": [
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.16,
+     "target": "both"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pan",
+     "amount": 0.26,
+     "target": "both"
+    },
+    {
+     "src": "rain",
+     "dest": "fm",
+     "amount": 0.24,
+     "target": "both"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.2,
+     "target": "A"
+    },
+    {
+     "src": "filter",
+     "dest": "res",
+     "amount": 0.16,
+     "target": "A"
+    },
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.38,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.45,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.12,
+     "target": "both"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.88,
+     "character": 0.22,
+     "fmMode": "phase",
+     "pdDepth": 0.38,
+     "pdCurve": "res",
+     "fmRatio": 1.618,
+     "fmIndex": 1.4,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -6,
+       "level": 0.86,
+       "pwm": 0.5,
+       "fold": 0.16,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.55
+      },
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 7,
+       "fine": 6,
+       "level": 0.68,
+       "pwm": 0.5,
+       "fold": 0.14,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.82,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 1550,
+      "res": 0.42,
+      "comb": 0.44,
+      "env": 0.32,
+      "lfo": 0.2,
+      "key": 0.5,
+      "ping": 0.7,
+      "sweep": 2,
+      "fall": 0.055,
+      "bubble": 0.48,
+      "fm": 0.35,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.85,
+      "d": 2.4,
+      "s": 0.92,
+      "r": 3.8
+     },
+     "filt": {
+      "a": 0.95,
+      "d": 2.5,
+      "s": 0.78,
+      "r": 3.6
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.68,
+     "character": 0.14,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 2.756,
+     "fmIndex": 1.25,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 0,
+       "fine": 2,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.12,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": -2,
+       "level": 0.56,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 7,
+       "fine": 3,
+       "level": 0.34,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "comb",
+      "cutoff": 2200,
+      "res": 0.3,
+      "comb": 0.56,
+      "env": 0.26,
+      "lfo": 0.22,
+      "key": 0.55
+     },
+     "amp": {
+      "a": 1.15,
+      "d": 2.7,
+      "s": 0.9,
+      "r": 4.2
+     },
+     "filt": {
+      "a": 1.25,
+      "d": 2.7,
+      "s": 0.78,
+      "r": 4
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.2,
+    "ensOn": true,
+    "ensRate": 0.26,
+    "ensDepth": 0.54,
+    "ensMix": 0.42,
+    "gcOn": true,
+    "gcMix": 0.3,
+    "gcRegen": 0.4,
+    "gcSize": 200,
+    "gcDens": 14,
+    "gcPitch": 12,
+    "ppOn": true,
+    "ppSync": "3/8",
+    "ppFb": 0.56,
+    "ppMix": 0.32,
+    "reverbWet": 0.58,
+    "reverbDecay": 6.2,
+    "shimmerOn": true,
+    "shimmerLevel": 0.38,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Balinese Ceramic Water-Marimba",
+  "cat": "Plucks & Arps",
+  "tags": [
+   "ceremonial",
+   "mallet",
+   "marimba",
+   "formant"
+  ],
+  "o": {
+   "top": {
+    "unison": 1,
+    "detune": 6,
+    "polyphony": 8
+   },
+   "mod": [
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.22,
+     "target": "A"
+    },
+    {
+     "src": "lfo2",
+     "dest": "cutoff",
+     "amount": 0.28,
+     "target": "B"
+    },
+    {
+     "src": "filter",
+     "dest": "res",
+     "amount": 0.64,
+     "target": "A"
+    },
+    {
+     "src": "lfo1",
+     "dest": "fmratio",
+     "amount": 0.85,
+     "target": "A"
+    },
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.45,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.18,
+     "target": "A"
+    },
+    {
+     "src": "filter",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "A"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.78,
+     "character": 0.68,
+     "fmMode": "fm",
+     "pdDepth": 0.76,
+     "pdCurve": "sine",
+     "fmRatio": 0.42,
+     "fmIndex": 2.35,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.82,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": -1,
+       "semi": 0,
+       "fine": 5,
+       "level": 0.48,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 7,
+       "fine": -4,
+       "level": 0.26,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "formant",
+      "cutoff": 440,
+      "res": 0.54,
+      "comb": 0.55,
+      "env": 0.24,
+      "lfo": 0.38,
+      "key": 0.35
+     },
+     "amp": {
+      "a": 0.002,
+      "d": 0.014,
+      "s": 0.42,
+      "r": 1.8
+     },
+     "filt": {
+      "a": 0.002,
+      "d": 0.012,
+      "s": 0.25,
+      "r": 1.4
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.58,
+     "character": 0.15,
+     "fmMode": "phase",
+     "pdDepth": 0.35,
+     "pdCurve": "res",
+     "fmRatio": 2.756,
+     "fmIndex": 1.3,
+     "osc": [
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 0,
+       "fine": -4,
+       "level": 0.68,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.42,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": 6,
+       "level": 0.24,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 6400,
+      "res": 0.62,
+      "comb": 0.55,
+      "env": 0.22,
+      "lfo": 0.14,
+      "key": 0.3
+     },
+     "amp": {
+      "a": 0.08,
+      "d": 0.65,
+      "s": 0.55,
+      "r": 1.6
+     },
+     "filt": {
+      "a": 0.01,
+      "d": 0.35,
+      "s": 0.2,
+      "r": 0.9
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.16,
+    "phaserOn": true,
+    "phaserWet": 0.42,
+    "phaserRate": 0.24,
+    "phaserDepth": 0.48,
+    "delaySync": "free",
+    "delayTime": 0.32,
+    "delayFb": 0.38,
+    "delayWet": 0.26,
+    "reverbWet": 0.74,
+    "reverbDecay": 3.2,
+    "shimmerOn": true,
+    "shimmerLevel": 0.18,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Industrial Piston & Anvil Klank",
+  "cat": "Plucks & Arps",
+  "tags": [
+   "industrial",
+   "metallic",
+   "percussion",
+   "fm"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 12,
+    "polyphony": 6
+   },
+   "mod": [
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.28,
+     "target": "A"
+    },
+    {
+     "src": "lfo2",
+     "dest": "cutoff",
+     "amount": 0.32,
+     "target": "B"
+    },
+    {
+     "src": "filter",
+     "dest": "res",
+     "amount": 0.72,
+     "target": "A"
+    },
+    {
+     "src": "lfo1",
+     "dest": "fmratio",
+     "amount": 1,
+     "target": "A"
+    },
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.4,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.25,
+     "target": "A"
+    },
+    {
+     "src": "filter",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "A"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.84,
+     "character": 0.82,
+     "fmMode": "fm",
+     "pdDepth": 0.84,
+     "pdCurve": "sine",
+     "fmRatio": 1.414,
+     "fmIndex": 3.6,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.85,
+       "pwm": 0.5,
+       "fold": 0.22,
+       "sync": 0,
+       "ring": 0.15,
+       "xmod": 0,
+       "sub": 0.4
+      },
+      {
+       "wave": "square",
+       "octave": -1,
+       "semi": 0,
+       "fine": 8,
+       "level": 0.52,
+       "pwm": 0.32,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 6,
+       "fine": -6,
+       "level": 0.34,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "formant",
+      "cutoff": 520,
+      "res": 0.62,
+      "comb": 0.55,
+      "env": 0.32,
+      "lfo": 0.42,
+      "key": 0.25
+     },
+     "amp": {
+      "a": 0.002,
+      "d": 0.018,
+      "s": 0.38,
+      "r": 1.4
+     },
+     "filt": {
+      "a": 0.002,
+      "d": 0.015,
+      "s": 0.22,
+      "r": 1.1
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.56,
+     "character": 0.35,
+     "fmMode": "off",
+     "pdDepth": 0.35,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 1.4,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": -1,
+       "semi": 0,
+       "fine": -6,
+       "level": 0.68,
+       "pwm": 0.5,
+       "fold": 0.18,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -2,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.65,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "square",
+       "octave": 1,
+       "semi": 0,
+       "fine": 8,
+       "level": 0.22,
+       "pwm": 0.26,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 3800,
+      "res": 0.68,
+      "comb": 0.55,
+      "env": 0.28,
+      "lfo": 0.16,
+      "key": 0.2
+     },
+     "amp": {
+      "a": 0.04,
+      "d": 0.45,
+      "s": 0.48,
+      "r": 1.2
+     },
+     "filt": {
+      "a": 0.008,
+      "d": 0.28,
+      "s": 0.2,
+      "r": 0.8
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.54,
+    "phaserOn": true,
+    "phaserWet": 0.38,
+    "phaserRate": 0.28,
+    "phaserDepth": 0.52,
+    "springOn": true,
+    "springBoing": 0.58,
+    "springDecay": 0.5,
+    "springMix": 0.3,
+    "delaySync": "1/8",
+    "delayTime": 0.375,
+    "delayFb": 0.42,
+    "delayWet": 0.26,
+    "reverbWet": 0.48,
+    "reverbDecay": 2.8,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 4
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Sacred Woodblock & Gamelan Chime",
+  "cat": "Ceremonial",
+  "tags": [
+   "ceremonial",
+   "woodblock",
+   "gamelan",
+   "temple"
+  ],
+  "o": {
+   "top": {
+    "unison": 1,
+    "detune": 5,
+    "polyphony": 8
+   },
+   "mod": [
+    {
+     "src": "lfo1",
+     "dest": "cutoff",
+     "amount": 0.18,
+     "target": "A"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pan",
+     "amount": 0.24,
+     "target": "both"
+    },
+    {
+     "src": "filter",
+     "dest": "res",
+     "amount": 0.66,
+     "target": "A"
+    },
+    {
+     "src": "lfo1",
+     "dest": "fmratio",
+     "amount": 0.72,
+     "target": "A"
+    },
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.35,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.5,
+     "target": "both"
+    },
+    {
+     "src": "amp",
+     "dest": "fm",
+     "amount": 0.14,
+     "target": "A"
+    },
+    {
+     "src": "filter",
+     "dest": "pitch",
+     "amount": 0,
+     "target": "A"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.8,
+     "character": 0.62,
+     "fmMode": "fm",
+     "pdDepth": 0.74,
+     "pdCurve": "sine",
+     "fmRatio": 0.36,
+     "fmIndex": 2.1,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.84,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": -1,
+       "semi": 0,
+       "fine": 4,
+       "level": 0.46,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": -3,
+       "level": 0.22,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "formant",
+      "cutoff": 380,
+      "res": 0.56,
+      "comb": 0.55,
+      "env": 0.2,
+      "lfo": 0.34,
+      "key": 0.3
+     },
+     "amp": {
+      "a": 0.002,
+      "d": 0.01,
+      "s": 0.28,
+      "r": 2.2
+     },
+     "filt": {
+      "a": 0.002,
+      "d": 0.008,
+      "s": 0.18,
+      "r": 1.8
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.58,
+     "character": 0.14,
+     "fmMode": "phase",
+     "pdDepth": 0.35,
+     "pdCurve": "res",
+     "fmRatio": 5.404,
+     "fmIndex": 1.25,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 0,
+       "fine": -3,
+       "level": 0.72,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 7,
+       "fine": 3,
+       "level": 0.42,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.35,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 7800,
+      "res": 0.54,
+      "comb": 0.55,
+      "env": 0.2,
+      "lfo": 0.12,
+      "key": 0.35
+     },
+     "amp": {
+      "a": 0.12,
+      "d": 0.9,
+      "s": 0.45,
+      "r": 2.6
+     },
+     "filt": {
+      "a": 0.015,
+      "d": 0.45,
+      "s": 0.2,
+      "r": 1.6
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.14,
+    "phaserOn": true,
+    "phaserWet": 0.38,
+    "phaserRate": 0.2,
+    "phaserDepth": 0.45,
+    "ppOn": true,
+    "ppSync": "3/8",
+    "ppFb": 0.5,
+    "ppMix": 0.28,
+    "reverbWet": 0.78,
+    "reverbDecay": 4.4,
+    "shimmerOn": true,
+    "shimmerLevel": 0.26,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Astral Sunrise Goa Euphoria Lead",
+  "cat": "Leads",
+  "tags": [
+   "psy",
+   "goa",
+   "euphoric",
+   "lead",
+   "trance"
+  ],
+  "o": {
+   "top": {
+    "unison": 4,
+    "detune": 18,
+    "polyphony": 6,
+    "glide": 0.048,
+    "wtLab": {
+     "on": true,
+     "table": "WT14",
+     "scan": 0.34,
+     "M1": 0.16,
+     "M2": 0.92,
+     "M3": 0.54,
+     "M4": 0.96,
+     "level": 0.62,
+     "attack": 0.008,
+     "decay": 0.65,
+     "sustain": 0.72,
+     "release": 0.55,
+     "cutoff": 2400,
+     "res": 0.3,
+     "unison": 2,
+     "detune": 14,
+     "octave": 1,
+     "follow": "A+B",
+     "poly": 6,
+     "mode": "blend",
+     "fmDepth": 0.52,
+     "selfFm": 0.12,
+     "fmRatio": 1.618,
+     "motion": {
+      "on": true,
+      "scene": 0.22,
+      "mode": "window",
+      "rate": "1/8",
+      "swing": 0,
+      "slew": 0.16,
+      "lanes": [
+       {
+        "name": "Scan",
+        "unit": "u",
+        "steps": [
+         0.18,
+         0.32,
+         0.48,
+         0.64,
+         0.78,
+         0.92,
+         0.84,
+         0.68,
+         0.52,
+         0.36,
+         0.24,
+         0.42,
+         0.6,
+         0.82,
+         0.66,
+         0.38
+        ],
+        "targets": [
+         "scan"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.9,
+     "character": 0.42,
+     "fmMode": "both",
+     "pdDepth": 0.4,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 2.8,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -7,
+       "level": 0.9,
+       "pwm": 0.5,
+       "fold": 0.24,
+       "sync": 0.1,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.55
+      },
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": 7,
+       "level": 0.88,
+       "pwm": 0.5,
+       "fold": 0.24,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "square",
+       "octave": 1,
+       "semi": 0,
+       "fine": 3,
+       "level": 0.44,
+       "pwm": 0.34,
+       "fold": 0.18,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 1450,
+      "res": 0.72,
+      "comb": 0.32,
+      "env": 0.54,
+      "lfo": 0.28,
+      "key": 0.65,
+      "ping": 0.86,
+      "sweep": 2.2,
+      "fall": 0.055,
+      "bubble": 0.56,
+      "fm": 0.4,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.006,
+      "d": 0.55,
+      "s": 0.82,
+      "r": 0.48
+     },
+     "filt": {
+      "a": 0.008,
+      "d": 0.44,
+      "s": 0.52,
+      "r": 0.42
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.68,
+     "character": 0.28,
+     "fmMode": "phase",
+     "pdDepth": 0.36,
+     "pdCurve": "res",
+     "fmRatio": 1.618,
+     "fmIndex": 1.5,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 1,
+       "semi": 7,
+       "fine": -5,
+       "level": 0.66,
+       "pwm": 0.5,
+       "fold": 0.2,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 0,
+       "fine": 5,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0.22,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.72,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 2800,
+      "res": 0.42,
+      "comb": 0.4,
+      "env": 0.46,
+      "lfo": 0.22,
+      "key": 0.6
+     },
+     "amp": {
+      "a": 0.012,
+      "d": 0.62,
+      "s": 0.78,
+      "r": 0.52
+     },
+     "filt": {
+      "a": 0.014,
+      "d": 0.48,
+      "s": 0.48,
+      "r": 0.46
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.38,
+    "phaserOn": true,
+    "phaserWet": 0.38,
+    "phaserRate": 0.18,
+    "phaserDepth": 0.6,
+    "ensOn": true,
+    "ensRate": 0.28,
+    "ensDepth": 0.54,
+    "ensMix": 0.4,
+    "ppOn": true,
+    "ppSync": "3/16",
+    "ppTime": 0.31,
+    "ppFb": 0.58,
+    "ppMix": 0.38,
+    "ppLp": 7200,
+    "ppHp": 220,
+    "reverbWet": 0.5,
+    "reverbDecay": 5.2,
+    "shimmerOn": true,
+    "shimmerLevel": 0.34,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Liquid Shimmer Psy-Crystal Pluck",
+  "cat": "Plucks & Arps",
+  "tags": [
+   "psy",
+   "euphoric",
+   "pluck",
+   "crystal",
+   "shimmer"
+  ],
+  "o": {
+   "top": {
+    "unison": 3,
+    "detune": 14,
+    "polyphony": 8,
+    "wtLab": {
+     "on": true,
+     "table": "WT16",
+     "scan": 0.4,
+     "M1": 0.12,
+     "M2": 0.92,
+     "M3": 0.56,
+     "M4": 0.96,
+     "level": 0.64,
+     "attack": 0.003,
+     "decay": 0.52,
+     "sustain": 0.14,
+     "release": 0.68,
+     "cutoff": 3600,
+     "res": 0.26,
+     "unison": 2,
+     "detune": 12,
+     "octave": 1,
+     "follow": "A+B",
+     "poly": 8,
+     "mode": "blend",
+     "fmDepth": 0.54,
+     "selfFm": 0.1,
+     "fmRatio": 2.756
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.88,
+     "character": 0.34,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 2,
+     "fmIndex": 1.85,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -5,
+       "level": 0.86,
+       "pwm": 0.5,
+       "fold": 0.22,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.45
+      },
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 0,
+       "fine": 4,
+       "level": 0.72,
+       "pwm": 0.5,
+       "fold": 0.26,
+       "sync": 0,
+       "ring": 0.12,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 7,
+       "fine": -3,
+       "level": 0.48,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 1650,
+      "res": 0.68,
+      "comb": 0.38,
+      "env": 0.58,
+      "lfo": 0.24,
+      "key": 0.65,
+      "ping": 0.84,
+      "sweep": 2.1,
+      "fall": 0.055,
+      "bubble": 0.54,
+      "fm": 0.38,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.002,
+      "d": 0.44,
+      "s": 0.08,
+      "r": 0.56
+     },
+     "filt": {
+      "a": 0.002,
+      "d": 0.34,
+      "s": 0.08,
+      "r": 0.46
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.66,
+     "character": 0.2,
+     "fmMode": "phase",
+     "pdDepth": 0.38,
+     "pdCurve": "res",
+     "fmRatio": 3,
+     "fmIndex": 1.45,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": 2,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.1,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 7,
+       "fine": -2,
+       "level": 0.54,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.62,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "comb",
+      "cutoff": 2600,
+      "res": 0.34,
+      "comb": 0.52,
+      "env": 0.42,
+      "lfo": 0.22,
+      "key": 0.6
+     },
+     "amp": {
+      "a": 0.003,
+      "d": 0.56,
+      "s": 0.1,
+      "r": 0.72
+     },
+     "filt": {
+      "a": 0.003,
+      "d": 0.42,
+      "s": 0.1,
+      "r": 0.58
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.26,
+    "gcOn": true,
+    "gcMix": 0.3,
+    "gcRegen": 0.42,
+    "gcSize": 170,
+    "gcDens": 16,
+    "gcPitch": 12,
+    "ppOn": true,
+    "ppSync": "3/16",
+    "ppTime": 0.31,
+    "ppFb": 0.56,
+    "ppMix": 0.36,
+    "ppLp": 7800,
+    "ppHp": 240,
+    "reverbWet": 0.52,
+    "reverbDecay": 4.8,
+    "shimmerOn": true,
+    "shimmerLevel": 0.36,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Elysian Hyperspace Choir Pad",
+  "cat": "Pads",
+  "tags": [
+   "psy",
+   "euphoric",
+   "choir",
+   "pad",
+   "formula"
+  ],
+  "o": {
+   "top": {
+    "unison": 3,
+    "detune": 16,
+    "polyphony": 8,
+    "wtLab": {
+     "on": true,
+     "table": "WT60",
+     "scan": 0.42,
+     "M1": 0.14,
+     "M2": 0.94,
+     "M3": 0.54,
+     "M4": 0.96,
+     "level": 0.62,
+     "attack": 0.75,
+     "decay": 2.2,
+     "sustain": 0.92,
+     "release": 3.6,
+     "cutoff": 3600,
+     "res": 0.24,
+     "unison": 2,
+     "detune": 14,
+     "octave": 1,
+     "follow": "A+B",
+     "poly": 8,
+     "mode": "blend",
+     "fmDepth": 0.48,
+     "selfFm": 0.08,
+     "fmRatio": 1.618,
+     "motion": {
+      "on": true,
+      "scene": 0.18,
+      "mode": "window",
+      "rate": "1/4",
+      "swing": 0,
+      "slew": 0.32,
+      "lanes": [
+       {
+        "name": "Scan",
+        "unit": "u",
+        "steps": [
+         0.2,
+         0.34,
+         0.5,
+         0.66,
+         0.82,
+         0.94,
+         0.78,
+         0.62,
+         0.46,
+         0.32,
+         0.22,
+         0.4,
+         0.58,
+         0.76,
+         0.6,
+         0.36
+        ],
+        "targets": [
+         "scan"
+        ]
+       }
+      ]
+     }
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 2,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 399,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.92,
+       "cycle": 64,
+       "level": 0.64,
+       "coef": 0.58,
+       "pan": -0.16,
+       "direction": "ping-pong",
+       "on": true,
+       "macro": 5,
+       "grainHz": 26,
+       "timeMix": 0.35,
+       "timeMode": "mirror",
+       "modDepth": 0.22,
+       "spectral": 0.2,
+       "cutoff": 16000,
+       "resonance": 0.16,
+       "feedback": 0.18,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.25,
+     "dry": false,
+     "root": 48
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.88,
+     "character": 0.24,
+     "fmMode": "phase",
+     "pdDepth": 0.36,
+     "pdCurve": "res",
+     "fmRatio": 1.618,
+     "fmIndex": 1.35,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -7,
+       "level": 0.86,
+       "pwm": 0.5,
+       "fold": 0.16,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.55
+      },
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 7,
+       "fine": 7,
+       "level": 0.7,
+       "pwm": 0.5,
+       "fold": 0.14,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1850,
+      "res": 0.32,
+      "comb": 0.42,
+      "env": 0.38,
+      "lfo": 0.18,
+      "key": 0.55,
+      "vowel": 0.65
+     },
+     "amp": {
+      "a": 0.68,
+      "d": 2,
+      "s": 0.92,
+      "r": 3.4
+     },
+     "filt": {
+      "a": 0.78,
+      "d": 2.2,
+      "s": 0.78,
+      "r": 3.2
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.7,
+     "character": 0.16,
+     "fmMode": "phase",
+     "pdDepth": 0.4,
+     "pdCurve": "res",
+     "fmRatio": 2.618,
+     "fmIndex": 1.25,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 0,
+       "fine": 3,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.12,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": -3,
+       "level": 0.58,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 7,
+       "fine": 4,
+       "level": 0.36,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "comb",
+      "cutoff": 2600,
+      "res": 0.28,
+      "comb": 0.52,
+      "env": 0.28,
+      "lfo": 0.2,
+      "key": 0.6
+     },
+     "amp": {
+      "a": 0.95,
+      "d": 2.4,
+      "s": 0.9,
+      "r": 3.8
+     },
+     "filt": {
+      "a": 1.05,
+      "d": 2.5,
+      "s": 0.78,
+      "r": 3.6
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.2,
+    "ensOn": true,
+    "ensRate": 0.28,
+    "ensDepth": 0.58,
+    "ensMix": 0.44,
+    "vowOn": true,
+    "vowPos": 0.45,
+    "vowRate": 0.2,
+    "vowRes": 0.42,
+    "ppOn": true,
+    "ppSync": "3/8",
+    "ppFb": 0.56,
+    "ppMix": 0.34,
+    "reverbWet": 0.58,
+    "reverbDecay": 6,
+    "shimmerOn": true,
+    "shimmerLevel": 0.4,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Quantum Quartz Bell-Harp",
+  "cat": "Plucks & Arps",
+  "tags": [
+   "ceremonial",
+   "harp",
+   "crystal",
+   "formula"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 7,
+    "polyphony": 8,
+    "wtLab": {
+     "on": true,
+     "table": "WT60",
+     "scan": 0.32,
+     "M1": 0.14,
+     "M2": 0.92,
+     "M3": 0.52,
+     "M4": 0.95,
+     "level": 0.6,
+     "attack": 0.004,
+     "decay": 1.2,
+     "sustain": 0.25,
+     "release": 2,
+     "cutoff": 3200,
+     "res": 0.24,
+     "unison": 1,
+     "detune": 10,
+     "octave": 1,
+     "follow": "A+B",
+     "poly": 8,
+     "mode": "blend",
+     "fmDepth": 0.5,
+     "selfFm": 0.08,
+     "fmRatio": 2.756
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 2,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 333,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.92,
+       "cycle": 32,
+       "level": 0.64,
+       "coef": 0.56,
+       "pan": 0.18,
+       "direction": "ping-pong",
+       "on": true,
+       "macro": 5,
+       "grainHz": 26,
+       "timeMix": 0.3,
+       "timeMode": "mirror",
+       "modDepth": 0.2,
+       "spectral": 0.18,
+       "cutoff": 15000,
+       "resonance": 0.16,
+       "feedback": 0.18,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.25,
+     "dry": false,
+     "root": 48
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.88,
+     "character": 0.18,
+     "fmMode": "phase",
+     "pdDepth": 0.38,
+     "pdCurve": "res",
+     "fmRatio": 2,
+     "fmIndex": 1.45,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.92,
+       "pwm": 0.5,
+       "fold": 0.1,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.45
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 0,
+       "fine": 2,
+       "level": 0.62,
+       "pwm": 0.5,
+       "fold": 0.14,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 1,
+       "semi": 7,
+       "fine": -2,
+       "level": 0.4,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 2200,
+      "res": 0.52,
+      "comb": 0.38,
+      "env": 0.4,
+      "lfo": 0.18,
+      "key": 0.55,
+      "ping": 0.76,
+      "sweep": 2,
+      "fall": 0.055,
+      "bubble": 0.48,
+      "fm": 0.35,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.003,
+      "d": 1.1,
+      "s": 0.1,
+      "r": 1.8
+     },
+     "filt": {
+      "a": 0.003,
+      "d": 0.85,
+      "s": 0.15,
+      "r": 1.5
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.64,
+     "character": 0.12,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 5.404,
+     "fmIndex": 1.2,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": 1.5,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0.12,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 7,
+       "fine": -1.5,
+       "level": 0.52,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 3,
+       "semi": 0,
+       "fine": 3,
+       "level": 0.28,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "comb",
+      "cutoff": 2400,
+      "res": 0.28,
+      "comb": 0.6,
+      "env": 0.28,
+      "lfo": 0.2,
+      "key": 0.55
+     },
+     "amp": {
+      "a": 0.015,
+      "d": 1.6,
+      "s": 0.28,
+      "r": 2.6
+     },
+     "filt": {
+      "a": 0.02,
+      "d": 1.4,
+      "s": 0.3,
+      "r": 2.2
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.14,
+    "gcOn": true,
+    "gcMix": 0.32,
+    "gcRegen": 0.42,
+    "gcSize": 185,
+    "gcDens": 15,
+    "gcPitch": 12,
+    "ppOn": true,
+    "ppSync": "3/8",
+    "ppFb": 0.54,
+    "ppMix": 0.32,
+    "reverbWet": 0.56,
+    "reverbDecay": 5.6,
+    "shimmerOn": true,
+    "shimmerLevel": 0.34,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Dub-Techno Tape Monolith",
+  "cat": "Chords & Stabs",
+  "tags": [
+   "dub",
+   "techno",
+   "chord",
+   "tape",
+   "formula"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 11,
+    "polyphony": 6,
+    "wtLab": {
+     "on": true,
+     "table": "WT06",
+     "scan": 0.34,
+     "M1": 0.18,
+     "M2": 0.84,
+     "M3": 0.48,
+     "M4": 0.9,
+     "level": 0.6,
+     "attack": 0.005,
+     "decay": 0.36,
+     "sustain": 0.12,
+     "release": 0.52,
+     "cutoff": 720,
+     "res": 0.38,
+     "unison": 1,
+     "detune": 8,
+     "octave": 0,
+     "follow": "A+B",
+     "poly": 6,
+     "mode": "blend",
+     "fmDepth": 0.48,
+     "selfFm": 0.12,
+     "fmRatio": 2,
+     "motion": {
+      "on": true,
+      "scene": 0.2,
+      "mode": "window",
+      "rate": "1/8",
+      "swing": 0.1,
+      "slew": 0.12,
+      "lanes": [
+       {
+        "name": "Scan",
+        "unit": "u",
+        "steps": [
+         0.2,
+         0.45,
+         0.72,
+         0.38,
+         0.64,
+         0.88,
+         0.42,
+         0.26,
+         0.52,
+         0.78,
+         0.32,
+         0.58,
+         0.84,
+         0.46,
+         0.68,
+         0.3
+        ],
+        "targets": [
+         "scan"
+        ]
+       }
+      ]
+     }
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 1,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 403,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.88,
+       "cycle": 32,
+       "level": 0.56,
+       "coef": 0.54,
+       "pan": 0,
+       "direction": "forward",
+       "on": true,
+       "macro": 5,
+       "grainHz": 24,
+       "timeMix": 0.2,
+       "timeMode": "mirror",
+       "modDepth": 0.18,
+       "spectral": 0.15,
+       "cutoff": 6000,
+       "resonance": 0.15,
+       "feedback": 0.15,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.22,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.88,
+     "character": 0.38,
+     "fmMode": "off",
+     "pdDepth": 0.32,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 1,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -5,
+       "level": 0.86,
+       "pwm": 0.5,
+       "fold": 0.22,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.55
+      },
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 3,
+       "fine": 4,
+       "level": 0.74,
+       "pwm": 0.5,
+       "fold": 0.16,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "square",
+       "octave": 0,
+       "semi": 7,
+       "fine": -3,
+       "level": 0.7,
+       "pwm": 0.36,
+       "fold": 0.2,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 560,
+      "res": 0.56,
+      "comb": 0.34,
+      "env": 0.58,
+      "lfo": 0.18,
+      "key": 0.45,
+      "ping": 0.58,
+      "sweep": 1.8,
+      "fall": 0.055,
+      "bubble": 0.42,
+      "fm": 0.3,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.004,
+      "d": 0.34,
+      "s": 0.08,
+      "r": 0.48
+     },
+     "filt": {
+      "a": 0.004,
+      "d": 0.28,
+      "s": 0.05,
+      "r": 0.42
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.7,
+     "character": 0.24,
+     "fmMode": "off",
+     "pdDepth": 0.24,
+     "pdCurve": "bend",
+     "fmRatio": 1.5,
+     "fmIndex": 0.9,
+     "osc": [
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 10,
+       "fine": 5,
+       "level": 0.74,
+       "pwm": 0.5,
+       "fold": 0.16,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.88,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.6
+      },
+      {
+       "wave": "saw",
+       "octave": 1,
+       "semi": 3,
+       "fine": 8,
+       "level": 0.36,
+       "pwm": 0.5,
+       "fold": 0.14,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 720,
+      "res": 0.42,
+      "comb": 0.44,
+      "env": 0.48,
+      "lfo": 0.18,
+      "key": 0.4
+     },
+     "amp": {
+      "a": 0.006,
+      "d": 0.38,
+      "s": 0.1,
+      "r": 0.54
+     },
+     "filt": {
+      "a": 0.006,
+      "d": 0.32,
+      "s": 0.08,
+      "r": 0.46
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.42,
+    "tapeOn": true,
+    "tapeSat": 0.44,
+    "tapeHead": 0.55,
+    "tapeWow": 0.22,
+    "dubOn": true,
+    "dubDiv": 0.75,
+    "dubFb": 0.66,
+    "dubMix": 0.46,
+    "ppOn": true,
+    "ppSync": "3/16",
+    "ppFb": 0.5,
+    "ppMix": 0.28,
+    "reverbWet": 0.46,
+    "reverbDecay": 4.2,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Neuro-Cybernetic Swarm",
+  "cat": "Bass",
+  "tags": [
+   "quad",
+   "cyberpunk",
+   "neuro",
+   "acid",
+   "bass"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 16,
+    "polyphony": 1,
+    "glide": 0.045,
+    "wtLab": {
+     "on": true,
+     "table": "WT09",
+     "scan": 0.38,
+     "M1": 0.26,
+     "M2": 0.86,
+     "M3": 0.52,
+     "M4": 0.92,
+     "level": 0.62,
+     "attack": 0.004,
+     "decay": 0.36,
+     "sustain": 0.78,
+     "release": 0.24,
+     "cutoff": 920,
+     "res": 0.38,
+     "unison": 1,
+     "detune": 12,
+     "octave": 0,
+     "follow": "A",
+     "poly": 1,
+     "mode": "blend",
+     "fmDepth": 0.58,
+     "selfFm": 0.18,
+     "fmRatio": 2
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 1,
+     "bus": false,
+     "keys": "root",
+     "rack": [
+      {
+       "id": 1,
+       "f": 437,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.92,
+       "cycle": 16,
+       "level": 0.64,
+       "coef": 0.5,
+       "pan": 0,
+       "direction": "forward",
+       "on": true,
+       "macro": 5,
+       "grainHz": 30,
+       "timeMix": 0,
+       "timeMode": "mirror",
+       "modDepth": 0.22,
+       "spectral": 0,
+       "cutoff": 10000,
+       "resonance": 0.2,
+       "feedback": 0.15,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.24,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.92,
+     "character": 0.64,
+     "fmMode": "both",
+     "pdDepth": 0.48,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 3.4,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -12,
+       "level": 0.9,
+       "pwm": 0.5,
+       "fold": 0.32,
+       "sync": 0.16,
+       "ring": 0,
+       "xmod": 0.14,
+       "sub": 0.75
+      },
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": 12,
+       "level": 0.88,
+       "pwm": 0.5,
+       "fold": 0.3,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.95,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 640,
+      "res": 0.82,
+      "comb": 0.38,
+      "env": 0.58,
+      "lfo": 0.32,
+      "key": 0.45,
+      "ping": 0.88,
+      "sweep": 2.4,
+      "fall": 0.05,
+      "bubble": 0.66,
+      "fm": 0.46,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.004,
+      "d": 0.36,
+      "s": 0.86,
+      "r": 0.2
+     },
+     "filt": {
+      "a": 0.005,
+      "d": 0.26,
+      "s": 0.44,
+      "r": 0.18
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.64,
+     "character": 0.52,
+     "fmMode": "phase",
+     "pdDepth": 0.44,
+     "pdCurve": "res",
+     "fmRatio": 3,
+     "fmIndex": 1.8,
+     "osc": [
+      {
+       "wave": "square",
+       "octave": 0,
+       "semi": 0,
+       "fine": 6,
+       "level": 0.8,
+       "pwm": 0.28,
+       "fold": 0.28,
+       "sync": 0.14,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 7,
+       "fine": -6,
+       "level": 0.46,
+       "pwm": 0.5,
+       "fold": 0.24,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.84,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.65
+      }
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1350,
+      "res": 0.62,
+      "comb": 0.5,
+      "env": 0.52,
+      "lfo": 0.3,
+      "key": 0.45
+     },
+     "amp": {
+      "a": 0.006,
+      "d": 0.34,
+      "s": 0.82,
+      "r": 0.2
+     },
+     "filt": {
+      "a": 0.008,
+      "d": 0.26,
+      "s": 0.4,
+      "r": 0.18
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.68,
+    "fsOn": true,
+    "fsShift": 16,
+    "fsFb": 0.36,
+    "fsMix": 0.24,
+    "tcOn": true,
+    "tcSub": 0.55,
+    "tcTube": 0.45,
+    "tcSilk": 0.32,
+    "nyOn": true,
+    "nySmash": 0.68,
+    "nyBody": 0.48,
+    "nyMix": 0.34,
+    "mstOn": true,
+    "mstMono": 140,
+    "mstLowCut": 30,
+    "reverbWet": 0.16,
+    "reverbDecay": 2,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 4.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
+ },
+ {
+  "name": "Afro-Tribal Sub & Conga Groove",
+  "cat": "Bass",
+  "tags": [
+   "quad",
+   "tribal",
+   "house",
+   "groove",
+   "seq"
+  ],
+  "o": {
+   "top": {
+    "unison": 2,
+    "detune": 8,
+    "polyphony": 4,
+    "glide": 0.032,
+    "wtLab": {
+     "on": true,
+     "table": "WT05",
+     "scan": 0.28,
+     "M1": 0.16,
+     "M2": 0.84,
+     "M3": 0.46,
+     "M4": 0.9,
+     "level": 0.56,
+     "attack": 0.003,
+     "decay": 0.26,
+     "sustain": 0.14,
+     "release": 0.22,
+     "cutoff": 540,
+     "res": 0.28,
+     "unison": 1,
+     "detune": 8,
+     "octave": -1,
+     "follow": "A",
+     "poly": 4,
+     "mode": "blend",
+     "fmDepth": 0.44,
+     "selfFm": 0.1,
+     "fmRatio": 1.5
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 1,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 396,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.9,
+       "cycle": 16,
+       "level": 0.62,
+       "coef": 0.54,
+       "pan": 0.14,
+       "direction": "forward",
+       "on": true,
+       "macro": 5,
+       "grainHz": 28,
+       "timeMix": 0.2,
+       "timeMode": "mirror",
+       "modDepth": 0.18,
+       "spectral": 0.15,
+       "cutoff": 12000,
+       "resonance": 0.18,
+       "feedback": 0.15,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.24,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.94,
+     "character": 0.34,
+     "fmMode": "phase",
+     "pdDepth": 0.34,
+     "pdCurve": "bend",
+     "fmRatio": 2,
+     "fmIndex": 1.35,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": -1,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.96,
+       "pwm": 0.5,
+       "fold": 0.12,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.7
+      },
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 0,
+       "fine": 2,
+       "level": 0.62,
+       "pwm": 0.5,
+       "fold": 0.16,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 7,
+       "fine": -2,
+       "level": 0.32,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 460,
+      "res": 0.34,
+      "comb": 0.28,
+      "env": 0.52,
+      "lfo": 0.12,
+      "key": 0.4,
+      "drive": 0.28
+     },
+     "amp": {
+      "a": 0.003,
+      "d": 0.28,
+      "s": 0.16,
+      "r": 0.18
+     },
+     "filt": {
+      "a": 0.003,
+      "d": 0.18,
+      "s": 0.08,
+      "r": 0.16
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.68,
+     "character": 0.46,
+     "fmMode": "fm",
+     "pdDepth": 0.52,
+     "pdCurve": "sine",
+     "fmRatio": 1.59,
+     "fmIndex": 1.9,
+     "osc": [
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 0,
+       "level": 0.84,
+       "pwm": 0.5,
+       "fold": 0.18,
+       "sync": 0,
+       "ring": 0.1,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 7,
+       "fine": 4,
+       "level": 0.54,
+       "pwm": 0.5,
+       "fold": 0.2,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 2,
+       "semi": 0,
+       "fine": -4,
+       "level": 0.28,
+       "pwm": 0.5,
+       "fold": 0,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "formant",
+      "cutoff": 580,
+      "res": 0.52,
+      "comb": 0.56,
+      "env": 0.48,
+      "lfo": 0.24,
+      "key": 0.5
+     },
+     "amp": {
+      "a": 0.002,
+      "d": 0.22,
+      "s": 0.06,
+      "r": 0.24
+     },
+     "filt": {
+      "a": 0.002,
+      "d": 0.16,
+      "s": 0.06,
+      "r": 0.2
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.36,
+    "tapeOn": true,
+    "tapeSat": 0.38,
+    "tapeHead": 0.48,
+    "tapeWow": 0.18,
+    "tcOn": true,
+    "tcSub": 0.52,
+    "tcTube": 0.4,
+    "tcSilk": 0.32,
+    "ppOn": true,
+    "ppSync": "3/16",
+    "ppTime": 0.36,
+    "ppFb": 0.48,
+    "ppMix": 0.28,
+    "ppLp": 4800,
+    "ppHp": 280,
+    "mstOn": true,
+    "mstMono": 135,
+    "mstLowCut": 30,
+    "reverbWet": 0.32,
+    "reverbDecay": 2.8,
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 4
+   },
+   "seq": {
+    "bpm": 124,
+    "swing": 0.18,
+    "length": 16,
+    "division": 0.25,
+    "target": "both",
+    "gateOn": false,
+    "gateDepth": 0.85,
+    "ccMap": {},
+    "steps": [
+     {
+      "on": true,
+      "note": 36,
+      "vel": 115,
+      "accent": true,
+      "slide": false
+     },
+     {
+      "on": false,
+      "note": 36,
+      "vel": 85,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 48,
+      "vel": 88,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 36,
+      "vel": 105,
+      "accent": false,
+      "slide": true
+     },
+     {
+      "on": false,
+      "note": 36,
+      "vel": 85,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 43,
+      "vel": 108,
+      "accent": true,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 36,
+      "vel": 92,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 48,
+      "vel": 96,
+      "accent": false,
+      "slide": true
+     },
+     {
+      "on": false,
+      "note": 36,
+      "vel": 85,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 36,
+      "vel": 112,
+      "accent": true,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 46,
+      "vel": 94,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": false,
+      "note": 36,
+      "vel": 85,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 36,
+      "vel": 106,
+      "accent": false,
+      "slide": true
+     },
+     {
+      "on": true,
+      "note": 48,
+      "vel": 90,
+      "accent": false,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 43,
+      "vel": 110,
+      "accent": true,
+      "slide": false
+     },
+     {
+      "on": true,
+      "note": 41,
+      "vel": 96,
+      "accent": false,
+      "slide": true
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "Van Der Pol Risset Shepard Drift",
+  "cat": "Experimental",
+  "tags": [
+   "quad",
+   "risset",
+   "shepard",
+   "aeolian",
+   "drip",
+   "formant"
+  ],
+  "o": {
+   "top": {
+    "unison": 3,
+    "detune": 19,
+    "polyphony": 6,
+    "glide": 0.08,
+    "lfo": [
+     {
+      "wave": "sine",
+      "rate": 0.14,
+      "retrig": false
+     },
+     {
+      "wave": "triangle",
+      "rate": 0.23,
+      "retrig": false
+     },
+     {
+      "wave": "sine",
+      "rate": 1.85,
+      "retrig": false
+     },
+     {
+      "wave": "sine",
+      "rate": 0.09,
+      "retrig": false
+     }
+    ],
+    "wtLab": {
+     "on": true,
+     "table": "WT60",
+     "scan": 0.38,
+     "M1": 0.24,
+     "M2": 0.88,
+     "M3": 0.56,
+     "M4": 0.94,
+     "level": 0.58,
+     "attack": 0.65,
+     "decay": 2,
+     "sustain": 0.86,
+     "release": 3.2,
+     "cutoff": 2600,
+     "res": 0.36,
+     "unison": 2,
+     "detune": 15,
+     "octave": 0,
+     "follow": "A+B",
+     "poly": 6,
+     "mode": "blend",
+     "fmDepth": 0.56,
+     "selfFm": 0.22,
+     "fmRatio": 1.498,
+     "motion": {
+      "on": true,
+      "scene": 0.22,
+      "mode": "window",
+      "rate": "1/8",
+      "swing": 0,
+      "slew": 0.28,
+      "lanes": [
+       {
+        "name": "Scan",
+        "unit": "u",
+        "steps": [
+         0.12,
+         0.24,
+         0.38,
+         0.52,
+         0.68,
+         0.84,
+         0.96,
+         0.82,
+         0.66,
+         0.5,
+         0.34,
+         0.2,
+         0.36,
+         0.58,
+         0.78,
+         0.44
+        ],
+        "targets": [
+         "scan"
+        ]
+       }
+      ]
+     }
+    },
+    "formulaLab": {
+     "on": true,
+     "follow": "A",
+     "mode": "blend",
+     "voices": 2,
+     "bus": false,
+     "keys": "follow",
+     "rack": [
+      {
+       "id": 1,
+       "f": 415,
+       "mode": "generation",
+       "target": 0,
+       "dest": "depth",
+       "depth": 0.92,
+       "cycle": 64,
+       "level": 0.62,
+       "coef": 0.58,
+       "pan": -0.2,
+       "direction": "ping-pong",
+       "on": true,
+       "macro": 5,
+       "grainHz": 28,
+       "timeMix": 0.4,
+       "timeMode": "mirror",
+       "modDepth": 0.35,
+       "spectral": 0.42,
+       "cutoff": 14500,
+       "resonance": 0.22,
+       "feedback": 0.24,
+       "wetMix": 1
+      }
+     ],
+     "audition": "Performance",
+     "wave": "sine",
+     "inversion": 0,
+     "mix": "lab",
+     "volume": 0.24,
+     "dry": false,
+     "root": 36
+    }
+   },
+   "mod": [
+    {
+     "src": "lfo1",
+     "dest": "pitch",
+     "amount": 0.38,
+     "target": "A"
+    },
+    {
+     "src": "lfo2",
+     "dest": "cutoff",
+     "amount": 0.32,
+     "target": "both"
+    },
+    {
+     "src": "filter",
+     "dest": "res",
+     "amount": 0.44,
+     "target": "A"
+    },
+    {
+     "src": "fcycle",
+     "dest": "fold1",
+     "amount": 0.48,
+     "target": "A"
+    },
+    {
+     "src": "rain",
+     "dest": "fm",
+     "amount": 0.26,
+     "target": "both"
+    },
+    {
+     "src": "lfo2",
+     "dest": "pan",
+     "amount": 0.34,
+     "target": "both"
+    },
+    {
+     "src": "wheel",
+     "dest": "cutoff",
+     "amount": 0.4,
+     "target": "both"
+    },
+    {
+     "src": "key",
+     "dest": "cutoff",
+     "amount": 0.45,
+     "target": "both"
+    }
+   ],
+   "layers": {
+    "A": {
+     "enabled": true,
+     "level": 0.86,
+     "character": 0.52,
+     "fmMode": "both",
+     "pdDepth": 0.54,
+     "pdCurve": "sine",
+     "fmRatio": 2,
+     "fmIndex": 2.6,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": -1,
+       "semi": 0,
+       "fine": -7,
+       "level": 0.84,
+       "pwm": 0.5,
+       "fold": 0.42,
+       "sync": 0.14,
+       "ring": 0.12,
+       "xmod": 0.18,
+       "sub": 0.55
+      },
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 0,
+       "fine": 7,
+       "level": 0.82,
+       "pwm": 0.5,
+       "fold": 0.46,
+       "sync": 0,
+       "ring": 0.16,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "triangle",
+       "octave": 1,
+       "semi": 0,
+       "fine": -4,
+       "level": 0.68,
+       "pwm": 0.5,
+       "fold": 0.38,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "drip",
+      "cutoff": 1180,
+      "res": 0.76,
+      "comb": 0.68,
+      "env": 0.42,
+      "lfo": 0.36,
+      "key": 0.55,
+      "ping": 0.88,
+      "sweep": 2.5,
+      "fall": 0.05,
+      "bubble": 0.64,
+      "fm": 0.46,
+      "dripMode": "both"
+     },
+     "amp": {
+      "a": 0.55,
+      "d": 1.8,
+      "s": 0.88,
+      "r": 3
+     },
+     "filt": {
+      "a": 0.65,
+      "d": 1.9,
+      "s": 0.68,
+      "r": 2.8
+     }
+    },
+    "B": {
+     "enabled": true,
+     "level": 0.74,
+     "character": 0.28,
+     "fmMode": "phase",
+     "pdDepth": 0.42,
+     "pdCurve": "res",
+     "fmRatio": 1.498,
+     "fmIndex": 1.45,
+     "osc": [
+      {
+       "wave": "saw",
+       "octave": 0,
+       "semi": 0,
+       "fine": -5,
+       "level": 0.8,
+       "pwm": 0.5,
+       "fold": 0.28,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0.5
+      },
+      {
+       "wave": "triangle",
+       "octave": 0,
+       "semi": 3,
+       "fine": 5,
+       "level": 0.72,
+       "pwm": 0.5,
+       "fold": 0.24,
+       "sync": 0,
+       "ring": 0,
+       "xmod": 0,
+       "sub": 0
+      },
+      {
+       "wave": "sine",
+       "octave": 0,
+       "semi": 7,
+       "fine": 3,
+       "level": 0.76,
+       "pwm": 0.5,
+       "fold": 0.2,
+       "sync": 0,
+       "ring": 0.1,
+       "xmod": 0,
+       "sub": 0
+      }
+     ],
+     "filter": {
+      "type": "formant",
+      "cutoff": 680,
+      "res": 0.62,
+      "comb": 0.74,
+      "env": 0.38,
+      "lfo": 0.44,
+      "key": 0.5,
+      "vowel": 0.64,
+      "chirp": 0.22
+     },
+     "amp": {
+      "a": 0.75,
+      "d": 2.1,
+      "s": 0.9,
+      "r": 3.4
+     },
+     "filt": {
+      "a": 0.85,
+      "d": 2.2,
+      "s": 0.74,
+      "r": 3.2
+     }
+    }
+   },
+   "fx": {
+    "drive": 0.34,
+    "tapeOn": true,
+    "tapeSat": 0.36,
+    "tapeHead": 0.48,
+    "tapeWow": 0.28,
+    "phaserOn": true,
+    "phaserWet": 0.46,
+    "phaserRate": 0.16,
+    "phaserDepth": 0.78,
+    "fsOn": true,
+    "fsShift": 19,
+    "fsFb": 0.42,
+    "fsMix": 0.28,
+    "vowOn": true,
+    "vowPos": 0.46,
+    "vowRate": 0.18,
+    "vowRes": 0.52,
+    "ppOn": true,
+    "ppSync": "3/16",
+    "ppTime": 0.32,
+    "ppFb": 0.44,
+    "ppMix": 0.22,
+    "ppLp": 5600,
+    "ppHp": 260,
+    "reverbWet": 0.28,
+    "reverbDecay": 3.2,
+    "shimmerOn": true,
+    "shimmerLevel": 0.18,
+    "shimmerMode": "drone",
+    "compOn": true,
+    "compThreshold": -18,
+    "compRatio": 3.5
+   },
+   "seq": {
+    "ccMap": {}
+   }
+  }
  }
 ]
