@@ -48,15 +48,26 @@ entries = ',\n'.join("  preset(%s, (s) => mosaicShowcase(s, %s, %s))" % (json.du
 rep("\n/*}F*/\n];\n\nconst BANK = [];", ",\n" + entries + "\n/*}F*/\n];\n\nconst BANK = [];")
 
 ANCHOR = '<!--F{--><script id="formula-hooks">'
-ICON = r'''<!--F{--><style id="showcase-css">.sc-ico{display:inline-flex;align-items:center;margin-left:6px;color:var(--accent,#e2a84a);vertical-align:-1px}.sc-ico svg{display:block}
-.bka-sc{display:inline-flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.14em;color:var(--accent,#e2a84a);border:1px solid var(--accent,#e2a84a);border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:2px}</style><script id="showcase-icon">
+ICON = r'''<!--F{--><style id="showcase-css">.sc-ico{display:inline-flex;align-items:center;margin-left:7px;color:#4fd1c5;vertical-align:-3px;filter:drop-shadow(0 0 3px rgba(79,209,197,.45))}.sc-ico svg{display:block;width:15px;height:15px}
+.bk-chip.sc-chip{color:#4fd1c5;border-color:rgba(79,209,197,.55)}.bk-chip.sc-chip svg{width:11px;height:11px;vertical-align:-1px;margin-right:5px}.bk-chip.sc-chip.sc-on{background:#4fd1c5;color:#0d1416;border-color:#4fd1c5}
+#bkChips.sc-on .bk-chip.on:not(.sc-chip){background:transparent;color:inherit;opacity:.7}.bk-list.sc-only .bk-r:not(:has(.sc-ico)){display:none}.bk-list.sc-only .bk-h.sc-empty{display:none}.bk-list.sc-only .bk-h span{display:none}
+.bka-sc{display:inline-flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.14em;color:#4fd1c5;border:1px solid #4fd1c5;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:2px}</style><script id="showcase-icon">
 (function(){
   const SET=new Set(__NAMES__);window.MOSAIC_SHOWCASE=SET;
   const SVG='<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 .8l4.5 2.6v5.2L6 11.2 1.5 8.6V3.4z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/></svg>';
   function mark(){for(const nm of document.querySelectorAll('.bk-r .bk-nm')){if(nm.querySelector('.sc-ico'))continue;const t=(nm.firstChild&&nm.firstChild.nodeType===3?nm.firstChild.textContent:nm.textContent).trim();
     if(!SET.has(t))continue;const i=document.createElement('span');i.className='sc-ico';i.title='Engine showcase: built to show what Mosaic’s engines can do';i.setAttribute('aria-label','Engine showcase');i.innerHTML=SVG;nm.appendChild(i)}
     const n=document.querySelector('.bka-nm');if(n&&!n.querySelector('.bka-sc')&&SET.has(n.textContent.trim())){const b=document.createElement('span');b.className='bka-sc';b.innerHTML=SVG+'ENGINE SHOWCASE';n.appendChild(b)}}
-  setInterval(mark,500);
+  let only=false;
+  function chip(){const c=document.getElementById('bkChips');if(!c)return;let b=c.querySelector('.sc-chip');
+    if(!b){b=document.createElement('button');b.type='button';b.className='bk-chip sc-chip';b.title='Show only the engine showcase presets';b.innerHTML=SVG+'SHOWCASE';
+      const fav=[...c.children].find(x=>/FAV/.test(x.textContent));fav?fav.after(b):c.appendChild(b);
+      b.addEventListener('click',(e)=>{e.stopPropagation();only=!only;if(only){const all=[...c.children].find(x=>x.textContent.trim()==='ALL');if(all&&!all.classList.contains('on'))all.click()}apply()});}
+    if(!c.dataset.scHook){c.dataset.scHook=1;c.addEventListener('click',(e)=>{const t=e.target.closest('.bk-chip');if(t&&!t.classList.contains('sc-chip')&&only){only=false;apply()}})}}
+  function apply(){const c=document.getElementById('bkChips'),l=document.querySelector('.bk-list');if(!c||!l)return;
+    const b=c.querySelector('.sc-chip');if(b)b.classList.toggle('sc-on',only);c.classList.toggle('sc-on',only);l.classList.toggle('sc-only',only);
+    if(only){let h=null,n=0;const fin=()=>{if(h)h.classList.toggle('sc-empty',!n)};for(const e of l.children){if(e.classList.contains('bk-h')){fin();h=e;n=0}else if(e.querySelector('.sc-ico'))n++}fin()}}
+  setInterval(()=>{mark();chip();if(only)apply()},500);
 })();
 </script><!--}F-->'''.replace('__NAMES__', json.dumps(names))
 rep(ANCHOR, ICON + ANCHOR)
