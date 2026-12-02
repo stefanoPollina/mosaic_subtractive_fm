@@ -64,3 +64,48 @@ assert s.count(_a) == 1
 s = s.replace(_a, "  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));/*F{*/if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*/\n  return n;")
 open(out, 'w', encoding='utf8').write(s)
 print('formula state kept in presets')
+
+# ENGINES row: MOSAIC · WT · FORMULA on the WAVE and FORMULA pages; it drives WAVE's ON + ROUTE and Formula's ON + mode
+s = open(out, encoding='utf8').read()
+_a = "applyPreset(st){const j=st&&st.formulaLab?"
+assert s.count(_a) == 1
+s = s.replace(_a, "engine(){return{on:!!FE.on,mode:FE.mode}},async setEngine(on,mode){if(mode)FE.mode=mode;if(!!on!==!!FE.on){FE.on=!!on;if(FE.on)await enable();else{for(const v of voices){v.note=null;v.id=null}held=false;$('hold').classList.remove('active');sync()}}paintEngine();persist()},  " + _a)
+ENG = r"""<!--F{--><script id="engines-row">(function(){
+/* One row, three engines. Any mix plays: MOSAIC = layers A/B, WT = the wavetable kit, FORMULA = the Formula engine.
+   It sets what already exists (WAVE: ON + ROUTE, Formula: ON + mode), so presets saved before it behave as they did. */
+const WT=()=>window.MosaicWT, FO=()=>window.MosaicFormula;
+const shadow=()=>{for(const e of document.querySelectorAll('*'))if(e.shadowRoot&&e.shadowRoot.getElementById('feMode'))return e.shadowRoot;return null};
+function now(){const w=WT().S,f=FO().engine();const solo=f.on&&f.mode==='solo';return{m:!((w.on&&w.mode==='replace')||solo),w:!!w.on&&!solo,f:f.on}}
+let busy=false;
+async function apply(t){
+  busy=true;try{
+    const w=WT().S,on=document.getElementById('wt-on'),sel=document.getElementById('wt-mode');
+    if(!!w.on!==t.w&&on)on.click();
+    if(t.w&&sel){const v=t.m?'blend':'replace';if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}))}}
+    await FO().setEngine(t.f,(t.m||t.w)?'blend':'solo');
+  }finally{busy=false;paint()}
+}
+function click(e){const b=e.target.closest('[data-e]');if(!b||busy)return;const t=now(),k=b.dataset.e;t[k]=!t[k];
+  if(!t.m&&!t.w&&!t.f){if(k==='m')return;t.m=true}   // never all silent: switching off the last engine brings MOSAIC back
+  apply(t)}
+const TIP={m:'Mosaic layers A and B',w:'The wavetable kit (WAVE page)',f:'The Formula engine'};
+function row(){const r=document.createElement('span');r.className='eng-row';r.title='Engines that play: switch on any mix';
+  r.innerHTML='<span class="eng-l">ENGINES</span>'+[['m','MOSAIC'],['w','WT'],['f','FORMULA']].map(([k,n])=>`<button type="button" data-e="${k}" title="${TIP[k]}: on / off">${n}</button>`).join('');
+  r.addEventListener('click',click);return r}
+const CSS='.eng-row{display:inline-flex;align-items:center;gap:3px}.eng-row .eng-l{font-size:9px;letter-spacing:.14em;color:var(--dim,#8a8f98);margin-right:4px}.eng-row button{background:#18191b;color:var(--dim,#8a8f98);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:2px 8px;font:inherit;font-size:9px;letter-spacing:.1em;line-height:14px;cursor:pointer}.eng-row button.on{background:var(--accent,#e2a84a);color:var(--accent-ink,#2a1c08);border-color:var(--accent,#e2a84a)}';
+const rows=[];
+function paint(){if(!rows.length)return;let t;try{t=now()}catch(e){return}for(const r of rows)for(const b of r.querySelectorAll('[data-e]'))b.classList.toggle('on',!!t[b.dataset.e])}
+function build(){
+  if(!WT()||!FO()||!FO().engine)return false;
+  const sel=document.getElementById('wt-mode'),sr=shadow();if(!sel||!sr)return false;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+  const lab=sel.closest('label');const a=row();(lab||sel).insertAdjacentElement('beforebegin',a);(lab||sel).style.display='none';rows.push(a);
+  const fm=sr.getElementById('feMode');const st2=document.createElement('style');st2.textContent=CSS;sr.appendChild(st2);const b=row();fm.insertAdjacentElement('beforebegin',b);fm.style.display='none';rows.push(b);
+  paint();setInterval(paint,300);return true}
+const iv=setInterval(()=>{try{if(build())clearInterval(iv)}catch(e){clearInterval(iv);console.error('engines row:',e)}},300);
+})();</script><!--}F-->"""
+_b = '<!--F{--><script id="formula-hooks">'
+assert s.count(_b) == 1
+s = s.replace(_b, ENG + _b)
+open(out, 'w', encoding='utf8').write(s)
+print('engines row added')
