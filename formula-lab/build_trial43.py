@@ -301,3 +301,27 @@ assert s.count(_b) == 1
 s = s.replace(_b, FIT + _b)
 open(out, 'w', encoding='utf8').write(s)
 print('play fit added')
+
+# PLAY waveform colours (waveform lines only, muted): OSC cyan, FILTER amber, ADSR emerald, LFO violet
+s = open(out, encoding='utf8').read()
+WFC = r"""<!--F{--><script id="wave-colours">(function(){
+const C={osc:'#5fb4c2',filter:'#d0924a',env:'#5bb889',lfo:'#a57bcf'};
+function tint(canvas,col){
+  if(!canvas||canvas.__wfc)return;const g=canvas.getContext('2d');if(!g)return;canvas.__wfc=1;
+  const P=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'strokeStyle');
+  const acc=String(getComputedStyle(document.querySelector('.plugin')||document.body).getPropertyValue('--accent')).trim().toLowerCase();
+  const swap=new Set(['#e2a84a','#6ee0d2',acc]);
+  Object.defineProperty(g,'strokeStyle',{configurable:true,get(){return P.get.call(this)},set(v){P.set.call(this,(typeof v==='string'&&swap.has(v.trim().toLowerCase()))?col:v)}})}
+function go(){
+  const play=document.querySelector('.page-play');if(!play)return false;let n=0;
+  for(const p of play.querySelectorAll('section.panel')){const h=((p.querySelector(':scope > h3')||{}).firstChild||{}).textContent||'';let k=null;
+    if(/^OSC/.test(h))k='osc';else if(/^FILTER ENV/.test(h)||/^AMP ENV/.test(h))k='env';else if(/^FILTER/.test(h))k='filter';else if(/^LFO/.test(h))k='lfo';
+    if(k){tint(p.querySelector('canvas.display'),C[k]);n++}}
+  if(n<9)return false;window.dispatchEvent(new Event('resize'));return true}
+const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('wave colours:',e)}},300);
+})();</script><!--}F-->"""
+_b = '<!--F{--><script id="formula-hooks">'
+assert s.count(_b) == 1
+s = s.replace(_b, WFC + _b)
+open(out, 'w', encoding='utf8').write(s)
+print('wave colours added')
