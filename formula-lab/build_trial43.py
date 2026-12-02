@@ -367,11 +367,11 @@ s = s.replace(_h, _h + WAIT, 1)
 open(out, 'w', encoding='utf8').write(s)
 print('no-jump load added')
 
-# PLAY waveform palette (lines only): OSC white, FILTER radiant amber, ADSR warm ivory, LFO deep tangerine
+# PLAY waveform palette (lines only): OSC white, FILTER radiant amber, ADSR warm ivory, LFO muted coral
 s = open(out, encoding='utf8').read()
 _a = "const C={osc:'#5fb4c2',filter:'#d0924a',env:'#5bb889',lfo:'#a57bcf'};"
 assert s.count(_a) == 1
-s = s.replace(_a, "const C={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#FF5500'};")
+s = s.replace(_a, "const C={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#E8836B'};")
 open(out, 'w', encoding='utf8').write(s)
 print('palette: white / amber / ivory / tangerine')
 
