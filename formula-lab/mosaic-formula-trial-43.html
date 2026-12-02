@@ -21563,6 +21563,46 @@ function go(){
   return true}
 const st=document.createElement('style');st.textContent='.eng-row.eng-col{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.eng-row.eng-col .eng-l{display:none}.eng-row.eng-col button{padding:7px 0;font-size:8px;letter-spacing:.06em}';document.head.appendChild(st);
 const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('ui names:',e)}},300);
+})();</script><!--}F--><!--F{--><script id="one-home">(function(){
+const tab=id=>{const t=document.querySelector('.tabs [data-page="'+id+'"]');if(t)t.click()};
+function mirror(panel,where){
+  if(!panel||panel.dataset.oneHome)return;panel.dataset.oneHome=1;panel.classList.add('oh-lfo');
+  const segs=[...panel.querySelectorAll(':scope > .segs')],kn=panel.querySelector(':scope > .knobs'),link=panel.querySelector(':scope > .lfo-link');
+  const info=document.createElement('div');info.className='oh-info';
+  const txt=document.createElement('span');txt.className='oh-txt';
+  const go=document.createElement('button');go.type='button';go.className='oh-go';go.textContent='EDIT ON LFO PAGE ›';go.title='LFO 1 and 2 are set on the LFO page: shape, rate, morph, fold, routes and steps';go.onclick=()=>tab('lfo');
+  info.append(txt,go);(kn||panel.lastElementChild).after(info);
+  for(const e of [...segs,kn,link])if(e)e.classList.add('oh-hide');
+  const paint=()=>{const w=segs[0]&&segs[0].querySelector('button.on'),k=kn&&kn.querySelector('.kv'),l=link&&link.querySelector('button.on,.on');
+    txt.textContent=[w&&w.textContent.trim(),k&&k.textContent.trim()+(/Hz/.test(k.textContent)?'':' Hz'),l?'A + B':''].filter(Boolean).join('  ·  ')};
+  paint();setInterval(paint,400)}
+function go(){
+  const play=document.querySelector('.page-play'),mod=document.querySelector('.page-mod'),lfo=document.querySelector('.page-lfo'),bank=document.querySelector('.page-bank');
+  if(!play||!mod||!lfo||!bank)return false;
+  for(const p of play.querySelectorAll('section.panel')){const h=p.querySelector(':scope > h3');if(h&&/^LFO [12]$/.test(h.textContent.trim()))mirror(p,'play')}
+  const mh=mod.querySelector('.mod-head');if(mh)for(const p of mh.querySelectorAll(':scope > section.panel'))mirror(p,'mod');
+  const qf=lfo.querySelector('.lfo-qf');if(qf)qf.classList.add('oh-hide');
+  // PRESET's EXTRA MODULATION moves under the matrix, in the same grouped style as SEQ
+  const ex=[...bank.querySelectorAll('h4')].find(h=>/EXTRA MODULATION/.test(h.textContent)),mx=mod.querySelector('.matrix');
+  if(ex&&mx){const sec=ex.closest('.bk-sec'),q=id=>sec.querySelector('#'+id),knob=l=>[...sec.querySelectorAll('.knob')].find(k=>(k.querySelector('.kl')||{}).textContent===l);
+    const parts={L3:q('bkL3'),L3w:q('bkL3w'),L4:q('bkL4'),L4w:q('bkL4w'),Ch:q('bkCh'),FA:q('bkFA'),FB:q('bkFB'),Mpe:q('bkMpe')};
+    const ks=['LFO3 RATE','LFO3 DEPTH','LFO4 RATE','LFO4 DEPTH','CHAOS RATE','CHAOS AMT','WAVE POS'].map(knob);
+    if(!Object.values(parts).some(x=>!x)&&!ks.some(x=>!x)){
+      const note=sec.querySelector('.bk-exp-note');
+      const lab=(sel,t)=>{const l=sel.closest('label');if(l){for(const n of [...l.childNodes])if(n.nodeType===3)n.remove();l.title=t;return l}return sel};
+      const mpe=parts.Mpe.closest('label');if(mpe)for(const n of [...mpe.childNodes])if(n.nodeType===3&&n.textContent.trim())n.textContent=' MPE';
+      const kn=(...k)=>{const d=document.createElement('div');d.className='knobs bk-knobs oh-kn';d.append(...k);return d};
+      const G=[['LFO 3',[lab(parts.L3,'LFO 3 destination'),lab(parts.L3w,'LFO 3 wave'),kn(ks[0],ks[1])]],['LFO 4',[lab(parts.L4,'LFO 4 destination'),lab(parts.L4w,'LFO 4 wave'),kn(ks[2],ks[3])]],
+        ['CHAOS',[lab(parts.Ch,'Chaos destination'),kn(ks[4],ks[5])]],['FILTER A · B',[lab(parts.FA,'Filter A type'),lab(parts.FB,'Filter B type'),mpe||parts.Mpe]],['WAVE',[kn(ks[6])]]];
+      const box=document.createElement('div');box.className='oh-extra';
+      const top=document.createElement('div');top.className='mx-top oh-x-top';top.innerHTML='<b>EXTRA MODULATION · THIS PRESET</b>';if(note)top.title=note.textContent.replace('(hover for more)','').trim();
+      const row=document.createElement('div');row.className='grp oh-x-row';let first=true;
+      for(const [n,els] of G){const g=document.createElement('div');g.className='sq-g'+(first?' first':'');first=false;g.innerHTML='<span class="sq-gl">'+n+'</span><div class="sq-gr"></div>';g.lastChild.append(...els);row.appendChild(g)}
+      box.append(top,row);mx.appendChild(box);sec.classList.add('oh-hide')}}
+  return true}
+const st=document.createElement('style');st.textContent='.oh-hide{display:none!important}.oh-info{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.oh-txt{font:10px var(--mono,monospace);color:var(--accent,#e2a84a);letter-spacing:.06em}.oh-go{background:#18191b;color:var(--dim,#8a8f98);border:1px solid var(--line-2,#3a3d42);border-radius:5px;padding:4px 8px;font:inherit;font-size:9px;letter-spacing:.1em;cursor:pointer}.oh-go:hover{border-color:var(--accent,#e2a84a);color:var(--text,#e6ebf4)}.page-play .oh-lfo canvas.display{flex:1;min-height:90px}.oh-extra{margin-top:4px;border-top:1px solid #23272e;padding-top:8px}.oh-x-top b{font-size:10px;letter-spacing:.16em;color:var(--accent,#e2a84a);font-weight:600}.oh-x-row{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:6px}.oh-x-row select{background:#090a0c;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:4px 5px;font:inherit;font-size:10px;max-width:110px}.oh-x-row .oh-kn{display:flex;gap:10px;margin:0;padding:0}.oh-x-row label{display:flex;align-items:center;gap:4px;font-size:9px;letter-spacing:.08em;color:var(--dim)}.page-mod .mod-head .oh-lfo{padding-top:6px;padding-bottom:6px}.page-mod .mx-tools{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px 26px;align-items:center}.page-mod .mx-tools>*{margin:0!important}.oh-info .oh-txt{white-space:nowrap}.page-play .oh-lfo .oh-info{flex-wrap:wrap}';
+document.head.appendChild(st);
+const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('one home:',e)}},300);
 })();</script><!--}F--><!--F{--><script id="formula-hooks">(function(){const P=Engine.prototype,o={noteOn:P.noteOn,noteOff:P.noteOff,panic:P.panic,setState:P.setState};const F=()=>window.MosaicFormula;
  P.noteOn=function(id,note,vel,opts){let rep=false;try{rep=!!(F()&&F().replaces(this,opts||{}))}catch(e){}const r=rep?undefined:o.noteOn.apply(this,arguments);try{F()&&F().noteOn(this,id,note,vel===undefined?100:vel,opts||{})}catch(e){console.error('Formula engine:',e)}return r};
  P.noteOff=function(id,time){const r=o.noteOff.apply(this,arguments);try{F()&&F().noteOff(this,id,time)}catch(e){console.error('Formula engine:',e)}return r};
