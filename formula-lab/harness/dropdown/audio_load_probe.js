@@ -1,0 +1,8 @@
+(()=>{const ctxs=window.__ctxs=new Set();const OC=window.AudioContext;
+window.AudioContext=class extends OC{constructor(...a){super(...a);ctxs.add(this);}};window.webkitAudioContext=window.AudioContext;
+const PROBE=`(()=>{if(globalThis.__probe)return;const T={busy:0,calls:0,names:{}};globalThis.__probe=T;const now=()=>(globalThis.performance&&performance.now)?performance.now():Date.now();
+const R=globalThis.registerProcessor;globalThis.registerProcessor=function(name,C){const p=C.prototype.process;C.prototype.process=function(...a){const t=now();const r=p.apply(this,a);const d=now()-t;T.busy+=d;T.names[name]=(T.names[name]||0)+d;T.calls++;return r};return R.call(this,name,C)};
+R.call(globalThis,'load-probe',class extends AudioWorkletProcessor{constructor(){super();this.port.onmessage=()=>{this.port.postMessage({busy:T.busy,calls:T.calls,names:T.names,t:currentTime,perf:!!globalThis.performance});}}process(){return true}});})();`;
+const add=AudioWorklet.prototype.addModule;const done=new WeakSet();
+AudioWorklet.prototype.addModule=async function(url,...o){console.log('probe addModule',String(url).slice(0,40));if(!done.has(this)){done.add(this);try{await add.call(this,'data:text/javascript;base64,'+btoa(PROBE));console.log('probe loaded')}catch(e){console.log('probe fail '+e)}}return add.call(this,url,...o)};
+window.__probe=async()=>{const out=[];for(const c of ctxs){try{const n=new AudioWorkletNode(c,'load-probe');const r=await new Promise(res=>{n.port.onmessage=e=>res(e.data);n.port.postMessage(1);setTimeout(()=>res(null),500)});n.disconnect();out.push({sr:c.sampleRate,state:c.state,...(r||{})})}catch(e){out.push({err:String(e).slice(0,300)})}}return out};})();
