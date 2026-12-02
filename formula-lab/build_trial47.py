@@ -49,7 +49,7 @@ ADDON = r'''<!--F{--><style id="wt-menu-css">
     setInterval(()=>{if(document.visibilityState==='visible')label()},400);
     label(); return true;
   }
-  let n=0;const t=setInterval(()=>{if(install()||++n>200)clearInterval(t)},30);
+  setInterval(()=>{try{install()}catch(e){}},500);install();
 })();
 </script><!--}F-->'''
 s = s.replace(ANCHOR, ADDON + ANCHOR)

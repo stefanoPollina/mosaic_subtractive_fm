@@ -21965,7 +21965,7 @@ const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window
     setInterval(()=>{if(document.visibilityState==='visible')label()},400);
     label(); return true;
   }
-  let n=0;const t=setInterval(()=>{if(install()||++n>200)clearInterval(t)},30);
+  setInterval(()=>{try{install()}catch(e){}},500);install();
 })();
 </script><!--}F--><!--F{--><script id="formula-hooks">(function(){const P=Engine.prototype,o={noteOn:P.noteOn,noteOff:P.noteOff,panic:P.panic,setState:P.setState};const F=()=>window.MosaicFormula;
  P.noteOn=function(id,note,vel,opts){let rep=false;try{rep=!!(F()&&F().replaces(this,opts||{}))}catch(e){}const r=rep?undefined:o.noteOn.apply(this,arguments);try{F()&&F().noteOn(this,id,note,vel===undefined?100:vel,opts||{})}catch(e){console.error('Formula engine:',e)}return r};

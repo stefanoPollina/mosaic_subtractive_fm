@@ -41,18 +41,20 @@ ADDON = r'''<!--F{--><style id="bk-about-css">
       `<div class=bka-row><b>FX</b><div class=bka-chips>${fxs}</div></div>`+
       `<div class=bka-row><b>MOTION</b><span>${esc(motion.join(' · ')||'Play from the keys')}  ·  ${Math.round((st.seq&&st.seq.bpm)||120)} BPM</span></div>`;
   }
+  let wrap=null,simRef=null;
+  function sim(){return document.querySelector('.bk-pane .bk-sim')}
   function install(){
-    const sim=document.querySelector('.bk-pane .bk-sim');if(!sim||!window.MosaicBank)return false;
-    const wrap=document.createElement('div');wrap.className='bka';
+    if(!sim()||!window.MosaicBank)return false;
+    wrap=document.createElement('div');wrap.className='bka';
     const about=document.createElement('div');about.className='bka-card';
     const viz=document.createElement('div');viz.className='bka-card';
     viz.innerHTML='<div class=bka-hd>LISTEN<small>live output</small></div><div class=bka-viz><div><small>WAVEFORM</small><canvas width=320 height=58></canvas></div><div><small>SPECTRUM</small><canvas width=320 height=58></canvas></div></div>';
-    wrap.append(about,viz);sim.insertAdjacentElement('afterend',wrap);
+    wrap.append(about,viz);
     const [cw,cs]=viz.querySelectorAll('canvas');let sig='',buf=null,fb=null;
-    setInterval(()=>{wrap.style.display=sim.offsetParent?'':'none';if(!sim.offsetParent)return;let st;try{st=MosaicBank.getState()}catch(e){return}if(!st)return;
+    setInterval(()=>{const sm=sim();if(sm&&(wrap.previousElementSibling!==sm||!wrap.isConnected)){sm.insertAdjacentElement('afterend',wrap);sig=''}if(!sm){return}wrap.style.display=sm.offsetParent?'':'none';if(!sm.offsetParent)return;let st;try{st=MosaicBank.getState()}catch(e){return}if(!st)return;
       const k=JSON.stringify([st.name,st.layers,st.fx,st.seq&&st.seq.bpm,st.wtLab&&st.wtLab.on,st.formulaLab&&st.formulaLab.on,category()]);if(k!==sig){sig=k;render(about,st)}},400);
     const acc=()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#e2a84a';
-    function draw(){requestAnimationFrame(draw);if(!sim.offsetParent)return;const S=window.MosaicScope&&MosaicScope.SC;try{MosaicScope.tap()}catch(e){}
+    function draw(){requestAnimationFrame(draw);if(!wrap.isConnected||!wrap.offsetParent)return;const S=window.MosaicScope&&MosaicScope.SC;try{MosaicScope.tap()}catch(e){}
       const a=S&&S.anL,g=cw.getContext('2d'),h=cs.getContext('2d'),c=acc();g.clearRect(0,0,320,58);h.clearRect(0,0,320,58);
       g.strokeStyle='#1c2028';g.beginPath();g.moveTo(0,29);g.lineTo(320,29);g.stroke();if(!a)return;
       if(!buf||buf.length!==a.fftSize)buf=new Float32Array(a.fftSize);a.getFloatTimeDomainData(buf);
@@ -62,7 +64,7 @@ ADDON = r'''<!--F{--><style id="bk-about-css">
       const sr=a.context.sampleRate,N=fb.length;h.fillStyle='#8eb7ff';for(let x=0;x<320;x+=3){const f=20*Math.pow(1000,x/320),i=Math.min(N-1,Math.round(f/(sr/2)*N)),v=fb[i]/255;h.fillRect(x,58-v*55,2,v*55)}}
     requestAnimationFrame(draw);return true;
   }
-  let n=0;const t=setInterval(()=>{if(install()||++n>300)clearInterval(t)},40);
+  const t=setInterval(()=>{if(install())clearInterval(t)},500);
 })();
 </script><!--}F-->'''
 s = s.replace(ANCHOR, ADDON + ANCHOR)
