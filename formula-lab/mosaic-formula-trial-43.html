@@ -4256,6 +4256,8 @@ function draw() {
 
 // the editor fills WAVE's visual window from the wave scope down, but never past what is visible on screen
 function scroller(n) { for (n = n && n.parentElement; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if (o === 'auto' || o === 'scroll') return n; } return null; }
+// the SCOPE · LANDSCAPE | HARMONICS switch sits centred on the window's title line, between the borders above and below it
+function alignTabs() { const vis = tabs && tabs.parentNode, hd = vis && vis.querySelector('.wtp-visual-heading'); if (!hd || !vis.offsetHeight) return; const k = (vis.getBoundingClientRect().height / vis.offsetHeight) || 1, c = (hd.getBoundingClientRect().top + hd.getBoundingClientRect().height / 2 - vis.getBoundingClientRect().top) / k; tabs.style.top = Math.round(c - tabs.offsetHeight / 2) + 'px'; }
 function place() {
   const vis = el.parentNode, w = document.getElementById('wt-wave'); if (!vis || !w) return;
   const vr = vis.getBoundingClientRect(), sc = scroller(vis), lim = Math.min(window.innerHeight, sc ? sc.getBoundingClientRect().bottom : Infinity);
@@ -4278,7 +4280,7 @@ const opts = () => '<option value="">— edited —</option><optgroup label="Rec
 
 const CSS = `
 .page-wt .wtp-head{box-shadow:0 0 0 8px #0e0f11,0 -14px 0 8px #0e0f11}
-.wh-tabs{position:absolute;top:5px;right:10px;display:flex;gap:3px;z-index:3}
+.wh-tabs{position:absolute;top:5px;right:10px;display:flex;gap:3px;z-index:3}.wh-tabs button{padding:0 8px!important;line-height:14px!important}
 .wh-tabs button,.wh button{background:#18191b;color:var(--dim);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:2px 7px;font:inherit;font-size:9px;letter-spacing:.1em;line-height:14px;cursor:pointer;white-space:nowrap}
 .wh-tabs button.on,.wh button.on{background:var(--accent,#e2a84a);color:var(--accent-ink,#2a1c08);border-color:var(--accent,#e2a84a)}
 .wh{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;background:var(--panel,#111214);box-shadow:0 14px 0 var(--panel,#111214);display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a6170 transparent;padding-right:2px}
@@ -4307,7 +4309,7 @@ function build() {
   if (getComputedStyle(vis).position === 'static') vis.style.position = 'relative';
   tabs = document.createElement('div'); tabs.className = 'wh-tabs';
   tabs.innerHTML = '<button type="button" data-v="0" class="on" title="WAVE scope, spectrum and landscape">SCOPE · LANDSCAPE</button><button type="button" data-v="1" id="wt-harm" title="Fourier harmonic editor in this window. Plays through WAVE.">HARMONICS</button>';
-  vis.appendChild(tabs); for (const t of tabs.children) t.onclick = () => show(t.dataset.v === '1');
+  vis.appendChild(tabs); for (const t of tabs.children) t.onclick = () => show(t.dataset.v === '1'); requestAnimationFrame(alignTabs); if (window.ResizeObserver) new ResizeObserver(() => alignTabs()).observe(vis);
   el = document.createElement('div'); el.className = 'wh'; el.hidden = true; vis.appendChild(el);
   const cols = fn => Array.from({ length: N }, (_, i) => fn(i + 1)).join('');
   el.innerHTML = `
@@ -4394,7 +4396,7 @@ function build() {
   q('#wh-f0s').onclick = e => { const b = e.target.closest('button'); if (b) setFundamental(Math.max(55, Math.min(880, b.dataset.hz ? +b.dataset.hz : f0 * +b.dataset.f)), .08); };
   q('#wh-aud').onclick = () => audition(!AU.osc);
 
-  window.addEventListener('resize', () => { if (on) { place(); paint(); } });
+  window.addEventListener('resize', () => { alignTabs(); if (on) { place(); paint(); } });
   { const sc = scroller(vis); if (sc) sc.addEventListener('scroll', () => { if (on) place(); }, { passive: true }); }
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   requestAnimationFrame(draw); requestAnimationFrame(lfoTick);
@@ -21655,7 +21657,7 @@ const st=document.createElement('style');st.textContent=
 document.head.appendChild(st);
 window.__mfWait&&window.__mfWait.add('play fit:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('play fit:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('play fit:');console.error('play fit:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="wave-colours">(function(){
-const C={osc:'#5fb4c2',filter:'#d0924a',env:'#5bb889',lfo:'#a57bcf'};
+const C={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#FF5500'};
 function tint(canvas,col){
   if(!canvas||canvas.__wfc)return;const g=canvas.getContext('2d');if(!g)return;canvas.__wfc=1;
   const P=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'strokeStyle');
@@ -21682,6 +21684,43 @@ const st=document.createElement('style');st.textContent=
  '.page-perf .pf-stage{row-gap:6px!important}.page-perf .pf-unders .knob svg{width:34px!important;height:34px!important}.page-perf .pf-strip .sc-win canvas{max-height:46px!important}';
 document.head.appendChild(st);
 window.__mfWait&&window.__mfWait.add('macro fit:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('macro fit:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('macro fit:');console.error('macro fit:',e)}},30);
+})();</script><!--}F--><!--F{--><script id="tidy-batch">(function(){
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+// a small menu button holding several existing buttons (their own handlers are kept)
+function menu(label,items,title){const w=mk('span','tb-menu'),b=mk('button','tb-mbtn',label+' ▾'),m=mk('div','tb-mlist');b.type='button';if(title)b.title=title;m.hidden=true;
+  for(const it of items){if(it){it.classList.add('tb-mitem');m.appendChild(it);it.addEventListener('click',()=>{m.hidden=true})}}
+  b.onclick=e=>{e.stopPropagation();m.hidden=!m.hidden};document.addEventListener('pointerdown',e=>{if(!w.contains(e.target))m.hidden=true});w.append(b,m);return w}
+function xlfo(){ // the preset-level LFO 3 / LFO 4 (not the LFO page's LFO 3 / 4) become XLFO 1 / XLFO 2
+  const ex=document.querySelector('.oh-extra');if(!ex)return false;
+  for(const l of ex.querySelectorAll('.sq-gl'))l.textContent=l.textContent.replace(/^LFO 3$/,'XLFO 1').replace(/^LFO 4$/,'XLFO 2');
+  for(const k of ex.querySelectorAll('.kl'))k.textContent=k.textContent.replace(/^LFO3 /,'XLFO1 ').replace(/^LFO4 /,'XLFO2 ');
+  for(const o of document.querySelectorAll('.page-seq .transport option'))if(/^LFO [34] (RATE|DEPTH|DESTINATION|WAVEFORM)$/.test(o.textContent))o.textContent=o.textContent.replace('LFO 3','XLFO 1').replace('LFO 4','XLFO 2');
+  return true}
+function wave(){
+  const h=document.querySelector('.page-wt .wtp-head'),acts=document.querySelector('.page-wt .wtp-actions');if(!h||!acts)return false;
+  const j1=document.getElementById('wt-bank-json'),j2=document.getElementById('wt-copy-json');if(!j1||!j2)return false;
+  const at=document.getElementById('wt-auto-target'),bank=document.getElementById('wt-presets'),eng=h.querySelector('.eng-row');
+  for(const el of [at,bank,eng])if(el){const d=mk('span','tb-div');el.before(d)}
+  acts.appendChild(menu('JSON',[j1,j2],'Table bank and table data as JSON (for development and sharing)'));
+  return true}
+function preset(){
+  const page=document.querySelector('.page-bank'),file=page&&page.querySelector('.bk-file');if(!page||!file)return false;
+  const ex=file.querySelector('#bkExpPreset'),eu=file.querySelector('#bkExpUser'),im=file.querySelector('#bkImport');if(!ex||!eu||!im)return false;
+  file.appendChild(menu('FILE',[ex,eu,im],'Export this preset, export your user bank, or import'));
+  page.classList.add('tb-bank');
+  return true}
+const done={};
+function go(){for(const [k,f] of [['x',xlfo],['w',wave],['p',preset]])if(!done[k])done[k]=f();return done.x&&done.w&&done.p}
+const st=document.createElement('style');st.textContent=
+ '.tb-menu{position:relative;display:inline-block}.tb-mbtn{background:#18191b;color:var(--text,#e6ebf4);border:1px solid var(--line-2,#3a3d42);border-radius:5px;padding:4px 8px;font:inherit;font-size:9px;letter-spacing:.1em;cursor:pointer}'+
+ '.tb-mlist{position:absolute;z-index:30;left:0;top:calc(100% + 3px);display:flex;flex-direction:column;gap:3px;min-width:150px;padding:5px;background:var(--panel,#121316);border:1px solid var(--line-2,#3a3d42);border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.5)}.tb-mlist[hidden]{display:none}.tb-mlist .tb-mitem{width:100%;text-align:left}'+
+ '.page-wt .wtp-head .tb-div{width:1px;align-self:stretch;background:#2a2e35;margin:3px 0;flex:none}.page-wt .wtp-head #wt-state{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+ '.page-bank.tb-bank{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}'+
+ '.page-bank.tb-bank .bk-browser{display:flex;flex-direction:column}.page-bank.tb-bank #bkList{flex:1 1 0;max-height:none!important;min-height:0}'+
+ '.page-bank.tb-bank .bk-sim>div,.page-bank.tb-bank #bkSim{display:flex!important;flex-direction:column!important;align-items:stretch;gap:4px}.page-bank.tb-bank .bk-simb{text-align:left;padding:7px 10px;font-size:10px}';
+document.head.appendChild(st);
+window.__mfWait&&window.__mfWait.add('tidy');
+const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('tidy')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('tidy');console.error('tidy:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="formula-hooks">(function(){const P=Engine.prototype,o={noteOn:P.noteOn,noteOff:P.noteOff,panic:P.panic,setState:P.setState};const F=()=>window.MosaicFormula;
  P.noteOn=function(id,note,vel,opts){let rep=false;try{rep=!!(F()&&F().replaces(this,opts||{}))}catch(e){}const r=rep?undefined:o.noteOn.apply(this,arguments);try{F()&&F().noteOn(this,id,note,vel===undefined?100:vel,opts||{})}catch(e){console.error('Formula engine:',e)}return r};
  P.noteOff=function(id,time){const r=o.noteOff.apply(this,arguments);try{F()&&F().noteOff(this,id,time)}catch(e){console.error('Formula engine:',e)}return r};

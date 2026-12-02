@@ -389,6 +389,8 @@ function draw() {
 
 // the editor fills WAVE's visual window from the wave scope down, but never past what is visible on screen
 function scroller(n) { for (n = n && n.parentElement; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if (o === 'auto' || o === 'scroll') return n; } return null; }
+// the SCOPE · LANDSCAPE | HARMONICS switch sits centred on the window's title line, between the borders above and below it
+function alignTabs() { const vis = tabs && tabs.parentNode, hd = vis && vis.querySelector('.wtp-visual-heading'); if (!hd || !vis.offsetHeight) return; const k = (vis.getBoundingClientRect().height / vis.offsetHeight) || 1, c = (hd.getBoundingClientRect().top + hd.getBoundingClientRect().height / 2 - vis.getBoundingClientRect().top) / k; tabs.style.top = Math.round(c - tabs.offsetHeight / 2) + 'px'; }
 function place() {
   const vis = el.parentNode, w = document.getElementById('wt-wave'); if (!vis || !w) return;
   const vr = vis.getBoundingClientRect(), sc = scroller(vis), lim = Math.min(window.innerHeight, sc ? sc.getBoundingClientRect().bottom : Infinity);
@@ -411,7 +413,7 @@ const opts = () => '<option value="">— edited —</option><optgroup label="Rec
 
 const CSS = `
 .page-wt .wtp-head{box-shadow:0 0 0 8px #0e0f11,0 -14px 0 8px #0e0f11}
-.wh-tabs{position:absolute;top:5px;right:10px;display:flex;gap:3px;z-index:3}
+.wh-tabs{position:absolute;top:5px;right:10px;display:flex;gap:3px;z-index:3}.wh-tabs button{padding:0 8px!important;line-height:14px!important}
 .wh-tabs button,.wh button{background:#18191b;color:var(--dim);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:2px 7px;font:inherit;font-size:9px;letter-spacing:.1em;line-height:14px;cursor:pointer;white-space:nowrap}
 .wh-tabs button.on,.wh button.on{background:var(--accent,#e2a84a);color:var(--accent-ink,#2a1c08);border-color:var(--accent,#e2a84a)}
 .wh{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;background:var(--panel,#111214);box-shadow:0 14px 0 var(--panel,#111214);display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a6170 transparent;padding-right:2px}
@@ -440,7 +442,7 @@ function build() {
   if (getComputedStyle(vis).position === 'static') vis.style.position = 'relative';
   tabs = document.createElement('div'); tabs.className = 'wh-tabs';
   tabs.innerHTML = '<button type="button" data-v="0" class="on" title="WAVE scope, spectrum and landscape">SCOPE · LANDSCAPE</button><button type="button" data-v="1" id="wt-harm" title="Fourier harmonic editor in this window. Plays through WAVE.">HARMONICS</button>';
-  vis.appendChild(tabs); for (const t of tabs.children) t.onclick = () => show(t.dataset.v === '1');
+  vis.appendChild(tabs); for (const t of tabs.children) t.onclick = () => show(t.dataset.v === '1'); requestAnimationFrame(alignTabs); if (window.ResizeObserver) new ResizeObserver(() => alignTabs()).observe(vis);
   el = document.createElement('div'); el.className = 'wh'; el.hidden = true; vis.appendChild(el);
   const cols = fn => Array.from({ length: N }, (_, i) => fn(i + 1)).join('');
   el.innerHTML = `
@@ -527,7 +529,7 @@ function build() {
   q('#wh-f0s').onclick = e => { const b = e.target.closest('button'); if (b) setFundamental(Math.max(55, Math.min(880, b.dataset.hz ? +b.dataset.hz : f0 * +b.dataset.f)), .08); };
   q('#wh-aud').onclick = () => audition(!AU.osc);
 
-  window.addEventListener('resize', () => { if (on) { place(); paint(); } });
+  window.addEventListener('resize', () => { alignTabs(); if (on) { place(); paint(); } });
   { const sc = scroller(vis); if (sc) sc.addEventListener('scroll', () => { if (on) place(); }, { passive: true }); }
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   requestAnimationFrame(draw); requestAnimationFrame(lfoTick);

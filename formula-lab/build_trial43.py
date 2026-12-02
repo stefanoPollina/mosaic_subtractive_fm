@@ -366,3 +366,57 @@ assert s.count(_h) >= 1
 s = s.replace(_h, _h + WAIT, 1)
 open(out, 'w', encoding='utf8').write(s)
 print('no-jump load added')
+
+# PLAY waveform palette (lines only): OSC white, FILTER radiant amber, ADSR warm ivory, LFO deep tangerine
+s = open(out, encoding='utf8').read()
+_a = "const C={osc:'#5fb4c2',filter:'#d0924a',env:'#5bb889',lfo:'#a57bcf'};"
+assert s.count(_a) == 1
+s = s.replace(_a, "const C={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#FF5500'};")
+open(out, 'w', encoding='utf8').write(s)
+print('palette: white / amber / ivory / tangerine')
+
+# tidy batch: XLFO naming, WAVE header groups + one FILE menu, PRESET page balance
+s = open(out, encoding='utf8').read()
+TIDY = r"""<!--F{--><script id="tidy-batch">(function(){
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+// a small menu button holding several existing buttons (their own handlers are kept)
+function menu(label,items,title){const w=mk('span','tb-menu'),b=mk('button','tb-mbtn',label+' ▾'),m=mk('div','tb-mlist');b.type='button';if(title)b.title=title;m.hidden=true;
+  for(const it of items){if(it){it.classList.add('tb-mitem');m.appendChild(it);it.addEventListener('click',()=>{m.hidden=true})}}
+  b.onclick=e=>{e.stopPropagation();m.hidden=!m.hidden};document.addEventListener('pointerdown',e=>{if(!w.contains(e.target))m.hidden=true});w.append(b,m);return w}
+function xlfo(){ // the preset-level LFO 3 / LFO 4 (not the LFO page's LFO 3 / 4) become XLFO 1 / XLFO 2
+  const ex=document.querySelector('.oh-extra');if(!ex)return false;
+  for(const l of ex.querySelectorAll('.sq-gl'))l.textContent=l.textContent.replace(/^LFO 3$/,'XLFO 1').replace(/^LFO 4$/,'XLFO 2');
+  for(const k of ex.querySelectorAll('.kl'))k.textContent=k.textContent.replace(/^LFO3 /,'XLFO1 ').replace(/^LFO4 /,'XLFO2 ');
+  for(const o of document.querySelectorAll('.page-seq .transport option'))if(/^LFO [34] (RATE|DEPTH|DESTINATION|WAVEFORM)$/.test(o.textContent))o.textContent=o.textContent.replace('LFO 3','XLFO 1').replace('LFO 4','XLFO 2');
+  return true}
+function wave(){
+  const h=document.querySelector('.page-wt .wtp-head'),acts=document.querySelector('.page-wt .wtp-actions');if(!h||!acts)return false;
+  const j1=document.getElementById('wt-bank-json'),j2=document.getElementById('wt-copy-json');if(!j1||!j2)return false;
+  const at=document.getElementById('wt-auto-target'),bank=document.getElementById('wt-presets'),eng=h.querySelector('.eng-row');
+  for(const el of [at,bank,eng])if(el){const d=mk('span','tb-div');el.before(d)}
+  acts.appendChild(menu('JSON',[j1,j2],'Table bank and table data as JSON (for development and sharing)'));
+  return true}
+function preset(){
+  const page=document.querySelector('.page-bank'),file=page&&page.querySelector('.bk-file');if(!page||!file)return false;
+  const ex=file.querySelector('#bkExpPreset'),eu=file.querySelector('#bkExpUser'),im=file.querySelector('#bkImport');if(!ex||!eu||!im)return false;
+  file.appendChild(menu('FILE',[ex,eu,im],'Export this preset, export your user bank, or import'));
+  page.classList.add('tb-bank');
+  return true}
+const done={};
+function go(){for(const [k,f] of [['x',xlfo],['w',wave],['p',preset]])if(!done[k])done[k]=f();return done.x&&done.w&&done.p}
+const st=document.createElement('style');st.textContent=
+ '.tb-menu{position:relative;display:inline-block}.tb-mbtn{background:#18191b;color:var(--text,#e6ebf4);border:1px solid var(--line-2,#3a3d42);border-radius:5px;padding:4px 8px;font:inherit;font-size:9px;letter-spacing:.1em;cursor:pointer}'+
+ '.tb-mlist{position:absolute;z-index:30;left:0;top:calc(100% + 3px);display:flex;flex-direction:column;gap:3px;min-width:150px;padding:5px;background:var(--panel,#121316);border:1px solid var(--line-2,#3a3d42);border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.5)}.tb-mlist[hidden]{display:none}.tb-mlist .tb-mitem{width:100%;text-align:left}'+
+ '.page-wt .wtp-head .tb-div{width:1px;align-self:stretch;background:#2a2e35;margin:3px 0;flex:none}.page-wt .wtp-head #wt-state{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+ '.page-bank.tb-bank{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}'+
+ '.page-bank.tb-bank .bk-browser{display:flex;flex-direction:column}.page-bank.tb-bank #bkList{flex:1 1 0;max-height:none!important;min-height:0}'+
+ '.page-bank.tb-bank .bk-sim>div,.page-bank.tb-bank #bkSim{display:flex!important;flex-direction:column!important;align-items:stretch;gap:4px}.page-bank.tb-bank .bk-simb{text-align:left;padding:7px 10px;font-size:10px}';
+document.head.appendChild(st);
+window.__mfWait&&window.__mfWait.add('tidy');
+const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('tidy')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('tidy');console.error('tidy:',e)}},30);
+})();</script><!--}F-->"""
+_b = '<!--F{--><script id="formula-hooks">'
+assert s.count(_b) == 1
+s = s.replace(_b, TIDY + _b)
+open(out, 'w', encoding='utf8').write(s)
+print('tidy batch added')
