@@ -21967,8 +21967,7 @@ const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window
   }
   let n=0;const t=setInterval(()=>{if(install()||++n>200)clearInterval(t)},30);
 })();
-</script><!--}F-->
-<!--F{--><script id="formula-hooks">(function(){const P=Engine.prototype,o={noteOn:P.noteOn,noteOff:P.noteOff,panic:P.panic,setState:P.setState};const F=()=>window.MosaicFormula;
+</script><!--}F--><!--F{--><script id="formula-hooks">(function(){const P=Engine.prototype,o={noteOn:P.noteOn,noteOff:P.noteOff,panic:P.panic,setState:P.setState};const F=()=>window.MosaicFormula;
  P.noteOn=function(id,note,vel,opts){let rep=false;try{rep=!!(F()&&F().replaces(this,opts||{}))}catch(e){}const r=rep?undefined:o.noteOn.apply(this,arguments);try{F()&&F().noteOn(this,id,note,vel===undefined?100:vel,opts||{})}catch(e){console.error('Formula engine:',e)}return r};
  P.noteOff=function(id,time){const r=o.noteOff.apply(this,arguments);try{F()&&F().noteOff(this,id,time)}catch(e){console.error('Formula engine:',e)}return r};
  P.panic=function(){const r=o.panic.apply(this,arguments);try{F()&&F().panic()}catch(e){}return r};

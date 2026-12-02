@@ -51,7 +51,6 @@ ADDON = r'''<!--F{--><style id="wt-menu-css">
   }
   let n=0;const t=setInterval(()=>{if(install()||++n>200)clearInterval(t)},30);
 })();
-</script><!--}F-->
-'''
+</script><!--}F-->'''
 s = s.replace(ANCHOR, ADDON + ANCHOR)
 open(OUT, 'w').write(s); print('wrote', OUT, len(s))
