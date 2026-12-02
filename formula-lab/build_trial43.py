@@ -427,7 +427,7 @@ print('tidy batch added')
 s = open(out, encoding='utf8').read()
 _a = "const C={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#E8836B'};"
 assert s.count(_a) == 1
-s = s.replace(_a, "const CA={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#E8836B'},CB={osc:'#FFFFFF',filter:'#8EB7FF',env:'#CFE3FF',lfo:'#A99CF0'},C=CA;const plugEl=()=>document.querySelector('.plugin');const isB=()=>{const p=plugEl();return !!p&&p.classList.contains('layer-b')};")
+s = s.replace(_a, "const CA={osc:'#FFFFFF',filter:'#FF9E00',env:'#FDE68A',lfo:'#E8836B',fm:'#e2a84a'},CB={osc:'#FFFFFF',filter:'#8EB7FF',env:'#CFE3FF',lfo:'#A99CF0',fm:'#8EB7FF'},C=CA;const plugEl=()=>document.querySelector('.plugin');const isB=()=>{const p=plugEl();return !!p&&p.classList.contains('layer-b')};")
 _a = "  const swap=new Set(['#e2a84a','#6ee0d2',acc]);"
 assert s.count(_a) == 1
 s = s.replace(_a, "  const swap=new Set(['#e2a84a','#6ee0d2','#8eb7ff',acc]);")
@@ -436,6 +436,6 @@ assert s.count(_a) == 1
 s = s.replace(_a, "set(v){P.set.call(this,(typeof v==='string'&&swap.has(v.trim().toLowerCase()))?(isB()?CB:CA)[col]:v)}")
 _a = "if(k){tint(p.querySelector('canvas.display'),C[k]);n++}}"
 assert s.count(_a) == 1
-s = s.replace(_a, "if(k){tint(p.querySelector('canvas.display'),k);n++}}")
+s = s.replace(_a, "if(!k&&/^FM \\/ PD|^ENGINE/.test(h))k='fm';if(k){tint(p.querySelector('canvas.display'),k);n++}}")
 open(out, 'w', encoding='utf8').write(s)
 print('layer B palette added')
