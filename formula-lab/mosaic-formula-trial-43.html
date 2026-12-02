@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" style="background-color:#0b0c0e">
-<head>
+<head><!--F{--><style id="mf-wait-css">html.mf-wait .plugin .pages,html.mf-wait .plugin .tabs{visibility:hidden}</style><script id="mf-wait">(function(){
+const d=document.documentElement,left=new Set();d.classList.add('mf-wait');
+const show=()=>d.classList.remove('mf-wait');setTimeout(show,3000);
+window.__mfWait={left,add(n){left.add(n)},done(n){left.delete(n);if(!left.size)requestAnimationFrame(show)}};
+})();</script><!--}F-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Continuum Mosaic</title>
@@ -21515,7 +21519,7 @@ function group(){
 const st=document.createElement('style');st.textContent='.page-seq .transport.grp{display:flex!important;flex-wrap:wrap;gap:10px 0;align-items:stretch}.sq-g{display:flex;flex-direction:column;gap:6px;padding:0 14px;border-left:1px solid #2a2e35}.sq-g.first{border-left:0;padding-left:0}.sq-gl{font-size:9px;letter-spacing:.16em;color:var(--dim,#8a8f98)}.sq-gr{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap}.sq-br{flex-basis:100%;height:0}.sq-sp{flex:1}.sq-g select{max-width:150px}.sq-g .sq-switch{position:static!important;transform:none!important;margin:0!important}.page-seq .transport.grp,.sq-band.sq-band-grp{position:relative}.sq-g.sq-view{position:absolute;right:8px;bottom:8px;border-left:0}';
 st.textContent+='.sq-band.sq-band-grp{display:block;min-height:0;padding:10px 14px}.sq-arp-head{display:flex;flex-wrap:wrap;gap:10px 0;align-items:stretch}.sq-arp-head .sq-hide{display:none}.sq-arp-head .ae-live{margin-left:0}.sq-arp-head .bk-r2{gap:8px}.sq-arp-head .sq-gr{gap:10px}.sq-arp-head .sq-bg-roll{min-width:150px}.sq-arp-head .ae-roll{width:170px}';
 document.head.appendChild(st);
-const iv=setInterval(()=>{try{if(group())clearInterval(iv)}catch(e){clearInterval(iv);console.error('seq groups:',e)}},300);
+window.__mfWait&&window.__mfWait.add('seq groups:');const iv=setInterval(()=>{try{if(group()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('seq groups:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('seq groups:');console.error('seq groups:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="engines-row">(function(){
 /* One row, three engines. Any mix plays: MOSAIC = layers A/B, WT = the wavetable kit, FORMULA = the Formula engine.
    It sets what already exists (WAVE: ON + ROUTE, Formula: ON + mode), so presets saved before it behave as they did. */
@@ -21548,7 +21552,7 @@ function build(){
   const lab=sel.closest('label');const a=row();(lab||sel).insertAdjacentElement('beforebegin',a);(lab||sel).style.display='none';rows.push(a);
   const fm=sr.getElementById('feMode');const st2=document.createElement('style');st2.textContent=CSS;sr.appendChild(st2);const b=row();fm.insertAdjacentElement('beforebegin',b);fm.style.display='none';rows.push(b);
   paint();setInterval(paint,300);window.__engRow=()=>{const r=row();rows.push(r);paint();return r};return true}
-const iv=setInterval(()=>{try{if(build())clearInterval(iv)}catch(e){clearInterval(iv);console.error('engines row:',e)}},300);
+window.__mfWait&&window.__mfWait.add('engines row:');const iv=setInterval(()=>{try{if(build()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('engines row:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('engines row:');console.error('engines row:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="ui-names">(function(){
 function go(){
   const perf=document.querySelector('.page-perf'),play=document.querySelector('.page-play'),dnb=document.getElementById('dnbMode'),atm=document.getElementById('atmosMode');
@@ -21562,7 +21566,7 @@ function go(){
   if(wt){const lab=document.createElement('div');lab.className='pf-lab';lab.textContent='ENGINES';const r=window.__engRow();r.classList.add('eng-col');wt.replaceWith(lab);lab.after(r)}
   return true}
 const st=document.createElement('style');st.textContent='.eng-row.eng-col{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.eng-row.eng-col .eng-l{display:none}.eng-row.eng-col button{padding:7px 0;font-size:8px;letter-spacing:.06em}';document.head.appendChild(st);
-const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('ui names:',e)}},300);
+window.__mfWait&&window.__mfWait.add('ui names:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('ui names:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('ui names:');console.error('ui names:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="one-home">(function(){
 const tab=id=>{const t=document.querySelector('.tabs [data-page="'+id+'"]');if(t)t.click()};
 function mirror(panel,where){
@@ -21602,7 +21606,7 @@ function go(){
   return true}
 const st=document.createElement('style');st.textContent='.oh-hide{display:none!important}.oh-info{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.oh-txt{font:10px var(--mono,monospace);color:var(--accent,#e2a84a);letter-spacing:.06em}.oh-go{background:#18191b;color:var(--dim,#8a8f98);border:1px solid var(--line-2,#3a3d42);border-radius:5px;padding:4px 8px;font:inherit;font-size:9px;letter-spacing:.1em;cursor:pointer}.oh-go:hover{border-color:var(--accent,#e2a84a);color:var(--text,#e6ebf4)}.page-play .oh-lfo canvas.display{flex:1;min-height:90px}.oh-extra{margin-top:4px;border-top:1px solid #23272e;padding-top:8px}.oh-x-top b{font-size:10px;letter-spacing:.16em;color:var(--accent,#e2a84a);font-weight:600}.oh-x-row{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:6px}.oh-x-row select{background:#090a0c;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:4px 5px;font:inherit;font-size:10px;max-width:110px}.oh-x-row .oh-kn{display:flex;gap:10px;margin:0;padding:0}.oh-x-row label{display:flex;align-items:center;gap:4px;font-size:9px;letter-spacing:.08em;color:var(--dim)}.page-mod .mod-head .oh-lfo{padding-top:6px;padding-bottom:6px}.page-mod .mx-tools{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px 26px;align-items:center}.page-mod .mx-tools>*{margin:0!important}.oh-info .oh-txt{white-space:nowrap}.page-play .oh-lfo .oh-info{flex-wrap:wrap}';
 document.head.appendChild(st);
-const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('one home:',e)}},300);
+window.__mfWait&&window.__mfWait.add('one home:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('one home:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('one home:');console.error('one home:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="play-fit">(function(){
 function go(){
   const play=document.querySelector('.page-play'),drip=play&&play.querySelector(':scope > .drip-strip');
@@ -21648,7 +21652,7 @@ const st=document.createElement('style');st.textContent=
  '.pf-drip .drip-strip .group{border:0!important;padding:0!important;margin:0!important}.pf-drip .drip-head{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.pf-drip .drip-title{display:none!important}.pf-drip .drip-strip{gap:4px 12px!important;padding-top:2px!important}.pf-drip .drip-pattern{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}'+
  '.pf-drip .drip-strip .group:nth-child(3),.pf-drip .drip-strip .group:nth-child(4){display:flex;width:100%;justify-content:space-between}';
 document.head.appendChild(st);
-const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('play fit:',e)}},300);
+window.__mfWait&&window.__mfWait.add('play fit:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('play fit:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('play fit:');console.error('play fit:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="wave-colours">(function(){
 const C={osc:'#5fb4c2',filter:'#d0924a',env:'#5bb889',lfo:'#a57bcf'};
 function tint(canvas,col){
@@ -21662,8 +21666,8 @@ function go(){
   for(const p of play.querySelectorAll('section.panel')){const h=((p.querySelector(':scope > h3')||{}).firstChild||{}).textContent||'';let k=null;
     if(/^OSC/.test(h))k='osc';else if(/^FILTER ENV/.test(h)||/^AMP ENV/.test(h))k='env';else if(/^FILTER/.test(h))k='filter';else if(/^LFO/.test(h))k='lfo';
     if(k){tint(p.querySelector('canvas.display'),C[k]);n++}}
-  if(n<9)return false;window.dispatchEvent(new Event('resize'));return true}
-const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('wave colours:',e)}},300);
+  if(n<8)return false;window.dispatchEvent(new Event('resize'));return true}
+window.__mfWait&&window.__mfWait.add('wave colours:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('wave colours:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('wave colours:');console.error('wave colours:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="macro-fit">(function(){
 function go(){const sec=document.querySelector('.page-perf section.pf'),h=sec&&sec.querySelector(':scope > h3'),help=sec&&sec.querySelector('.pf-help');
   if(!sec||!h||!help)return false;h.classList.add('mf-h3');h.appendChild(help);help.classList.add('mf-help');
@@ -21676,7 +21680,7 @@ const st=document.createElement('style');st.textContent=
  '.page-perf .mf-help[open]{width:min(560px,70vw);text-align:left;background:var(--panel,#121316)!important;border:1px solid var(--line-2,#3a3d42)!important;border-radius:8px;padding:6px 14px 10px!important;box-shadow:0 8px 24px rgba(0,0,0,.55);max-height:60vh;overflow:auto;z-index:41}'+
  '.page-perf .pf-stage{row-gap:7px!important}.page-perf .pf-unders .knob svg{width:34px!important;height:34px!important}';
 document.head.appendChild(st);
-const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('macro fit:',e)}},300);
+window.__mfWait&&window.__mfWait.add('macro fit:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('macro fit:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('macro fit:');console.error('macro fit:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="formula-hooks">(function(){const P=Engine.prototype,o={noteOn:P.noteOn,noteOff:P.noteOff,panic:P.panic,setState:P.setState};const F=()=>window.MosaicFormula;
  P.noteOn=function(id,note,vel,opts){let rep=false;try{rep=!!(F()&&F().replaces(this,opts||{}))}catch(e){}const r=rep?undefined:o.noteOn.apply(this,arguments);try{F()&&F().noteOn(this,id,note,vel===undefined?100:vel,opts||{})}catch(e){console.error('Formula engine:',e)}return r};
  P.noteOff=function(id,time){const r=o.noteOff.apply(this,arguments);try{F()&&F().noteOff(this,id,time)}catch(e){console.error('Formula engine:',e)}return r};

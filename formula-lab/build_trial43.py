@@ -317,7 +317,7 @@ function go(){
   for(const p of play.querySelectorAll('section.panel')){const h=((p.querySelector(':scope > h3')||{}).firstChild||{}).textContent||'';let k=null;
     if(/^OSC/.test(h))k='osc';else if(/^FILTER ENV/.test(h)||/^AMP ENV/.test(h))k='env';else if(/^FILTER/.test(h))k='filter';else if(/^LFO/.test(h))k='lfo';
     if(k){tint(p.querySelector('canvas.display'),C[k]);n++}}
-  if(n<9)return false;window.dispatchEvent(new Event('resize'));return true}
+  if(n<8)return false;window.dispatchEvent(new Event('resize'));return true}
 const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('wave colours:',e)}},300);
 })();</script><!--}F-->"""
 _b = '<!--F{--><script id="formula-hooks">'
@@ -347,3 +347,21 @@ assert s.count(_b) == 1
 s = s.replace(_b, MF + _b)
 open(out, 'w', encoding='utf8').write(s)
 print('macro fit added')
+
+# no layout jump on load: the pages stay hidden until every layout script has run (a 3 s safety net shows them regardless);
+# the scripts check every 30 ms instead of every 300 ms
+import re as _re
+s = open(out, encoding='utf8').read()
+_pat = _re.compile(r"const iv=setInterval\(\(\)=>\{try\{if\((\w+)\(\)\)clearInterval\(iv\)\}catch\(e\)\{clearInterval\(iv\);console\.error\('([^']*)',e\)\}\},300\);")
+_n = len(_pat.findall(s)); assert _n == 7, _n
+s = _pat.sub(lambda m: "window.__mfWait&&window.__mfWait.add('%s');const iv=setInterval(()=>{try{if(%s()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('%s')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('%s');console.error('%s',e)}},30);" % (m.group(2), m.group(1), m.group(2), m.group(2), m.group(2)), s)
+WAIT = r"""<!--F{--><style id="mf-wait-css">html.mf-wait .plugin .pages,html.mf-wait .plugin .tabs{visibility:hidden}</style><script id="mf-wait">(function(){
+const d=document.documentElement,left=new Set();d.classList.add('mf-wait');
+const show=()=>d.classList.remove('mf-wait');setTimeout(show,3000);
+window.__mfWait={left,add(n){left.add(n)},done(n){left.delete(n);if(!left.size)requestAnimationFrame(show)}};
+})();</script><!--}F-->"""
+_h = '<head>'
+assert s.count(_h) >= 1
+s = s.replace(_h, _h + WAIT, 1)
+open(out, 'w', encoding='utf8').write(s)
+print('no-jump load added')
