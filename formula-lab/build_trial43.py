@@ -332,13 +332,14 @@ s = open(out, encoding='utf8').read()
 MF = r"""<!--F{--><script id="macro-fit">(function(){
 function go(){const sec=document.querySelector('.page-perf section.pf'),h=sec&&sec.querySelector(':scope > h3'),help=sec&&sec.querySelector('.pf-help');
   if(!sec||!h||!help)return false;h.classList.add('mf-h3');h.appendChild(help);help.classList.add('mf-help');
+  const body=document.createElement('div');body.className='mf-body';for(const n of [...help.childNodes])if(!(n.nodeType===1&&n.tagName==='SUMMARY'))body.appendChild(n);help.appendChild(body);
   const w=document.createTreeWalker(help,NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());)n.textContent=n.textContent.replace('ENGINE: DnB and ATMOS','CHARACTER: TORQUE and ATMOS').replace('WT switches the wavetable kit, as on the WAVE page.','ENGINES switches Mosaic, the wavetable kit and Formula, as on the WAVE and FORMULA pages.');
   return true}
 const st=document.createElement('style');st.textContent=
  '.page-perf section.pf>h3.mf-h3{z-index:40;position:relative!important;align-self:stretch!important;width:auto!important;white-space:nowrap;overflow:visible!important}'+
  '.page-perf .mf-help{position:absolute!important;right:0;top:-3px;z-index:8;margin:0!important;padding:0!important;border:0!important;background:none!important;font-weight:400;text-align:right;white-space:normal}'+
  '.page-perf .mf-help>summary{display:inline-block;width:auto!important;margin:0!important;white-space:nowrap;cursor:pointer}'+
- '.page-perf .mf-help[open]{width:min(560px,70vw);text-align:left;background:var(--panel,#121316)!important;border:1px solid var(--line-2,#3a3d42)!important;border-radius:8px;padding:6px 14px 10px!important;box-shadow:0 8px 24px rgba(0,0,0,.55);max-height:60vh;overflow:auto;z-index:41}'+
+ '.page-perf .mf-help .mf-body{position:absolute;right:0;top:calc(100% + 6px);width:min(1100px,88vw);text-align:left;background:var(--panel,#121316);border:1px solid var(--line-2,#3a3d42);border-radius:8px;padding:8px 14px 10px;box-shadow:0 8px 24px rgba(0,0,0,.55);max-height:60vh;overflow:auto;z-index:41}.page-perf .mf-help:not([open]) .mf-body{display:none}'+
  '.page-perf .pf-stage{row-gap:6px!important}.page-perf .pf-unders .knob svg{width:34px!important;height:34px!important}.page-perf .pf-strip .sc-win canvas{max-height:46px!important}';
 document.head.appendChild(st);
 const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('macro fit:',e)}},300);
