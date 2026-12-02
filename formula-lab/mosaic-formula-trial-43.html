@@ -21673,8 +21673,9 @@ function go(){
 window.__mfWait&&window.__mfWait.add('wave colours:');const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window.__mfWait.done('wave colours:')}}catch(e){clearInterval(iv);window.__mfWait&&window.__mfWait.done('wave colours:');console.error('wave colours:',e)}},30);
 })();</script><!--}F--><!--F{--><script id="macro-fit">(function(){
 function go(){const sec=document.querySelector('.page-perf section.pf'),h=sec&&sec.querySelector(':scope > h3'),help=sec&&sec.querySelector('.pf-help');
-  if(!sec||!h||!help)return false;h.classList.add('mf-h3');h.appendChild(help);help.classList.add('mf-help');
-  const body=document.createElement('div');body.className='mf-body';for(const n of [...help.childNodes])if(!(n.nodeType===1&&n.tagName==='SUMMARY'))body.appendChild(n);help.appendChild(body);
+  if(!sec||!h||!help)return false;h.classList.add('mf-h3');help.hidden=true;help.style.display='none';   // kept out for now: the instruction manual will be its own page
+  if(false){h.appendChild(help);help.classList.add('mf-help');
+  const body=document.createElement('div');body.className='mf-body';for(const n of [...help.childNodes])if(!(n.nodeType===1&&n.tagName==='SUMMARY'))body.appendChild(n);help.appendChild(body);}
   const w=document.createTreeWalker(help,NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());)n.textContent=n.textContent.replace('ENGINE: DnB and ATMOS','CHARACTER: TORQUE and ATMOS').replace('WT switches the wavetable kit, as on the WAVE page.','ENGINES switches Mosaic, the wavetable kit and Formula, as on the WAVE and FORMULA pages.');
   return true}
 const st=document.createElement('style');st.textContent=
