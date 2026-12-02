@@ -31,4 +31,5 @@ rep("$('nextPreset').onclick=()=>stepPreset(1);",
     "$('fpRecent').onclick=e=>{const b=e.target.closest('.fp-it');if(!b)return;const v=b.dataset.v;choosePreset(v.startsWith('p:')?v:+v)};$('fpRecentClear').onclick=()=>{fpRec=[];try{localStorage.removeItem('mosaic-formula-recent')}catch(e){}fpSide()};")
 # keep ABOUT in step with every render
 rep("function renderLibrary(){", "function renderLibrary(){setTimeout(fpSide,0);")
+rep('<div class=fp-kv><span class=lbl>Psy</span><div class=segs>', '<div class=fp-kv><div class=segs style=\\"flex:1;grid-column:1/-1;width:100%\\" title=\\"For the Psy engine sounds\\">')
 open(OUT, 'w').write(s); print('wrote', OUT, len(s))
