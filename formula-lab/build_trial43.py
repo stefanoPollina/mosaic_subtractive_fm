@@ -216,7 +216,7 @@ function mirror(panel,where){
 function go(){
   const play=document.querySelector('.page-play'),mod=document.querySelector('.page-mod'),lfo=document.querySelector('.page-lfo'),bank=document.querySelector('.page-bank');
   if(!play||!mod||!lfo||!bank)return false;
-  for(const p of play.querySelectorAll('section.panel')){const h=p.querySelector(':scope > h3');if(h&&/^LFO [12]$/.test(h.textContent.trim()))mirror(p,'play')}
+  // PLAY keeps its full LFO 1-2 editors: they are part of shaping the voice
   const mh=mod.querySelector('.mod-head');if(mh)for(const p of mh.querySelectorAll(':scope > section.panel'))mirror(p,'mod');
   const qf=lfo.querySelector('.lfo-qf');if(qf)qf.classList.add('oh-hide');
   // PRESET's EXTRA MODULATION moves under the matrix, in the same grouped style as SEQ
@@ -246,3 +246,44 @@ assert s.count(_b) == 1
 s = s.replace(_b, ONE + _b)
 open(out, 'w', encoding='utf8').write(s)
 print('one home added')
+
+# PLAY fits the window: the displays give way so the MACROS strip is always fully visible; DRIP becomes a view inside the FILTER panel
+s = open(out, encoding='utf8').read()
+FIT = r"""<!--F{--><script id="play-fit">(function(){
+function go(){
+  const play=document.querySelector('.page-play'),drip=play&&play.querySelector(':scope > .drip-strip');
+  const fp=play&&[...play.querySelectorAll('section.panel.filter-panel')][0];if(!play||!drip||!fp)return false;
+  const h3=fp.querySelector(':scope > h3');if(!h3)return false;
+  const filt=[...fp.children].filter(e=>e!==h3);
+  const tabs=document.createElement('span');tabs.className='pf-tabs';
+  tabs.innerHTML='<button type="button" data-v="f" class="on" title="Filter type, cutoff, resonance and the rest">FILTER</button><button type="button" data-v="d" title="DRIP: the droplet / rain resonator for this layer">DRIP<i class="pf-dot"></i></button>';
+  h3.classList.add('pf-h3');h3.appendChild(tabs);
+  const view=document.createElement('div');view.className='pf-drip';view.hidden=true;view.appendChild(drip);fp.appendChild(view);
+  const show=v=>{for(const b of tabs.children)b.classList.toggle('on',b.dataset.v===v);for(const e of filt)e.classList.toggle('oh-hide',v==='d');view.hidden=v!=='d'};
+  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
+  // LFO 1-2 on PLAY: LINK A+B moves up beside the title, so the editor fits with its RETRIG
+  for(const p of play.querySelectorAll('section.panel')){const t=p.querySelector(':scope > h3'),lk=p.querySelector(':scope > .lfo-link');
+    if(t&&lk&&/^LFO [12]$/.test(t.textContent.trim())){t.classList.add('pf-h3');lk.classList.add('pf-link');t.appendChild(lk)}}
+  const dot=tabs.querySelector('.pf-dot'),onBtn=drip.querySelector('.drip-on');
+  setInterval(()=>{dot.classList.toggle('live',!drip.classList.contains('is-off'))},400);
+  return true}
+const st=document.createElement('style');st.textContent=
+ '.page-play{height:100%!important;min-height:0!important;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr) auto!important}'+
+ '.page-play section.panel canvas.display{flex:1 1 0!important;min-height:22px!important;height:auto!important}'+
+ '.pf-h3{display:flex;align-items:center;justify-content:space-between}.pf-tabs{display:inline-flex;gap:3px}'+
+ '.pf-tabs button{position:relative;background:#18191b;color:var(--dim,#8a8f98);border:1px solid var(--line-2,#3a3d42);border-radius:4px;padding:1px 8px;font:inherit;font-size:9px;letter-spacing:.12em;cursor:pointer}'+
+ '.pf-tabs button.on{background:var(--accent,#e2a84a);color:var(--accent-ink,#2a1c08);border-color:var(--accent,#e2a84a)}'+
+ '.pf-dot{display:none;position:absolute;top:-3px;right:-3px;width:6px;height:6px;border-radius:50%;background:var(--accent,#e2a84a);box-shadow:0 0 6px var(--accent,#e2a84a)}.pf-dot.live{display:block}'+
+ '.pf-drip{flex:1;display:flex;flex-direction:column;min-height:0}.pf-drip[hidden]{display:none}'+
+ '.pf-link{display:flex!important;align-items:center;gap:6px;margin:0!important;padding:0!important}.pf-link>:not(button){display:none!important}.pf-link button{padding:1px 8px!important;font-size:9px!important}'+
+ '.pf-drip .drip-strip{display:flex!important;flex-wrap:wrap;align-content:flex-start;gap:8px 12px;border:0!important;background:none!important;padding:6px 0 0!important;margin:0!important;max-height:none!important;overflow:visible!important}'+
+ '.pf-drip .drip-strip .group{border:0!important;padding:0!important;margin:0!important}.pf-drip .drip-head{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.pf-drip .drip-title{display:none!important}.pf-drip .drip-strip{gap:4px 12px!important;padding-top:2px!important}.pf-drip .drip-pattern{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}'+
+ '.pf-drip .drip-strip .group:nth-child(3),.pf-drip .drip-strip .group:nth-child(4){display:flex;width:100%;justify-content:space-between}';
+document.head.appendChild(st);
+const iv=setInterval(()=>{try{if(go())clearInterval(iv)}catch(e){clearInterval(iv);console.error('play fit:',e)}},300);
+})();</script><!--}F-->"""
+_b = '<!--F{--><script id="formula-hooks">'
+assert s.count(_b) == 1
+s = s.replace(_b, FIT + _b)
+open(out, 'w', encoding='utf8').write(s)
+print('play fit added')
