@@ -35,7 +35,7 @@ R = {  # raw index -> new name
  315:"Twin-Sine Phase-Beat Sanctuary", 316:"Deep-Rest Sub-Harmonic Cradle", 317:"Ten-Second Breath Swell",
  319:"Earth Resonance Harmonic Temple", 328:"Octave Tuning Forks", 329:"Sunlit Crystal Chimes",
  356:"Sub-Harmonic Earth Grounding Gong", 370:"Amethyst Crown Chalice Sing", 373:"Low-F Bass Handpan Ding",
- 376:"Subterranean Cavern Earth Drone", 419:"Grand Sanctuary (#400)",
+ 376:"Subterranean Cavern Earth Drone", 419:"Mosaic Grand Sanctuary",
  430:"Kyoto Temple Bell & Reverse Shimmer", 431:"Tracking-Error VHS", 432:"Sub-Aquarian Sonar & Granular Plucks",
  433:"Berlin Dub Techno Tape-Loop Horizon", 434:"Glass Harmonica & Reverse Bow Swell", 435:"Clockwork Automaton",
 }
@@ -48,7 +48,7 @@ SCRUB = [
  (r"\bMellotron\b", "tape-replay"), (r"\bKraftwerk\b|\bHerbie Hancock\b", ""), (r"\bBuchla\b", "West-Coast"),
  (r"\bSerge\b", "West-Coast"), (r"\bCS-80\b", "vintage poly"), (r"\bBlade Runner\b", "noir"), (r"\bOppenheimer\b", ""),
  (r"binaural phase beating", "slow phase beating"), (r"\bbinaural\b", "phase-beat"), (r"\bBinaural\b", "Phase-beat"),
- (r"\bSolfeggio\b", ""), (r"Milestone #300: ", ""), (r"\bLaunchpad\b", "clip-launcher"), (r"\bAbleton\b", "DAW"),
+ (r"\bSolfeggio\b", ""), (r"Milestone #\d+: ", ""), (r"classic Dyno bell", "classic bell"), (r"\bTheta Phase Beat\b", "Slow Phase Beat"), (r"\bLaunchpad\b", "clip-launcher"), (r"\bAbleton\b", "DAW"),
  (r"\s{2,}", " "),
 ]
 def scrub(s):
@@ -96,7 +96,7 @@ for i,x in enumerate(d):
     if i in DROP: continue
     y=dict(x); y['raw']=i
     y['n']=R.get(i, x['n'])
-    y['tip']=scrub(x['tip']); y['mod']=x['mod']; y['reg']=x['reg']
+    y['tip']=scrub(x['tip']); y['mod']=scrub(x['mod']); y['reg']=x['reg']
     y['c']=cat(i,y)
     items.append(y)
 cur=[y for i in CURATED for y in items if y['raw']==i]
