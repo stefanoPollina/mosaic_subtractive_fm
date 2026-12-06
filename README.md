@@ -1,134 +1,743 @@
-# Continuum Mosaic
+CONTINUUM MOSAIC
 
-A two-layer **subtractive / FM synthesizer that runs entirely in your browser**, in a single HTML file. No install, no build step, no libraries, and no network access once the file is open.
+Hybrid Multi-Engine Semi-Modular Synthesis & Performance Workstation
 
-It ships with a 400+ preset browser, a bass-music engine (reese, growl, sub), a step sequencer with live automation, an arpeggiator, an XY morph pad, a built-in oscilloscope and spectrum analyser, and a preset storage system that keeps a backup of every save.
+Hierarchical Temporal Modulation, Probabilistic Sequencing & Interdependent Synthesis Processes
 
+Launch Continuum Mosaic
 
+Overview
 
----
-## Playing it
+Continuum Mosaic is an advanced browser-native, hybrid multi-engine, semi-modular synthesis and performance workstation integrating hierarchical temporal modulation, probabilistic sequencing, mathematical synthesis and interdependent modulation processes.
 
-| Keys | Action |
-| --- | --- |
-| `A W S E D F T G Y H U J K` | Play notes |
-| `Z` / `X` | Octave down / up |
-| `Space` | Start / stop the sequencer |
-| `Q` | Arpeggiator on / off |
-| `Esc` | Panic (all notes off) |
-| `Shift` + drag | Fine control on a dial |
-| Double-click a dial | Reset it |
+Extending beyond conventional subtractive and FM synthesis, Mosaic incorporates multiple synthesis methodologies, multidimensional parameter morphing, harmonic manipulation, algorithmic composition and temporal orchestration.
 
-The on-screen keyboard works by mouse and touch. Web MIDI input is supported by the code, but hardware MIDI has not been tested.
+Its architecture enables complex and evolving sonic structures through the interaction of frequency, amplitude, phase, harmonics, probability, mathematical functions and time.
 
----
+Mosaic operates as a self-contained HTML instrument, requiring no installation, external digital audio workstation or additional software.
 
-## What's in it
+01. Core Synthesis Architecture
 
-### Sound engine
+Mosaic incorporates a dual-layer synthesis architecture supported by multiple integrated synthesis engines and processing methodologies.
 
-- **Two layers (A / B)**, each with **3 oscillators**, a filter, amp and filter envelopes and two LFOs.
-- **Oscillator 1** has 4-voice unison with detune.
-- **Waves:** saw, square, triangle, sine, **white noise** and **pink noise**.
-- **Extra oscillator dials** (three per oscillator):
+Primary synthesis
 
-  | Oscillator | Extra dials |
-  | --- | --- |
-  | 1 | **FOLD** (wavefolder), **XMOD** (oscillator 2 frequency-modulates oscillator 1), **SUB** (sine one octave down) |
-  | 2 and 3 | **FOLD**, **SYNC** (hard-sync to oscillator 1, 1×–8×), **RING** (ring-modulate with oscillator 1) |
+Dual-layer synthesis architecture
 
-- **Filter types:** LP, HP, BP, notch, comb, and **FMT** (a vowel filter with a **VOWEL** dial sweeping A → E → I → O → U).
-- **Extra filter dials:** **DRIVE** (saturation *before* the filter) and **SLOPE** (blend from 12 dB to 24 dB per octave).
-- **Engine modes:** phase distortion, FM, or both, with bend / pulse / sine shaping.
-- **Effects:** drive, phaser / chorus, delay, multi-tap delay, reverb, shimmer, compressor and a master limiter.
+Three primary oscillators per layer
 
-All the new oscillator and filter dials default to zero, so presets that don't use them sound exactly as they did before.
+Six primary oscillators across both layers
 
-### The BANK page
+Subtractive synthesis
 
-- **Preset browser** with search, categories, star ratings, favourites, "similar presets", and a **FACTORY / USER** switch (see [Storage](#storage-and-backups)).
-- **Categories:** SIGNATURE, Bass, Lead, Pad, Pluck, Atmosphere, Sequence, **GENRE**, FX, Experimental, Factory. The **GENRE** category holds the Dub, Jungle, DnB, Psy and Trip Hop presets, each titled with its genre after its name (for example *Steppa Growler · DnB*).
-- **Specification bank:** 148 presets with four named macros, an 8-route modulation matrix, XY morph corners, arpeggiator and sequencer settings, performance mapping and randomisation limits, all validated.
-- **XY morph pad** that blends four captured snapshots (A–D). It reacts to sound: ripples follow your drag and note attacks, and a soft halo follows the real output level. It also follows automation and the arp.
-- **Arpeggiator** (up, down, up-down, random, bank pattern; latch / hold) on a bar above the keyboard, available on every page.
-- **Sequencer:** step sequencer with swing, gates, Euclidean generation and per-step probability. **Live automation lanes** can record and replay many parameters (macros, XY, arp, rhythm, LFO and expansion controls).
-- **Randomise / mutate** within each preset's safe bounds.
+Frequency modulation synthesis
 
-### DnB engine
+Phase distortion synthesis
 
-- **20 DnB presets** built on a reese stack (4-voice unison plus a detuned second saw), an FM growl layer and a mono sine sub on its own layer.
-- Four macros: **Growl, Reese, Sub Weight, Screamer**. The Growl ends follow the spec ranges (300 Hz ↔ 2800 Hz, resonance 0.35 ↔ 0.98, drive 0.2 ↔ 1.0).
-- A 32-step "steppa" pattern (swing 58 %) loads from **LOAD BANK SEQUENCE**.
-- **DnB ENGINE switch** (next to the MACROS label): turns the same macros, XY map and steppa loader on for **any** preset. It starts neutral (centre = the preset's own sound), switches off cleanly, and is saved with user presets.
+Oscillator cross-modulation
 
-### Meters
+Multi-voice unison and detuning
 
-- **Oscilloscope:** stereo (or summed), triggered to a fraction of a sample so held notes stand still, min/max drawing so peaks are never skipped, a gentle fading echo, gain, hold, and a taller mode.
-- **Spectrum analyser:** log frequency axis 20 Hz–20 kHz calibrated in dBFS, FFT sizes 2048–16384, a 1/3-octave band mode, a fading peak-hold line, and a pitch read-out (frequency, note name, cents).
-- Both roll up into a title bar with a live mini read-out, draw nothing while rolled up, and remember their state.
+Sub-oscillator generation
 
-### Layout
+Wavefolding and nonlinear harmonic generation
 
-Scales to your window (a 1280 × 820 layout, centred and fitted at any laptop or desktop size) and switches to a single-column layout on phones and narrow portrait windows.
+Hard oscillator synchronisation
 
----
+Ring modulation
 
-## Storage and backups
+Pulse-width modulation
 
-Presets live in the browser's **IndexedDB** (database `HelixSynth`), with `localStorage` kept as a quick cache.
+White and pink noise generation
 
-- **Factory bank is read-only.** Built-in presets show an **RO** badge. Loading and tweaking is fine, but they can't be overwritten; **SAVE** makes your own copy in the USER bank.
-- **Your presets are versioned.** Every save keeps the version it replaces (default: the latest 100 per preset; "ALL" is a setting). Restore, audition, copy or export any version from **USER → BACKUPS**. Deleted presets stay recoverable.
-- **Autosave** after a short idle (default 2 s): user presets are saved in place (the old version is backed up); factory presets keep a recovery copy instead. A **RECOVER UNSAVED** button appears after a crash or reload.
-- **Undo / redo**, four **performance snapshots** (S1–S4), **tags** (searchable), **favourites**, and a **recent** list.
-- **Import / export:** `.hlx` (a single preset, format `HelixPreset` 1.0), `.hlxbank` (the whole user bank with its version history), plus the original JSON preset files. You can also **drag and drop** files onto the page.
-- Factory updates replace only the factory bank; your user bank is never touched.
-- Cloud sync is only a flag (**SYNC READY**). Nothing is uploaded.
+Amplitude and filter envelope shaping
 
-Everything is stored locally in your browser. Clearing site data erases it, so use **EXPORT ALL** to keep a backup file.
+Integrated synthesis methodologies
 
----
+Wavetable synthesis
 
-## Browser support
+Harmonic synthesis
 
-| Browser | Status |
-| --- | --- |
-| Chrome / Edge / other Chromium | Developed and tested here |
-| Firefox, Safari (including iOS) | Not tested |
+Mathematical synthesis
 
-It needs Web Audio with AudioWorklet and IndexedDB. If IndexedDB is blocked (for example private browsing), it falls back to memory and says so in the storage panel.
+Spectral and timbral manipulation
 
----
+Granular processing
 
-## Testing
+Hybrid synthesis configurations
 
-The features were verified with automated headless-Chromium tests (Playwright) that measure the real audio output, for example the spectrum of a sine for the analyser, harmonics for the wavefolder, and a side-by-side comparison with the original engine to confirm the new dials are neutral at zero. The test scripts are not part of this repository yet.
+Dynamic waveform transformation
 
----
+The interaction of these methodologies extends Mosaic beyond a conventional oscillator-filter-amplifier architecture, enabling complex hybrid sound construction.
 
-## Known limitations
+02. Hierarchical Temporal Modulation Architecture
 
-- Tested in headless desktop Chromium only. Real phones, iOS Safari, Firefox and hardware MIDI have not been tried.
-- The new oscillator and filter dials can't yet be automated or MIDI-mapped.
-- The filter's 24 dB slope is a blend of a second 12 dB stage, and the DnB spec's separate pre/post distortion chain and direct sub output are approximated: the sub passes through the shared effects tail.
-- On the PLAY page the global dial strip at the bottom is partly hidden behind the keyboard footer.
-- No sound design has been judged by ear in the automated tests; treat hand-set preset values as starting points.
+Mosaic's modulation architecture establishes modulation as an independent compositional medium.
 
----
+Rather than limiting modulation to the animation of individual synthesis parameters, Mosaic enables the sequencing, interaction and temporal orchestration of modulation processes themselves.
 
-## Roadmap ideas
+Modulation capacity
 
-- Automation / MIDI mapping for the new oscillator and filter dials
-- More variety across the DnB presets
-- Real 24 dB filter and a formant bank in the worklet chain
-- Move the test scripts into the repo
+Architectural componentCapacityCore synthesis layers2Core LFOs per layer8Total core LFOs16General-purpose routing slots per LFO6Oscillator connections per LFO3General-purpose LFO routing slots96Oscillator connection slots48Combined LFO routing and connection slots144Individual LFO sequencers16Step positions per LFO sequencer64Individual LFO sequencer step positions1,024Collective LFO activation lanes16Collective LFO activation step positions1,024 
 
----
+These figures represent the configurable architectural capacity of the core modulation system.
 
-## Contributing
+Interdependent modulation processes
 
-Issues and pull requests are welcome. Please describe the browser, window size and the steps that reproduce a problem.
+Cross-layer modulation
 
-## License
+Cross-LFO modulation
 
+Modulation of synthesis parameters
 
+Modulation of modulation parameters
+
+Macro-based modulation
+
+Oscillator-specific modulation routing
+
+Independent and collective LFO activation
+
+Layer-specific and combined-layer targeting
+
+Bipolar modulation
+
+Clock-synchronised modulation
+
+Variable modulation depth and rate
+
+Modulation slew and transition shaping
+
+This architecture facilitates interdependent modulation relationships, enabling complex sonic behaviour to emerge through the interaction of multiple modulation processes.
+
+03. Individual LFO Sequencing
+
+Each core LFO incorporates an independent step-sequencing environment, extending modulation beyond conventional cyclical waveform behaviour.
+
+Sequencer modes
+
+Continuous waveform modulation
+
+Discrete stepped modulation
+
+Waveform-multiplied step modulation
+
+Randomised modulation
+
+Per-step modulation deactivation
+
+Temporal controls
+
+Configurable sequence lengths
+
+Up to 64 step positions per LFO
+
+Independent clock divisions
+
+Straight, dotted and triplet timing
+
+Step-value manipulation
+
+Bipolar operation
+
+Slew and interpolation
+
+Step ties
+
+Retriggering and temporal pattern construction
+
+Individual modulation sequences can operate at different rates and lengths, facilitating asynchronous modulation relationships, polyrhythmic movement and evolving timbral structures.
+
+04. Collective LFO Activation & Temporal Orchestration
+
+The overarching LFO activation sequencer provides an additional hierarchical level of temporal control.
+
+This system enables the coordinated activation and deactivation of individual modulation sources across both synthesis layers.
+
+Architectural capabilities
+
+16 independent LFO activation lanes
+
+Up to 64 activation steps
+
+Simultaneous modulation-source activation
+
+Layer-specific activation patterns
+
+Cross-layer activation arrangements
+
+Sequential and overlapping modulation structures
+
+Configurable clock divisions
+
+Activation transitions and crossfading
+
+Retriggering
+
+Extended temporal modulation arrangements
+
+This establishes a distinction between the sequencing of modulation values and the sequencing of modulation activity itself.
+
+The resulting architecture enables modulation to be composed, orchestrated and transformed across multiple temporal scales.
+
+05. Mathematical Synthesis: Formula Lab
+
+Formula Lab introduces mathematical waveform generation and experimental synthesis into the wider Mosaic architecture.
+
+Its synthesis methodology explores the relationship between mathematical functions, waveform construction, harmonic structures, phase relationships and temporal behaviour.
+
+Capabilities
+
+Mathematical waveform generation
+
+Formula-based synthesis
+
+Harmonic waveform transformation
+
+Independent synthesis voice allocation
+
+Formula-based timbral morphing
+
+Temporal waveform manipulation
+
+Mathematical and harmonic synthesis interaction
+
+Integration with the primary synthesis layers
+
+Independent and blended synthesis configurations
+
+Formula Lab extends Mosaic into experimental synthesis territory, enabling sonic structures that are not dependent solely on conventional oscillator waveforms.
+
+06. Wavetable & Harmonic Synthesis
+
+Mosaic incorporates dedicated wavetable and harmonic synthesis subsystems with independent voice processing and dynamic waveform manipulation.
+
+Wavetable architecture
+
+Wavetable scanning
+
+Dynamic wavetable morphing
+
+Stereo waveform rendering
+
+Independent voice allocation
+
+Configurable polyphony
+
+Unison and detuning
+
+Frequency modulation
+
+Self-frequency modulation
+
+Temporal wavetable motion
+
+Macro-controlled waveform transformation
+
+Wavetable visualisation
+
+Harmonic architecture
+
+Harmonic structure manipulation
+
+Spectral waveform construction
+
+Harmonic morphing
+
+Dynamic harmonic transformation
+
+Harmonic modulation
+
+Integration with mathematical and conventional synthesis processes
+
+These systems provide additional dimensions of timbral construction and spectral exploration.
+
+07. Filter Architecture
+
+Mosaic incorporates multimode filtering and nonlinear signal shaping across its synthesis architecture.
+
+Filter types
+
+Low-pass
+
+High-pass
+
+Band-pass
+
+Notch
+
+Comb
+
+Formant
+
+Filter manipulation
+
+Cutoff frequency
+
+Resonance
+
+Filter envelope modulation
+
+Pre-filter saturation and drive
+
+Variable filter slope blending
+
+Vowel-based formant morphing
+
+Dynamic filter modulation
+
+Cross-layer filter targeting
+
+Filter parameters can participate in the wider modulation architecture, enabling rhythmic, spectral and evolving timbral transformations.
+
+08. Probabilistic Sequencing & Algorithmic Composition
+
+Mosaic integrates multiple levels of musical and temporal sequencing, enabling composition through programmed rules, probability, modulation and interacting processes.
+
+Musical sequencing
+
+Extended note sequencing, including 128-step configurations
+
+Pitch and velocity programming
+
+Accent and slide
+
+Gate control
+
+Swing
+
+Per-step probability
+
+Euclidean pattern generation
+
+Arpeggiation
+
+Pattern-based composition
+
+Temporal composition
+
+Independent modulation sequencing
+
+Collective modulation activation sequencing
+
+Live parameter automation
+
+Automation recording and playback
+
+Macro automation
+
+XY parameter morphing
+
+Clock-synchronised processes
+
+Randomised modulation behaviour
+
+Interacting rhythmic and timbral structures
+
+Musical sequences can interact with independent modulation sequences and overarching activation patterns, allowing relatively simple musical input to produce extensive and evolving sonic structures.
+
+Algorithmic composition within Mosaic refers to the interaction of programmed musical processes, mathematical relationships and configurable probability.
+
+09. Multidimensional Parameter Morphing
+
+Mosaic incorporates multidimensional parameter manipulation through performance macros and XY snapshot morphing.
+
+Performance controls
+
+Macro-based parameter grouping
+
+Simultaneous multi-parameter manipulation
+
+Four-corner XY snapshot morphing
+
+Dynamic interpolation between parameter states
+
+Live macro automation
+
+Automation recording and playback
+
+Modulation-driven parameter transformation
+
+Performance snapshots
+
+Preset-specific macro configurations
+
+These systems facilitate continuous transitions between complex synthesis states rather than restricting performance to isolated parameter adjustments.
+
+10. Granular & Nonlinear Signal Processing
+
+Granular processing extends Mosaic's synthesis environment into the temporal restructuring and transformation of audio.
+
+Combined with nonlinear waveshaping, mathematical synthesis and the modulation architecture, granular processing provides additional opportunities for spectral fragmentation, textural construction and evolving sonic behaviour.
+
+Processing methodologies
+
+Granular audio processing
+
+Wavefolding
+
+Nonlinear waveshaping
+
+Saturation
+
+Frequency shifting
+
+Ring modulation
+
+Harmonic distortion
+
+Temporal signal transformation
+
+Dynamic spectral manipulation
+
+11. Effects & Spatial Processing Architecture
+
+Mosaic incorporates an extensive integrated effects architecture supporting timbral transformation, spatial construction, rhythmic processing and performance manipulation.
+
+Modulation and transformation
+
+Phaser
+
+Chorus
+
+Tremolo
+
+Stereo modulation
+
+Rotary effects
+
+Ring modulation
+
+Frequency shifting
+
+Formant-based effects
+
+Temporal and spatial processing
+
+Delay
+
+Multi-tap delay
+
+Reverb
+
+Shimmer
+
+Spatial diffusion
+
+Stereo field manipulation
+
+Tape-style modulation
+
+Feedback-based processing
+
+Performance effects
+
+Dub siren generation
+
+Saturation and drive
+
+Waveshaping
+
+Bit-crushing
+
+Dynamic filtering
+
+Rhythmic effects manipulation
+
+Master processing
+
+Equalisation
+
+Spectral balancing
+
+Compression
+
+Limiting
+
+Stereo output processing
+
+The effects architecture functions as an extension of the wider synthesis and performance environment, supporting both conventional processing and experimental sonic transformation.
+
+12. Bass Music & Genre-Specific Synthesis
+
+Mosaic incorporates dedicated synthesis configurations and performance systems for bass-oriented electronic music.
+
+Bass synthesis methodologies
+
+Reese synthesis
+
+FM growl synthesis
+
+Sub-bass generation
+
+Detuned oscillator stacking
+
+Resonant spectral movement
+
+Nonlinear bass processing
+
+Rhythmic modulation
+
+Macro-controlled bass transformation
+
+Dedicated performance configurations facilitate the manipulation of growl, Reese character, sub weight and upper harmonic intensity.
+
+These capabilities extend across drum & bass, jungle, dub, breaks, psychedelic electronic music and experimental bass synthesis.
+
+13. Live Performance Environment
+
+Mosaic is designed as both an exploratory sound design environment and an expressive performance instrument.
+
+Performance capabilities
+
+Real-time synthesis manipulation
+
+Live macro control
+
+XY performance morphing
+
+Live automation recording
+
+MIDI input architecture
+
+Arpeggiation
+
+Sequenced performance
+
+Probabilistic musical processes
+
+Independent modulation sequencing
+
+Performance snapshots
+
+Audio capture processing
+
+Computer keyboard and on-screen keyboard input
+
+Mouse and touch interaction
+
+The combination of synthesis, sequencing and modulation enables Mosaic to function as a self-contained performance workstation without requiring an external DAW to provide its principal automation and compositional processes.
+
+14. Visualisation & Spectral Analysis
+
+Mosaic incorporates real-time visual feedback and analytical tools for examining waveform behaviour, harmonic content, spectral activity and modulation processes.
+
+Analysis and visualisation
+
+Stereo oscilloscope
+
+Frequency spectrum analyser
+
+Logarithmic frequency representation
+
+Configurable FFT resolution
+
+Peak-hold analysis
+
+Frequency and pitch identification
+
+Harmonic visualisation
+
+Wavetable visualisation
+
+Mathematical waveform visualisation
+
+LFO waveform representation
+
+Modulation sequence visualisation
+
+Interactive XY performance feedback
+
+These systems support both analytical sound design and exploratory interaction with synthesis processes.
+
+15. Preset Architecture & Sound Library
+
+Mosaic incorporates an extensive factory sound library spanning multiple synthesis methodologies, musical genres and performance configurations.
+
+Preset categories
+
+Signature
+
+Bass
+
+Lead
+
+Pad
+
+Pluck
+
+Atmosphere
+
+Sequence
+
+Genre
+
+Effects
+
+Experimental
+
+Factory
+
+Preset management
+
+Factory and user preset banks
+
+Search and categorisation
+
+Favourites and ratings
+
+Similar-preset discovery
+
+Preset-specific macro assignments
+
+Modulation routing configurations
+
+Sequencer configurations
+
+Performance mappings
+
+Controlled randomisation and mutation
+
+Preset import and export
+
+Complete user-bank export
+
+Versioned preset backups
+
+Autosave and recovery
+
+Undo and redo
+
+Performance snapshots
+
+Presets can encompass complex synthesis configurations, modulation relationships, temporal arrangements and performance states, rather than simply storing static oscillator and filter parameters.
+
+User presets are stored locally through browser-native storage. Important presets and user banks should be exported before clearing browser data.
+
+16. Technical & DSP Architecture
+
+The browser-native edition of Mosaic is maintained as a self-contained HTML instrument integrating JavaScript, CSS, Web Audio and AudioWorklet DSP processing.
+
+Technical implementation
+
+Self-contained HTML distribution
+
+Browser-native synthesis
+
+Web Audio API
+
+AudioWorklet synthesis processing
+
+AudioWorklet granular processing
+
+Dedicated audio capture processing
+
+Audio rendering-thread DSP execution
+
+Integrated synthesis and effects routing
+
+Independent synthesis voice management
+
+Browser-native preset storage
+
+IndexedDB storage architecture
+
+Local storage caching
+
+Web MIDI input implementation
+
+Responsive desktop and mobile interface architecture
+
+The single-file architecture is an intentional development and distribution choice, preserving portability, accessibility and the evolutionary continuity of the instrument.
+
+Mosaic requires no conventional installation process or external software to access its browser-native synthesis environment.
+
+17. Creative Applications
+
+Mosaic's architectural breadth supports a diverse range of musical, experimental and performance applications.
+
+Experimental sound design
+
+Mathematical synthesis exploration
+
+Ambient and atmospheric composition
+
+Cinematic soundscapes
+
+Evolving drones and textures
+
+Algorithmic composition
+
+Probabilistic musical structures
+
+Polyrhythmic modulation
+
+Dub and reggae
+
+Jungle and drum & bass
+
+Breakbeat and bass music
+
+Psychedelic electronic music
+
+Progressive and experimental electronic music
+
+World and devotional music
+
+Live instrumental integration
+
+Improvisational electronic performance
+
+18. Browser Compatibility & Operation
+
+Mosaic is accessible directly through a compatible web browser.
+
+Chromium-based browsers, including Chrome and Edge, constitute the primary development environment.
+
+Getting started
+
+Launch Continuum Mosaic.
+
+Activate the audio engine using the on-screen audio control.
+
+Select a factory preset or construct an independent synthesis configuration.
+
+Explore the synthesis engines, modulation architecture, sequencing and performance systems.
+
+Browser audio activation requires an initial user interaction.
+
+Processing requirements vary according to polyphony, active synthesis engines, modulation complexity and effects configurations.
+
+Begin at a moderate listening level when exploring experimental synthesis, resonance, feedback and nonlinear processing.
+
+19. Development & Release Status
+
+Continuum Mosaic is an actively developed, advanced browser-native synthesis and performance workstation.
+
+Its HTML edition incorporates an extensive multi-engine synthesis architecture, hierarchical temporal modulation, mathematical synthesis, probabilistic sequencing and interdependent compositional processes.
+
+The development and release programme encompasses:
+
+Architectural refinement
+
+DSP optimisation
+
+Runtime validation
+
+Technical integrity and stability testing
+
+Closed pre-release evaluation
+
+Independent musician and producer feedback
+
+Functional refinement
+
+Final regression and release validation
+
+The formal public release will follow the completion of technical validation, independent creative evaluation and subsequent refinements.
+
+CONTINUUM MOSAIC
+
+Hybrid Multi-Engine Semi-Modular Synthesis & Performance Workstation
+
+Part of the CONTINUUM UNIVERSE.
