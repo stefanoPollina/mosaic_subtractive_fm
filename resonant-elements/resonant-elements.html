@@ -730,8 +730,10 @@ main{min-height:0;overflow:auto;padding:12px 18px}
   async function start() {
     if (ctx) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-    const url = URL.createObjectURL(new Blob([document.scripts[0].textContent], { type: 'application/javascript' }));
-    await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    const src = document.scripts[0].textContent, url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+    try { await ctx.audioWorklet.addModule(url); }   // a blob: URL first, then a data: URL (some file previews block blob: modules)
+    catch (e) { await ctx.audioWorklet.addModule('data:application/javascript;base64,' + btoa(unescape(encodeURIComponent(src)))); }
+    finally { URL.revokeObjectURL(url); }
     node = new AudioWorkletNode(ctx, 'resonant-elements', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
     master = ctx.createGain(); master.gain.value = 0.9;
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.2;
