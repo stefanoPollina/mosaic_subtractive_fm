@@ -81,8 +81,10 @@
     const ctx = engine && engine.ctx; if (!ctx || !ctx.audioWorklet) return null;
     if (node && ctxRef === ctx) { route(engine); return Promise.resolve(); }
     if (starting) return starting;
+    // a blob: URL first, then a data: URL (some pages and file previews block blob: modules), as FORMULA does
     const url = URL.createObjectURL(new Blob([window.__RE_DSP_SRC], { type: 'application/javascript' }));
-    starting = ctx.audioWorklet.addModule(url).then(() => {
+    const data = 'data:application/javascript;base64,' + btoa(unescape(encodeURIComponent(window.__RE_DSP_SRC)));
+    starting = ctx.audioWorklet.addModule(url).catch(() => ctx.audioWorklet.addModule(data)).then(() => {
       node = new AudioWorkletNode(ctx, 'resonant-elements', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
       out = ctx.createGain(); out.gain.value = S.on ? 1 : 0; node.connect(out); ctxRef = ctx; dest = null;
       route(engine); post({ type: 'params', p: params() }); post({ type: 'expr', press: press(), bend: live.bend, time: 0 }); hookAftertouch();
