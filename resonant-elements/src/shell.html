@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resonant Elements</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="2.2"/><circle cx="18" cy="18" r="6.5" opacity=".8"/><circle cx="18" cy="18" r="11" opacity=".5"/><circle cx="18" cy="18" r="15" opacity=".25"/></svg>
+      <div><b>RESONANT</b><span>ELEMENTS</span></div></div>
+    <div class="presets"><button type="button" id="prev" aria-label="Previous preset">◀</button><select id="preset" aria-label="Preset"></select><button type="button" id="next" aria-label="Next preset">▶</button></div>
+    <nav class="views" aria-label="Views"></nav>
+    <div class="status"><span id="audio">AUDIO OFF</span><span id="midi"></span></div>
+  </header>
+  <section class="strip">
+    <label class="lab" for="inst">INSTRUMENT</label><select id="inst"></select>
+    <span class="lab">SPACE</span><div class="segs" id="space"></div>
+    <span class="lab">LEVEL</span><input type="range" id="level" min="0" max="1.5" step="0.01" aria-label="Level">
+    <p id="about" class="note"></p>
+  </section>
+  <main id="views"></main>
+  <footer class="keys">
+    <div class="wheels"><div class="wheel" id="bendw" title="Pitch bend: moves POSITION (springs back)"><i></i><span>BEND</span></div><div class="wheel" id="modw" title="Mod wheel: pressure on rubs, rolls and scrapes"><i></i><span>PRESS</span></div></div>
+    <div class="oct"><button type="button" id="octUp" aria-label="Octave up">▲</button><b id="octLab">C2</b><button type="button" id="octDn" aria-label="Octave down">▼</button></div>
+    <div class="kb" id="kb"></div>
+  </footer>
+  <p class="hint">Computer keys A W S E D F T G Y H U J K play · Z / X octave · Space choke · MIDI keyboards, mod wheel, aftertouch, bend and sustain work too</p>
+</div>
+<div id="start" class="start"><button type="button" id="startBtn">START RESONANT ELEMENTS</button><p>Sound starts after a click (the browser asks for one). Chrome or Edge recommended.</p></div>
+<script>/*DSP*/</script>
+<script>/*DATA*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

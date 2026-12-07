@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resonant Elements</title>
+<style>:root{color-scheme:dark;--bg:#0b0c0e;--chassis:#0e0f11;--panel:#111214;--line:#2b2d30;--line-2:#3a3d42;--text:#e6ebf4;--dim:#a0a5af;--amber:#e2a84a;--cyan:#6ee0d2;--danger:#e07a7a;--font:"Segoe UI","Avenir Next","Helvetica Neue",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+#app{height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;background:var(--chassis);max-width:1600px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:36px;height:36px;fill:none;stroke:var(--amber);stroke-width:1.6;border:1.5px solid var(--amber);border-radius:9px;padding:2px}
+.brand b{display:block;font-size:14px;letter-spacing:.22em}.brand span{display:block;font-size:10px;letter-spacing:.3em;color:var(--amber)}
+.presets{display:flex;gap:6px;align-items:center;flex:1;justify-content:center;min-width:280px}
+.presets select{width:min(340px,60vw)}
+select{height:32px;border:1px solid var(--line-2);border-radius:6px;background:var(--panel);color:var(--text);padding:0 8px;font-size:13px}
+.presets button,.oct button{height:32px;min-width:34px;border:1px solid var(--line-2);border-radius:6px;background:var(--panel);color:var(--text)}
+.views{display:flex;gap:4px}
+.views button{height:34px;padding:0 14px;border:1px solid var(--line-2);border-radius:6px;background:var(--panel);color:var(--dim);font-size:11px;letter-spacing:.16em;font-weight:600}
+.views button.on{background:var(--amber);color:#141414;border-color:var(--amber)}
+.status{display:flex;flex-direction:column;align-items:flex-end;font-size:10px;letter-spacing:.12em;color:var(--dim);gap:2px}
+#audio.on{color:var(--cyan)}
+.strip{display:flex;align-items:center;gap:8px 10px;padding:8px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lab{font-size:10px;letter-spacing:.16em;color:var(--dim)}
+.note{margin:0;font-size:12px;line-height:1.45;color:var(--dim);flex:1 1 320px}
+.segs{display:flex;flex-wrap:wrap;gap:4px}
+.segs button{height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:#0e0f11;color:var(--text);font-size:10.5px;letter-spacing:.1em}
+.segs button.on{background:var(--amber);color:#141414;border-color:var(--amber);font-weight:700}
+input[type=range]{accent-color:var(--amber)}
+main{min-height:0;overflow:auto;padding:12px 18px}
+.view{display:none;height:100%;min-height:420px}.view.on{display:grid}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.card h3{margin:0;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--amber);display:flex;align-items:center;gap:10px}
+.card h3 .tag{font-size:10px;letter-spacing:.14em;color:var(--amber);border:1px solid var(--amber);border-radius:12px;padding:2px 9px;font-weight:600;margin-left:auto}
+/* surface */
+.v-surface{grid-template-columns:minmax(0,1fr) 260px;gap:12px}
+.surf{position:relative;flex:1;min-height:300px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17191c 0%,#0e0f11 70%);touch-action:none;cursor:crosshair}
+.surf canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:6px;overflow:hidden}
+.legend div{background:var(--panel);padding:8px 10px;font-size:11px;color:var(--dim)}.legend b{display:block;color:var(--text);font-size:11px;letter-spacing:.12em}
+/* faders */
+.faders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1;min-height:180px}
+.fader{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+.fader b{font-size:12px;color:var(--amber);font-weight:600}
+.fader .lab{font-size:9.5px}
+.fader input{writing-mode:vertical-lr;direction:rtl;flex:1;width:34px;min-height:120px}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bigbtns button{height:50px;border-radius:8px;border:1px solid var(--line-2);background:#0e0f11;color:var(--text);font-size:12px;letter-spacing:.16em}
+.bigbtns button.on{border-color:var(--amber);color:var(--amber)}
+.bigbtns .choke{border-color:var(--danger);color:var(--danger)}
+/* pads */
+.v-pads{grid-template-columns:minmax(0,1fr) 260px;gap:12px}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(110px,1fr);gap:10px;flex:1}
+.pad{border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;border:1px solid var(--line-2);background:#0e0f11;color:var(--text);touch-action:none}
+.pad small{font-size:10px;letter-spacing:.14em;opacity:.8}.pad b{font-size:18px;letter-spacing:.14em}.pad span{font-size:11.5px;opacity:.85;line-height:1.4}
+.pad.on{background:var(--amber);color:#141414;border-color:var(--amber);box-shadow:0 0 26px rgba(226,168,74,.35)}
+.pad.choke{border-color:var(--danger);color:var(--danger)}.pad.choke.on{background:var(--danger);color:#141414}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.meter{position:relative;padding:6px 9px 8px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.25);overflow:hidden}
+.meter .lab{display:block}.meter b{font-size:12px;font-weight:600}
+.meter i{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--amber);transition:width .08s}
+/* scenes */
+.v-scenes{grid-template-rows:auto minmax(0,1fr);gap:12px}
+.scenes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.scene{min-height:92px;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.scene small{font-size:10px;letter-spacing:.16em;color:var(--dim)}.scene b{font-size:14px}.scene span{font-size:11.5px;color:var(--dim)}
+.scene.a{border:1.5px solid var(--amber)}.scene.a small{color:var(--amber)}
+.scene.b{border:1.5px dashed var(--cyan)}.scene.b small{color:var(--cyan)}
+.morph{align-items:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.4fr) minmax(0,1fr);gap:12px}
+.side b{font-size:24px}.side span{font-size:13px;color:var(--dim)}
+.side.a{border-color:var(--amber)}.side.b{border-style:dashed;border-color:var(--cyan)}
+.mf{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;color:var(--dim)}
+#morph{width:100%;height:40px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go button{height:50px;border-radius:8px;font-size:13px;letter-spacing:.18em}
+.go .primary{border:0;background:var(--amber);color:#141414;font-weight:700}
+.go button:not(.primary){border:1px solid var(--line-2);background:#0e0f11;color:var(--text)}
+.go button.on{border-color:var(--cyan);color:var(--cyan)}
+/* setup */
+.v-setup{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.ctl{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;align-items:center;gap:8px;font-size:12px}
+.ctl output{font-size:11px;color:var(--amber);text-align:right}
+/* keyboard */
+.keys{display:flex;gap:12px;padding:10px 18px 4px;border-top:1px solid var(--line);height:118px}
+.wheels{display:flex;gap:8px}
+.wheel{position:relative;width:34px;border-radius:8px;background:#0b0c0e;border:1px solid var(--line);touch-action:none;cursor:ns-resize}
+.wheel i{position:absolute;left:3px;right:3px;height:14px;border-radius:4px;background:var(--text);top:45%}
+.wheel span{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:7.5px;letter-spacing:.1em;color:var(--dim)}
+.oct{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:54px}
+.oct b{color:var(--amber);font-size:13px}
+.kb{flex:1;position:relative;display:flex;gap:3px;touch-action:none;user-select:none}
+.kw{flex:1;position:relative;background:#ece9e1;border-radius:0 0 5px 5px}
+.kw.down{background:var(--cyan)}
+.kblk{position:absolute;top:0;width:60%;right:-32%;height:58%;background:#1a1b1e;border-radius:0 0 4px 4px;z-index:2}
+.kblk.down{background:#2f8f86}
+.hint{margin:0;padding:2px 18px 8px;font-size:10.5px;color:var(--dim);text-align:center}
+.start{position:fixed;inset:0;background:rgba(5,6,8,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
+.start button{height:56px;padding:0 28px;border:0;border-radius:10px;background:var(--amber);color:#141414;font-size:14px;font-weight:700;letter-spacing:.2em}
+.start p{color:var(--dim);font-size:13px}
+.start.gone{display:none}
+@media (max-width:900px){.v-surface,.v-pads{grid-template-columns:1fr}.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}.morph{grid-template-columns:1fr}.v-setup{grid-template-columns:1fr}.meters,.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="2.2"/><circle cx="18" cy="18" r="6.5" opacity=".8"/><circle cx="18" cy="18" r="11" opacity=".5"/><circle cx="18" cy="18" r="15" opacity=".25"/></svg>
+      <div><b>RESONANT</b><span>ELEMENTS</span></div></div>
+    <div class="presets"><button type="button" id="prev" aria-label="Previous preset">◀</button><select id="preset" aria-label="Preset"></select><button type="button" id="next" aria-label="Next preset">▶</button></div>
+    <nav class="views" aria-label="Views"></nav>
+    <div class="status"><span id="audio">AUDIO OFF</span><span id="midi"></span></div>
+  </header>
+  <section class="strip">
+    <label class="lab" for="inst">INSTRUMENT</label><select id="inst"></select>
+    <span class="lab">SPACE</span><div class="segs" id="space"></div>
+    <span class="lab">LEVEL</span><input type="range" id="level" min="0" max="1.5" step="0.01" aria-label="Level">
+    <p id="about" class="note"></p>
+  </section>
+  <main id="views"></main>
+  <footer class="keys">
+    <div class="wheels"><div class="wheel" id="bendw" title="Pitch bend: moves POSITION (springs back)"><i></i><span>BEND</span></div><div class="wheel" id="modw" title="Mod wheel: pressure on rubs, rolls and scrapes"><i></i><span>PRESS</span></div></div>
+    <div class="oct"><button type="button" id="octUp" aria-label="Octave up">▲</button><b id="octLab">C2</b><button type="button" id="octDn" aria-label="Octave down">▼</button></div>
+    <div class="kb" id="kb"></div>
+  </footer>
+  <p class="hint">Computer keys A W S E D F T G Y H U J K play · Z / X octave · Space choke · MIDI keyboards, mod wheel, aftertouch, bend and sustain work too</p>
+</div>
+<div id="start" class="start"><button type="button" id="startBtn">START RESONANT ELEMENTS</button><p>Sound starts after a click (the browser asks for one). Chrome or Edge recommended.</p></div>
+<script>/* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
+   One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
+   the Node renders in formula-lab/elements (require()), and the plugin's C++ port (Source/elements), which follows this code
+   line by line and reads the same instrument tables (exported by tools/elements_tables.js).
+
+   Cores
+     modal      tuned resonating modes (bowl, gong, handpan, kalimba, tingsha); doublets give the slow beating of real metal
+     membrane   drum-skin modes with the pitch drop of a hard hit and the skin's slap (frame / shamanic drum)
+     particles  many small random impacts into resonators: ocean drum (beads rolling as one mass over a skin: surf), rainstick
+                (pebbles ticking past thorns, in clusters, in a hollow tube), wind chimes (a clapper among tuned tubes)
+   (air column, for the didgeridoo, comes later)
+
+   EXCITE  strike, flam (a grace hit then the hit), roll (hits repeating while held, at RATE), rub (smooth friction while held),
+           scrape (a brush or stick dragged across it while held: grains, strokes at RATE), breathe (slow swelling noise while held);
+           MALLET felt / rubber / wood / hand / finger (auto = the instrument's own), FORCE
+   BODY    OCTAVE (-3 .. +2), SIZE (bigger = lower, longer), MATERIAL (soft / wood .. hard / metal), DECAY (x1/4 .. x4),
+           POSITION (centre .. edge), DAMP (a hand muting it on release), BEAT (the paired modes' detune), WATER (pitch waver, slosh)
+   Every control acts on notes already sounding too (the modes are re-tuned when it changes), so knob moves and SEQ automation play live.
+   Every mode is a rotating complex resonator: per sample 4 mults and 2 adds, stable at any decay. exp / cos / pow are used
+   only when a note starts or a control changes (and every 32 samples while a drum's pitch drops or WATER moves). */
+(function (root) {
+  'use strict';
+  const TAU = 2 * Math.PI;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+
+  /* ---------------- instruments ----------------
+     group.modes: [ratio, amp, t60 scale, doublet split Hz, axisymmetric (drums: 1 = a centre mode)] ; group.base: 'note' (ratios x
+     the note's frequency x mul) or a frequency in Hz that follows the note by `follow` (0 = fixed body, 1 = fully); group.noise:
+     0 = rub / breathe / rumble noise does not reach it. */
+  const BESSEL = [[1.000, 1.00, 1.00, 0, 1], [1.594, 0.55, 0.80, 0, 0], [2.136, 0.45, 0.70, 0, 0], [2.296, 0.35, 0.55, 0, 1], [2.653, 0.30, 0.60, 0, 0], [2.918, 0.25, 0.50, 0, 0],
+    [3.156, 0.22, 0.50, 0, 0], [3.501, 0.16, 0.45, 0, 0], [3.600, 0.14, 0.40, 0, 1], [3.652, 0.14, 0.45, 0, 0], [4.060, 0.10, 0.40, 0, 0], [4.154, 0.10, 0.40, 0, 0],
+    [4.230, 0.08, 0.35, 0, 0], [4.601, 0.07, 0.35, 0, 0], [4.650, 0.07, 0.35, 0, 0], [4.832, 0.05, 0.30, 0, 0]];
+  // deterministic table maker (the tables are exported with their final numbers, so the C++ never re-derives them)
+  function lcg(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+  function gongModes() {
+    const r = lcg(7), m = [];
+    for (let n = 0; n < 28; n++) {
+      const ratio = n === 0 ? 1 : 1 + 0.56 * Math.pow(n, 1.28) * (0.94 + 0.12 * r());
+      const amp = (n < 4 ? 1 - n * 0.1 : 0.75 / (1 + 0.12 * n)) * (0.75 + 0.5 * r());
+      m.push([+ratio.toFixed(4), +amp.toFixed(3), +(0.7 + 0.6 * r()).toFixed(3), n % 3 === 1 ? +(0.3 + 1.2 * r()).toFixed(2) : 0, 0]);
+    }
+    return m;
+  }
+  function pings(count, lo, hi, tLo, tHi, seed) {   // particle resonators: one mode per group, spread lo..hi Hz
+    const r = lcg(seed), g = [];
+    for (let i = 0; i < count; i++) {
+      const hz = lo * Math.pow(hi / lo, (i + 0.5 * r()) / count);
+      g.push({ base: +hz.toFixed(1), follow: 0.35, t1: +(tLo + (tHi - tLo) * r()).toFixed(3), noise: 0, modes: [[1, 1, 1, 0, 0]], pan: +(r() * 2 - 1).toFixed(3) });
+    }
+    return g;
+  }
+  const TUBE = [[1, 1, 1, 0, 0], [2.756, 0.45, 0.55, 0, 0], [5.404, 0.22, 0.35, 0, 0], [8.933, 0.1, 0.25, 0, 0]];
+  const M = (list) => list.map((m) => [m[0], m[1], m[2], m[3] || 0, m[4] || 0]);
+
+  const INSTRUMENTS = {
+    bowl: { name: 'Singing Bowl', core: 'modal', transpose: 24, gain: 5.93, width: 0.35, sizeSemis: 12, sizeDecay: 0.8, mallet: 'felt',
+      t1: 18, slope: [1.3, 0.45], stretch: 0.02, contact: [0.014, 0.003], strikeNoise: 0.05,
+      groups: [{ base: 'note', modes: M([[1, 1, 1, 0.9], [2.76, 0.55, 0.8, 2.1], [5.15, 0.32, 0.6, 3.3], [8.23, 0.18, 0.45, 4.6], [12.05, 0.1, 0.35, 6], [16.5, 0.05, 0.28, 7.5]]) }],
+      rub: { attack: 1.6, release: 0.25, rot: 1.1, rotDepth: 0.55, lp: 900, tilt: 1.6, gain: 0.0865 },
+      breathe: { attack: 2.2, release: 0.6, period: 7, depth: 0.5, lp: 3000, tilt: 0.6, gain: 0.095, air: 0.03 },
+      scrape: { gain: 0.971 },
+      defaults: { excite: 'strike', force: 0.45, size: 0.5, material: 0.7, decay: 0.6 } },
+    gong: { name: 'Gong', core: 'modal', transpose: 12, gain: 2.91, width: 0.6, sizeSemis: 12, sizeDecay: 0.9, mallet: 'felt',
+      t1: 14, slope: [1.0, 0.25], stretch: 0.04, contact: [0.03, 0.006], strikeNoise: 0.02,
+      groups: [{ base: 'note', modes: gongModes() }],
+      bloom: { from: 8, ta: 0.4, td: 3.0, amt: 0.07 },
+      rub: { attack: 1.0, release: 0.4, rot: 0.4, rotDepth: 0.4, lp: 500, tilt: 0.4, gain: 0.0955 },
+      breathe: { attack: 2.5, release: 1.0, period: 9, depth: 0.6, lp: 2500, tilt: 0.2, gain: 0.101, air: 0.02 },
+      scrape: { gain: 1.24 },
+      defaults: { excite: 'strike', force: 0.5, size: 0.55, material: 0.65, decay: 0.6 } },
+    framedrum: { name: 'Frame / Shamanic Drum', core: 'membrane', transpose: 12, gain: 1.92, width: 0.3, sizeSemis: 9, sizeDecay: 0.7, mallet: 'hand',
+      t1: 0.9, slope: [1.6, 0.8], stretch: 0, contact: [0.012, 0.0025], strikeNoise: 0.08,
+      groups: [{ base: 'note', modes: BESSEL }],
+      glide: { amt: 0.06, tau: 0.09, modes: 4 }, slap: { level: 0.25, hp: 900, decay: 0.025 },
+      rub: { attack: 0.08, release: 0.15, rot: 0, rotDepth: 0, lp: 2500, tilt: 0, gain: 0.0727 },
+      breathe: { attack: 0.4, release: 0.3, period: 2.5, depth: 0.7, lp: 6000, tilt: 0, gain: 0.0946, air: 0.2 },
+      scrape: { gain: 2.9 },
+      defaults: { excite: 'strike', force: 0.6, size: 0.55, material: 0.4, decay: 0.5 } },
+    oceandrum: { name: 'Ocean Drum', core: 'particles', transpose: 24, gain: 0.153, width: 0.7, sizeSemis: 7, sizeDecay: 0.5, mallet: 'hand',
+      t1: 0.5, slope: [1.4, 0.8], stretch: 0, contact: [0.004, 0.001], strikeNoise: 0,
+      groups: [{ base: 'note', mul: 0.4, modes: BESSEL.slice(0, 8) }].concat(pings(8, 2500, 9000, 0.008, 0.02, 11)),
+      // the beads move as one mass: a dense sizzle of tiny hits (grain), the surf (hiss) that opens as the wave peaks, and the skin's rumble
+      particle: { rate: 4000, grain: 0.18, body: 0.5, hiss: 0.9, hissHp: 700, hissLp: 6500, hissOpen: 1, rumble: 0.6, cluster: 0, strike: { ta: 0.9, td: 1.3 }, flutter: 0.25 },
+      rub: { attack: 0.3, release: 0.5, gain: 1.56 }, breathe: { attack: 1.0, release: 1.2, period: 7, gain: 1.84 }, scrape: { gain: 1.2 },
+      defaults: { excite: 'strike', force: 0.55, size: 0.5, material: 0.5, decay: 0.5 } },
+    rainstick: { name: 'Rainstick', core: 'particles', transpose: 24, gain: 4.16, width: 0.6, sizeSemis: 7, sizeDecay: 0.5, mallet: 'hand',
+      t1: 0.4, slope: [1.2, 0.6], stretch: 0, contact: [0.003, 0.0008], strikeNoise: 0,
+      groups: [{ base: 'note', noise: 0, modes: M([[1, 0.5, 1], [2, 0.3, 0.9], [3, 0.2, 0.8], [4, 0.1, 0.7]]) }].concat(pings(14, 900, 4800, 0.012, 0.04, 23)),
+      // separate pebbles: fewer, louder, woody ticks that come in little cascades, through a hollow tube; no surf
+      particle: { rate: 260, grain: 1, body: 0.25, hiss: 0, hissHp: 2000, hissLp: 10000, hissOpen: 0, rumble: 0, cluster: 0.6, strike: { ta: 0.05, td: 2.2 }, flutter: 0.5 },
+      rub: { attack: 0.2, release: 0.4, gain: 3.6 }, breathe: { attack: 0.8, release: 1.0, period: 5, gain: 3.5 }, scrape: { gain: 1.02 },
+      defaults: { excite: 'strike', force: 0.5, size: 0.5, material: 0.5, decay: 0.5 } },
+    handpan: { name: 'Handpan', core: 'modal', transpose: 24, gain: 6.07, width: 0.3, sizeSemis: 5, sizeDecay: 0.6, mallet: 'finger',
+      t1: 4.5, slope: [1.2, 0.5], stretch: 0, contact: [0.006, 0.0018], strikeNoise: 0.1,
+      groups: [{ base: 'note', modes: M([[1, 1, 1, 0.25], [2, 0.5, 0.7, 0.6], [3, 0.35, 0.55, 0.9], [4.95, 0.08, 0.3], [6.1, 0.05, 0.25]]) }],
+      rub: { attack: 0.5, release: 0.3, rot: 0.8, rotDepth: 0.3, lp: 1500, tilt: 1, gain: 0.0407 },
+      breathe: { attack: 1.2, release: 0.6, period: 5, depth: 0.5, lp: 4000, tilt: 0.5, gain: 0.0632, air: 0.04 },
+      scrape: { gain: 1.54 },
+      defaults: { excite: 'strike', force: 0.45, size: 0.5, material: 0.6, decay: 0.5 } },
+    kalimba: { name: 'Kalimba', core: 'modal', transpose: 36, gain: 5.17, width: 0.2, sizeSemis: 5, sizeDecay: 0.5, mallet: 'finger',
+      t1: 1.8, slope: [1.5, 0.7], stretch: 0, contact: [0.004, 0.0012], strikeNoise: 0.06,
+      groups: [{ base: 'note', modes: M([[1, 1, 1], [5.95, 0.22, 0.3], [16, 0.07, 0.15]]) },
+        { base: 240, follow: 0, t1: 0.12, exc: 0.35, modes: M([[1, 1, 1], [2.17, 0.55, 0.65], [4.8, 0.28, 0.4]]) }],
+      rub: { attack: 0.2, release: 0.15, rot: 0, rotDepth: 0, lp: 3000, tilt: 0.5, gain: 0.0391 },
+      breathe: { attack: 0.8, release: 0.4, period: 4, depth: 0.5, lp: 5000, tilt: 0.5, gain: 0.0457, air: 0.05 },
+      scrape: { gain: 1.64 },
+      defaults: { excite: 'strike', force: 0.5, size: 0.5, material: 0.55, decay: 0.5 } },
+    chimes: { name: 'Wind Chimes', core: 'particles', transpose: 36, gain: 4.2, width: 0.8, sizeSemis: 7, sizeDecay: 0.6, mallet: 'wood',
+      t1: 5, slope: [1.1, 0.4], stretch: 0.01, contact: [0.0015, 0.0004], strikeNoise: 0,
+      groups: [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2].map((r, i) => ({ base: 'note', mul: r, noise: 0, modes: TUBE, pan: [-0.8, 0.5, -0.3, 0.8, -0.6, 0.2][i] })),
+      particle: { rate: 9, grain: 1, body: 0, hiss: 0, hissHp: 2000, hissLp: 9000, hissOpen: 0, rumble: 0, cluster: 0, strike: { ta: 0.05, td: 1.4 }, flutter: 0.6, all: true },
+      rub: { attack: 0.6, release: 0.8, gain: 1.26 }, breathe: { attack: 1.5, release: 1.5, period: 6, gain: 1.64 }, scrape: { gain: 1.24 },
+      defaults: { excite: 'strike', force: 0.5, size: 0.5, material: 0.7, decay: 0.5 } },
+    tingsha: { name: 'Tingsha', core: 'modal', transpose: 24, gain: 2.93, width: 0.5, sizeSemis: 7, sizeDecay: 0.6, mallet: 'wood',
+      t1: 9, slope: [0.9, 0.25], stretch: 0.02, contact: [0.0008, 0.0003], strikeNoise: 0.25, double: [0.004, 0.6],
+      groups: [{ base: 'note', modes: M([[1, 1, 1, 4], [1.59, 0.6, 0.8, 6], [2.33, 0.45, 0.7, 9], [2.93, 0.35, 0.6, 11], [3.62, 0.25, 0.5, 14], [4.41, 0.18, 0.45, 17], [5.27, 0.12, 0.4, 20], [6.2, 0.08, 0.35, 24]]) }],
+      rub: { attack: 0.8, release: 0.4, rot: 2.0, rotDepth: 0.4, lp: 4000, tilt: 0.5, gain: 0.103 },
+      breathe: { attack: 1.5, release: 0.8, period: 6, depth: 0.5, lp: 8000, tilt: 0.3, gain: 0.127, air: 0.02 },
+      scrape: { gain: 2.12 },
+      defaults: { excite: 'strike', force: 0.5, size: 0.5, material: 0.7, decay: 0.5 } }
+  };
+  // mallets: contact time x, contact noise +, hardness +
+  const MALLETS = { felt: [1.7, 0.02, -0.25], rubber: [1.15, 0.03, -0.08], wood: [0.45, 0.14, 0.3], hand: [1.35, 0.18, -0.12], finger: [0.75, 0.08, 0.05] };
+  const EXCITES = ['strike', 'flam', 'roll', 'rub', 'scrape', 'breathe'];
+  const MALLET_NAMES = ['auto', 'felt', 'rubber', 'wood', 'hand', 'finger'];
+  const DEFAULT_PARAMS = { inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5, octave: 0, size: 0.5, material: 0.7, decay: 0.6,
+    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1 };
+  /* EXPRESSIVE PLAY: the keys stay pitch; how a key is played picks the gesture.
+     HOLD: a struck note still held after HOLD_T turns into this instrument's held gesture (AUTO), or the one chosen.
+     REPEAT: the same key struck again within REPEAT_T rolls while it is held.
+     Pressure (mod wheel / aftertouch) scales the ongoing gestures (x1 at none, x2.5 at full); pitch bend moves POSITION (+-0.5). */
+  const HOLDS = ['auto', 'none', 'roll', 'rub', 'scrape', 'breathe'];
+  const HOLD_AUTO = { bowl: 'rub', gong: 'roll', framedrum: 'roll', oceandrum: 'rub', rainstick: 'rub', handpan: 'roll', kalimba: 'none', chimes: 'rub', tingsha: 'none' };
+  const HOLD_T = 0.5, REPEAT_T = 0.2;
+  const LIVE = ['force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat'];
+
+  /* ---------------- the noise generator (32-bit integer, identical in C++) ---------------- */
+  function rngStep(s) { return (Math.imul(s, 1664525) + 1013904223) >>> 0; }
+
+  /* ---------------- one voice ---------------- */
+  const MAXM = 64, MAXG = 16;
+  function Voice() {
+    this.re = new Float64Array(MAXM); this.im = new Float64Array(MAXM);
+    this.c = new Float64Array(MAXM); this.s = new Float64Array(MAXM); this.R = new Float64Array(MAXM); this.w = new Float64Array(MAXM);
+    this.gi = new Float64Array(MAXM); this.gn = new Float64Array(MAXM); this.gb = new Float64Array(MAXM);
+    this.pl = new Float64Array(MAXM); this.pr = new Float64Array(MAXM); this.grp = new Int32Array(MAXM);
+    // what each mode is (its index in its group, which of a pair): it is re-tuned from the tables when a control moves
+    this.mk = new Int32Array(MAXM); this.md = new Int32Array(MAXM);
+    this.gimp = new Float64Array(MAXG); this.glp = new Float64Array(MAXG); this.ga = new Float64Array(MAXG); this.gx = new Float64Array(MAXG);
+    this.n = 0; this.ng = 0; this.active = false; this.fade = 0; this.gainNow = 1;
+  }
+
+  function RECore(sr, seed) {
+    this.sr = sr; this.rng = (seed >>> 0) || 1;
+    this.p = Object.assign({}, DEFAULT_PARAMS);
+    this.voices = []; for (let i = 0; i < 10; i++) this.voices.push(new Voice());
+    this.age = 0; this.sustainOn = false; this.ver = 0;
+    this.t = 0; this.pm = 1; this.bendPos = 0;   // the sample clock; pressure's multiplier; pitch bend's POSITION offset
+    // the WATER waver's two phasors (0.7 and 1.9 Hz), stepped every 32 samples
+    this.w1c = Math.cos(TAU * 0.7 * 32 / sr); this.w1s = Math.sin(TAU * 0.7 * 32 / sr);
+    this.w2c = Math.cos(TAU * 1.9 * 32 / sr); this.w2s = Math.sin(TAU * 1.9 * 32 / sr);
+  }
+  RECore.INSTRUMENTS = INSTRUMENTS; RECore.EXCITES = EXCITES; RECore.HOLDS = HOLDS; RECore.HOLD_AUTO = HOLD_AUTO; RECore.MALLETS = MALLET_NAMES; RECore.DEFAULT_PARAMS = DEFAULT_PARAMS;
+
+  // pressure 0..1 and pitch bend -1..1, from the mod wheel / aftertouch and the bend wheel
+  RECore.prototype.setExpr = function (m) {
+    if (m.press !== undefined) this.pm = 1 + 1.5 * clamp(num(m.press, 0), 0, 1);
+    if (m.bend !== undefined) { const b = clamp(num(m.bend, 0), -1, 1); if (b !== this.bendPos) { this.bendPos = b; this.ver++; } }
+  };
+
+  RECore.prototype.setParams = function (p) {
+    const q = this.p, before = LIVE.map((k) => q[k]).join(',');
+    if (p.inst && INSTRUMENTS[p.inst]) q.inst = p.inst;
+    if (EXCITES.indexOf(p.excite) >= 0) q.excite = p.excite;
+    if (MALLET_NAMES.indexOf(p.mallet) >= 0) q.mallet = p.mallet;
+    q.force = clamp(num(p.force, q.force), 0, 1); q.rate = clamp(num(p.rate, q.rate), 0, 1);
+    q.octave = clamp(Math.round(num(p.octave, q.octave)), -3, 2);
+    q.size = clamp(num(p.size, q.size), 0, 1); q.material = clamp(num(p.material, q.material), 0, 1); q.decay = clamp(num(p.decay, q.decay), 0, 1);
+    q.position = clamp(num(p.position, q.position), 0, 1); q.damp = clamp(num(p.damp, q.damp), 0, 1); q.beat = clamp(num(p.beat, q.beat), 0, 1);
+    q.water = clamp(num(p.water, q.water), 0, 1);
+    q.level = clamp(num(p.level, q.level), 0, 1.5); q.voices = clamp(Math.round(num(p.voices, q.voices)), 1, 8);
+    if (HOLDS.indexOf(p.hold) >= 0) q.hold = p.hold;
+    if (p.repeat !== undefined) q.repeat = p.repeat ? 1 : 0;
+    if (LIVE.map((k) => q[k]).join(',') !== before) this.ver++;
+  };
+
+  // a free voice (or the oldest sounding one, which fades out)
+  RECore.prototype.alloc = function () {
+    let count = 0, oldest = null;
+    for (const v of this.voices) if (v.active && !(v.fade > 0)) { count++; if (!oldest || v.age < oldest.age) oldest = v; }
+    if (count >= this.p.voices && oldest) oldest.fade = 1 - Math.exp(-1 / (0.005 * this.sr));   // stolen: fades out over ~5 ms
+    for (const v of this.voices) if (!v.active) return v;
+    let any = null; for (const v of this.voices) if (v.fade > 0 && (!any || v.age < any.age)) any = v;   // every slot busy: reuse a fading one
+    return any || oldest;
+  };
+
+  // the pitch of a note now (OCTAVE and SIZE move it)
+  RECore.prototype.noteHz = function (I, note) {
+    const P = this.p, sizeOct = (0.5 - P.size) * 2 * I.sizeSemis / 12;
+    return 440 * Math.pow(2, (note + I.transpose + 12 * P.octave - 69) / 12 + sizeOct);
+  };
+
+  /* every mode's tuning, decay and excitation gains from the controls now (when a note starts, and whenever a control moves) */
+  RECore.prototype.tune = function (v) {
+    const P = this.p, I = INSTRUMENTS[v.inst], sr = this.sr;
+    const fNote = this.noteHz(I, v.note), tune = fNote / (440 * Math.pow(2, (60 - 69) / 12));
+    const tMul = Math.pow(2, (P.decay - 0.5) * 4) * Math.pow(2, (P.size - 0.5) * 2 * I.sizeDecay);
+    const slope = I.slope[0] + (I.slope[1] - I.slope[0]) * P.material;
+    const stretch = 1 + I.stretch * (P.material - 0.5) * 2;
+    const split = P.beat <= 0.5 ? P.beat * 2 : 1 + (P.beat - 0.5) * 6;
+    const damp = v.held || v.sustained ? 1 : 1 - 0.97 * P.damp;
+    const ex = v.excite, X = ex === 'rub' || ex === 'scrape' ? I.rub : ex === 'breathe' ? I.breathe : null;
+    const pos = clamp(P.position + 0.5 * this.bendPos, 0, 1), membrane = I.core === 'membrane';
+    for (let n = 0; n < v.n; n++) {
+      const g = I.groups[v.grp[n]], k = v.mk[n], m = g.modes[k], d = v.md[n];
+      const f0 = g.base === 'note' ? fNote * (g.mul || 1) : g.base * Math.pow(tune, g.follow || 0);
+      const ratio = m[0] > 1 ? Math.pow(m[0], stretch) : m[0];
+      const f = f0 * ratio + (d ? m[3] * split * (0.5 + 0.5 * P.material) : 0);
+      const T = clamp((g.t1 || I.t1) * tMul * m[2] * Math.pow(ratio, -slope) * (d ? 0.9 : 1) * damp, 0.004, 120);
+      const R = f >= 0.45 * sr || f <= 10 ? 0 : Math.exp(-6.907755278982137 / (T * sr)), w = TAU * f / sr;
+      v.R[n] = R; v.w[n] = w; v.c[n] = R * Math.cos(w); v.s[n] = R * Math.sin(w);
+      // where it is struck: the centre favours the low (and a drum's round) modes, the edge the high ones
+      const posW = (membrane ? (m[4] ? 1 + (0.5 - pos) * 1.4 : 1 + (pos - 0.5) * 1.2) : 1) * Math.pow(k + 1, (pos - 0.5) * 1.2);
+      const a = R === 0 ? 0 : m[1] * (m[3] > 0 ? (d ? 0.45 : 0.55) : 1) * (g.exc == null ? 1 : g.exc) * posW;
+      v.gi[n] = a;
+      const tilt = X && X.tilt ? Math.pow(1 / (k + 1), X.tilt) : 1;
+      v.gn[n] = a * Math.sqrt(1 - R * R) * tilt * 40 * (g.noise == null ? 1 : g.noise);
+      v.gb[n] = I.bloom && k >= I.bloom.from ? a * Math.sqrt(1 - R * R) * 40 : 0;
+    }
+    v.ver = this.ver;
+    // playing that goes on follows FORCE and RATE live
+    v.liveF = (0.15 + 0.85 * P.force) / (0.15 + 0.85 * v.force0);
+    v.rollIv = Math.round(sr / (3 * Math.pow(2, P.rate * 3)));
+    v.scrRate = (200 + 1800 * P.rate) * (0.3 + 0.7 * P.force) / sr;
+    v.ssc = Math.cos(TAU * (0.5 + 2.5 * P.rate) / sr); v.sss = Math.sin(TAU * (0.5 + 2.5 * P.rate) / sr);
+    v.wMoved = true;   // the pitch-moving pass (drum drop, water) starts again from these tunings
+  };
+
+  RECore.prototype.noteOn = function (id, note, vel) {
+    const P = this.p, I = INSTRUMENTS[P.inst], sr = this.sr;
+    const v01 = clamp(num(vel, 100) / 127, 0, 1);
+    // the same key on the same instrument plays the resonator that is already ringing (as a real bowl or drum would)
+    let v = null;
+    for (const x of this.voices) if (x.active && !(x.fade > 0) && x.note === note && x.inst === P.inst && x.excite === P.excite) { v = x; break; }
+    const fresh = !v;
+    if (fresh) v = this.alloc();
+    const since = fresh ? 1e12 : this.t - v.onT; v.onT = this.t;
+    v.id = id; v.note = note; v.age = ++this.age; v.held = true; v.sustained = false; v.inst = P.inst; v.excite = P.excite;
+    v.vrng = rngStep(this.rng ^ (Math.imul(note + 1, 0x9e3779b1) >>> 0)); this.rng = rngStep(this.rng);
+    const force = P.force, mal = MALLETS[P.mallet === 'auto' ? I.mallet : P.mallet];
+    const hard = clamp(force * (0.55 + 0.45 * v01) + (P.material - 0.5) * 0.3 + mal[2], 0, 1);
+    const amp = I.gain * (0.15 + 0.85 * force) * Math.pow(0.2 + 0.8 * v01, 1.3);
+    v.force0 = force;
+    const ex = P.excite, X = ex === 'rub' || ex === 'scrape' ? I.rub : ex === 'breathe' ? I.breathe : null;
+    const struck = ex === 'strike' || ex === 'flam' || ex === 'roll';
+    const isPart = I.core === 'particles';
+    if (fresh) {
+      let n = 0;
+      I.groups.forEach((g, gi) => {
+        if (gi >= MAXG) return;
+        g.modes.forEach((m, k) => {
+          const pairs = m[3] > 0 ? 2 : 1;
+          for (let d = 0; d < pairs; d++) {
+            if (n >= MAXM) return;
+            v.grp[n] = gi; v.mk[n] = k; v.md[n] = d; v.re[n] = 0; v.im[n] = 0;
+            const pp = clamp((g.pan || 0) + I.width * (((n * 0.6180339887498949) % 1) * 2 - 1) * (g.pan ? 0.3 : 1), -1, 1);
+            v.pl[n] = Math.sqrt(0.5 * (1 - pp)); v.pr[n] = Math.sqrt(0.5 * (1 + pp));
+            n++;
+          }
+        });
+        v.gimp[gi] = 0; v.glp[gi] = 0;
+      });
+      v.n = n; v.ng = Math.min(I.groups.length, MAXG);
+      v.nlp = 0; v.nenv = 0; v.phc = 1; v.phs = 0; v.lfc = 1; v.lfs = 0; v.hlp1 = 0; v.hlp2 = 0; v.slp = 0;
+      v.wc1 = 1; v.ws1 = 0; v.wc2 = 1; v.ws2 = 0; v.slosh = 0; v.wCount = 0; v.scc = 1; v.scs = 0; v.gl = 0; v.glN = 0;
+    }
+    for (let gi = 0; gi < v.ng; gi++) v.ga[gi] = 1 - Math.exp(-TAU * (2000 + 12000 * hard) / sr);   // the mallet / bead hardness on impacts
+    this.tune(v);
+    v.amp = amp; v.active = true; v.fade = 0; v.gainNow = 1;
+    // ---- the strike pulse: contact time soft .. hard, never longer than a third of the lowest mode's period (a longer pulse cancels it)
+    const g0 = I.groups[0], f1 = g0.base === 'note' ? this.noteHz(I, note) * (g0.mul || 1) : g0.base;
+    const contact = Math.min((I.contact[0] + (I.contact[1] - I.contact[0]) * hard) * mal[0], (0.33 / f1) * (1 - 0.85 * hard));
+    v.pulseN = Math.max(2, Math.round(contact * sr)); v.pulseI = 0; v.pulseAmp = amp * (struck && !isPart ? 1 : 0);
+    v.pc = Math.cos(TAU / v.pulseN); v.ps = Math.sin(TAU / v.pulseN); v.pxr = 1; v.pxi = 0;
+    v.strikeNoise = I.strikeNoise + mal[1];
+    if (ex === 'flam') { v.pulseAmp *= 0.45; v.pulse2 = Math.round((0.018 + 0.03 * (1 - P.rate)) * sr); v.pulse2Amp = 1 / 0.45; }
+    else { v.pulse2 = I.double && struck ? Math.round(I.double[0] * sr) : -1; v.pulse2Amp = I.double ? I.double[1] : 0; }
+    v.roll = ex === 'roll'; v.rollT = v.rollIv; v.rollAlt = 0; v.rollEnv = 1;
+    // rub / scrape / breathe noise
+    v.noiseOn = !!X && !isPart; v.nTarget = v.noiseOn ? 1 : 0;
+    if (X && !isPart) this.excNoise(v, ex);
+    else { v.nGain = 0; v.rotDepth = 0; v.rc = 1; v.rs = 0; v.air = 0; v.scrAmp = 0; }
+    // gong bloom (the shimmer that swells after the hit)
+    if (I.bloom && struck) {
+      const ta = I.bloom.ta, td = I.bloom.td * Math.pow(2, (P.size - 0.5)), tp = Math.log(td / ta) * ta * td / (td - ta);
+      v.b1 = 1; v.b2 = 1; v.bd1 = Math.exp(-1 / (td * sr)); v.bd2 = Math.exp(-1 / (ta * sr));
+      v.bAmp = amp * I.bloom.amt * force * force / (Math.exp(-tp / td) - Math.exp(-tp / ta));
+    } else { v.b1 = 0; v.b2 = 0; v.bd1 = 0; v.bd2 = 0; v.bAmp = 0; }
+    // membrane: pitch drop and skin slap (again on every hit of a roll)
+    v.glAmt = I.glide && struck ? I.glide.amt * force * (0.4 + 0.6 * v01) : 0;
+    if (v.glAmt > 0) { v.gl = v.glAmt; v.glN = Math.min(I.glide.modes, v.n); }
+    v.glDec = I.glide ? Math.exp(-32 / (I.glide.tau * sr)) : 0;
+    v.slap0 = I.slap && struck ? I.slap.level * amp * (0.3 + 0.7 * hard) * 4 * (1 + mal[1] * 3) : 0;
+    v.slap = v.slap0; v.slapDec = I.slap ? Math.exp(-1 / (I.slap.decay * sr)) : 0; v.slapA = I.slap ? 1 - Math.exp(-TAU * I.slap.hp / sr) : 0;
+    // water: every hit sloshes it
+    if (struck) v.slosh = 1;
+    v.sloshDec = Math.exp(-32 / (0.5 * sr));
+    // particles: impact density
+    if (isPart) {
+      const Q = I.particle, sz = Math.pow(2, (P.size - 0.5) * 1.2);
+      v.part = true; v.pRate = Q.rate * (0.2 + 0.8 * force) / sr; v.pBody = Q.body; v.pAll = !!Q.all;
+      v.pAmp = amp * Q.grain; v.hiss = Q.hiss * amp; v.hA1 = 1 - Math.exp(-TAU * Q.hissHp / sr); v.hA2 = 1 - Math.exp(-TAU * Q.hissLp / sr);
+      v.hOpen = Q.hissOpen; v.cluster = Q.cluster; v.clN = 0; v.clT = 0;
+      v.rumble = Q.rumble * amp; v.nlpA = 1 - Math.exp(-TAU * 300 / sr);
+      v.flutter = ex === 'scrape' ? 0.9 : Q.flutter; v.pFirst = struck && ex !== 'roll' && !!Q.all;   // chimes: the first clapper hit sounds at once
+      v.pMode = ex === 'roll' ? 'roll' : struck ? 'strike' : ex === 'breathe' ? 'breathe' : 'rub';
+      if (v.pMode === 'strike') {
+        const ta = Q.strike.ta * sz, td = Q.strike.td * sz, tp = Math.log(td / ta) * ta * td / (td - ta);
+        v.g1 = 1; v.g2 = 1; v.gd1 = Math.exp(-1 / (td * sr)); v.gd2 = Math.exp(-1 / (ta * sr)); v.gNorm = 1 / (Math.exp(-tp / td) - Math.exp(-tp / ta));
+      } else {
+        const X2 = ex === 'breathe' ? I.breathe : I.rub;
+        const xg = (X2.gain || 1) * (ex === 'scrape' ? I.scrape.gain : 1);
+        v.pAmp *= xg; v.hiss *= xg; v.rumble *= xg;
+        v.g1 = 0; v.g2 = 0; v.nTarget = 1; v.nAtk = 1 - Math.exp(-1 / (X2.attack * sr)); v.nRel = 1 - Math.exp(-1 / (X2.release * sr));
+        const per = ex === 'breathe' ? I.breathe.period * sz : 1 / 0.9;
+        v.rc = Math.cos(TAU / (per * sr)); v.rs = Math.sin(TAU / (per * sr));
+      }
+      v.lc = Math.cos(TAU * 0.37 / sr); v.ls = Math.sin(TAU * 0.37 / sr);
+    } else v.part = false;
+    // expressive play: a quick repeat of the key rolls; a strike held long enough turns into the held gesture
+    v.holdLeft = 0; v.holdG = P.hold === 'auto' ? HOLD_AUTO[P.inst] : P.hold;
+    if (struck && ex !== 'roll') {
+      if (P.repeat && since < REPEAT_T * sr) this.beginGesture(v, 'roll');
+      else if (v.holdG !== 'none') v.holdLeft = Math.round(HOLD_T * sr);
+    }
+  };
+
+  // the noise of rub / scrape / breathe on a modal or membrane voice (at the note's amplitude and FORCE)
+  RECore.prototype.excNoise = function (v, ex) {
+    const P = this.p, I = INSTRUMENTS[v.inst], sr = this.sr, amp = v.amp, force = v.force0;
+    const X = ex === 'breathe' ? I.breathe : I.rub;
+    v.nAtk = 1 - Math.exp(-1 / ((ex === 'scrape' ? 0.12 : X.attack) * sr)); v.nRel = 1 - Math.exp(-1 / (X.release * sr));
+    v.nlpA = 1 - Math.exp(-TAU * (ex === 'scrape' ? 6000 : X.lp) * (0.6 + 0.8 * P.material) / sr);
+    v.nGain = amp * X.gain * (0.4 + 0.6 * force) * (ex === 'scrape' ? 0.35 * I.scrape.gain : 1);
+    const rot = ex === 'rub' ? X.rot : ex === 'scrape' ? 0 : 1 / X.period;
+    v.rotDepth = ex === 'rub' ? X.rotDepth : ex === 'scrape' ? 0 : X.depth; v.rc = Math.cos(TAU * rot / sr); v.rs = Math.sin(TAU * rot / sr);
+    v.air = ex === 'breathe' ? (X.air || 0) * amp : 0;
+    v.scrAmp = ex === 'scrape' ? amp * 0.06 * I.scrape.gain : 0;
+  };
+
+  // a struck note goes on into a held gesture: roll, rub, scrape or breathe
+  RECore.prototype.beginGesture = function (v, g) {
+    const I = INSTRUMENTS[v.inst], sr = this.sr;
+    if (v.part) {
+      const Q = I.particle, X2 = g === 'breathe' ? I.breathe : I.rub, sz = Math.pow(2, (this.p.size - 0.5) * 1.2);
+      const xg = (X2.gain || 1) * (g === 'scrape' ? I.scrape.gain : 1);
+      v.pAmp *= xg; v.hiss *= xg; v.rumble *= xg;
+      v.g1 = 0; v.g2 = 0; v.nTarget = 1; v.nAtk = 1 - Math.exp(-1 / (X2.attack * sr)); v.nRel = 1 - Math.exp(-1 / (X2.release * sr));
+      const per = g === 'breathe' ? I.breathe.period * sz : 1 / 0.9;
+      v.rc = Math.cos(TAU / (per * sr)); v.rs = Math.sin(TAU / (per * sr));
+      v.pMode = g === 'roll' ? 'roll' : g === 'breathe' ? 'breathe' : 'rub'; v.rollEnv = 1;
+      v.flutter = g === 'scrape' ? 0.9 : Q.flutter; v.pFirst = false;
+      if (g !== 'roll') v.excite = g;
+    } else if (g === 'roll') { v.roll = true; v.rollT = v.rollIv; v.rollEnv = 1; }
+    else { v.excite = g; this.tune(v); this.excNoise(v, g); v.noiseOn = true; v.nTarget = 1; }
+  };
+
+  RECore.prototype.noteOff = function (id) {
+    for (const v of this.voices) if (v.active && v.id === id && v.held) { if (this.sustainOn) v.sustained = true; else this.release(v); }
+  };
+  RECore.prototype.release = function (v) { v.held = false; v.sustained = false; v.nTarget = 0; v.roll = false; v.holdLeft = 0; if (this.p.damp > 0) this.tune(v); };
+  RECore.prototype.sustain = function (on) {
+    this.sustainOn = !!on;
+    if (!on) for (const v of this.voices) if (v.active && v.sustained) this.release(v);
+  };
+  RECore.prototype.panic = function () { for (const v of this.voices) v.active = false; };
+  // CHOKE: a hand on the instrument: everything sounding fades out over about 40 ms
+  RECore.prototype.choke = function () { for (const v of this.voices) if (v.active) { v.fade = 1 - Math.exp(-1 / (0.04 * this.sr)); v.held = false; v.holdLeft = 0; } };
+  RECore.prototype.activeVoices = function () { let n = 0; for (const v of this.voices) if (v.active) n++; return n; };
+
+  // soft ceiling: untouched below 0.7, then a smooth knee towards 1
+  function soft(x) { const a = x < 0 ? -x : x; if (a <= 0.7) return x; const u = (a - 0.7) / 0.3, y = 0.7 + 0.3 * u / (1 + u); return x < 0 ? -y : y; }
+
+  /* render frames [off, off + n) of L and R (written, not added) */
+  RECore.prototype.render = function (L, R, off, n) {
+    for (let i = 0; i < n; i++) { L[off + i] = 0; R[off + i] = 0; }
+    for (const v of this.voices) if (v.active) { if (v.ver !== this.ver) this.tune(v); this.renderVoice(v, L, R, off, n); }
+    const g = this.p.level;
+    for (let i = off; i < off + n; i++) { L[i] = soft(L[i] * g); R[i] = soft(R[i] * g); }
+    this.t += n;
+  };
+
+  RECore.prototype.renderVoice = function (v, L, R, off, n) {
+    const N = v.n, G = v.ng, re = v.re, im = v.im, c = v.c, s = v.s, gi = v.gi, gn = v.gn, gb = v.gb, pl = v.pl, pr = v.pr, grp = v.grp;
+    const gimp = v.gimp, glp = v.glp, ga = v.ga, gx = v.gx, water = this.p.water, fl = v.liveF * this.pm;
+    let rng = v.vrng, energy = 0, busy = false;
+    for (let i = 0; i < n; i++) {
+      // ---- held long enough: the strike goes on into the held gesture
+      if (v.holdLeft > 0 && --v.holdLeft === 0 && v.held) this.beginGesture(v, v.holdG);
+      // ---- moving pitch, every 32 samples: a drum's drop after a hit, and WATER (waver + slosh)
+      if (v.glN > 0 || water > 0 || v.wMoved) {
+        if (v.wCount === 0) {
+          let a = v.wc1 * this.w1c - v.ws1 * this.w1s; v.ws1 = v.wc1 * this.w1s + v.ws1 * this.w1c; v.wc1 = a;
+          a = v.wc2 * this.w2c - v.ws2 * this.w2s; v.ws2 = v.wc2 * this.w2s + v.ws2 * this.w2c; v.wc2 = a;
+          const mw = 1 + water * (0.018 * v.ws1 + 0.01 * v.ws2 - 0.025 * v.slosh);
+          v.slosh *= v.sloshDec;
+          const m = 1 + v.gl;
+          for (let k = 0; k < N; k++) { const w = v.w[k] * (k < v.glN ? m : 1) * mw; c[k] = v.R[k] * Math.cos(w); s[k] = v.R[k] * Math.sin(w); }
+          v.gl *= v.glDec;
+          if (v.gl < 1e-5) { v.gl = 0; v.glN = 0; }
+          v.wMoved = water > 0 || v.glN > 0;   // one more pass after it stops: back to the plain tuning
+        }
+        v.wCount = (v.wCount + 1) & 31;
+      }
+      // ---- noise
+      rng = rngStep(rng); const nz = rng / 2147483648 - 1;
+      // ---- roll: the next hit (slightly uneven, alternating hands)
+      if (v.roll) {
+        if (--v.rollT <= 0) {
+          rng = rngStep(rng); const u = rng / 4294967296;
+          v.rollT = Math.max(16, Math.round(v.rollIv * (0.88 + 0.24 * u))); v.rollAlt ^= 1;
+          v.pulseI = 0; v.pxr = 1; v.pxi = 0; v.pulseAmp = v.part ? 0 : v.amp * fl * (0.65 + 0.35 * u) * (v.rollAlt ? 0.85 : 1);
+          if (v.glAmt > 0) { v.gl = v.glAmt * 0.6; v.glN = Math.min(4, N); }
+          v.slap = v.slap0 * 0.7; v.slosh = 1; v.rollEnv = 1;
+        }
+      }
+      // ---- the strike pulse (raised cosine, area 1) plus a little contact noise
+      let pulse = 0;
+      if (v.pulseI < 0) v.pulseI++;   // the gap before a second hit (flam, tingsha's clash)
+      else if (v.pulseI < v.pulseN) {
+        const shape = (1 - v.pxr) / v.pulseN;
+        pulse = v.pulseAmp * shape * (1 + v.strikeNoise * nz * 4);
+        const xr = v.pxr * v.pc - v.pxi * v.ps; v.pxi = v.pxr * v.ps + v.pxi * v.pc; v.pxr = xr;
+        v.pulseI++;
+        if (v.pulseI === v.pulseN && v.pulse2 > 0) { v.pulseI = -v.pulse2; v.pulse2 = -1; v.pulseAmp *= v.pulse2Amp; v.pxr = 1; v.pxi = 0; }
+      }
+      // ---- rub / scrape / breathe noise, with its slow rotation or swell; scrape adds grains, in strokes
+      let exN = 0, air = 0, grain = 0;
+      if (v.nGain > 0) {
+        v.nenv += (v.nTarget - v.nenv) * (v.nTarget > v.nenv ? v.nAtk : v.nRel);
+        v.nlp += (nz - v.nlp) * v.nlpA;
+        const pr2 = v.phc * v.rc - v.phs * v.rs; v.phs = v.phc * v.rs + v.phs * v.rc; v.phc = pr2;
+        const mod = v.excite === 'rub' ? 1 + v.rotDepth * v.phs : 1 - v.rotDepth * (0.5 + 0.5 * v.phc);
+        exN = v.nGain * fl * v.nenv * v.nlp * mod;
+        air = v.air * v.nenv * mod * (nz - v.nlp);
+        if (v.scrAmp > 0) {
+          const sr2 = v.scc * v.ssc - v.scs * v.sss; v.scs = v.scc * v.sss + v.scs * v.ssc; v.scc = sr2;
+          const stroke = v.scs < 0 ? -v.scs : v.scs;
+          rng = rngStep(rng);
+          if (rng / 4294967296 < v.scrRate * v.nenv * (0.2 + 0.8 * stroke)) { rng = rngStep(rng); grain = v.scrAmp * fl * (0.3 + 0.7 * (rng / 4294967296)) * ((rng & 1) ? 1 : -1); }
+          exN *= 0.5 + 0.5 * stroke;
+        }
+      }
+      // ---- gong bloom
+      let bl = 0;
+      if (v.bAmp > 0) { v.b1 *= v.bd1; v.b2 *= v.bd2; bl = v.bAmp * (v.b1 - v.b2) * nz; }
+      // ---- particles
+      let hiss = 0;
+      if (v.part) {
+        let dens;
+        if (v.pMode === 'strike') { v.g1 *= v.gd1; v.g2 *= v.gd2; dens = (v.g1 - v.g2) * v.gNorm; if (dens < 0.03 && v.g2 < v.g1 * 0.5) { dens = 0; v.g1 = 0; } }   // the gesture ends: no stray late grains
+        else {
+          v.nenv += (v.nTarget - v.nenv) * (v.nTarget > v.nenv ? v.nAtk : v.nRel);
+          const pr2 = v.phc * v.rc - v.phs * v.rs; v.phs = v.phc * v.rs + v.phs * v.rc; v.phc = pr2;
+          const lr = v.lfc * v.lc - v.lfs * v.ls; v.lfs = v.lfc * v.ls + v.lfs * v.lc; v.lfc = lr;
+          if (v.pMode === 'breathe') { const h = 0.5 - 0.5 * v.phc; dens = v.nenv * h * h; }
+          else if (v.pMode === 'roll') { v.rollEnv *= 0.9995; dens = v.nenv * v.rollEnv; }
+          else dens = v.nenv * (1 - v.flutter * (0.5 + 0.25 * v.phs + 0.25 * v.lfs));
+          dens *= fl;
+        }
+        if (dens > 0.002 || v.pFirst || v.clN > 0) {
+          rng = rngStep(rng);
+          let hit = rng / 4294967296 < v.pRate * dens || v.pFirst, scale = 1;
+          if (!hit && v.clN > 0 && --v.clT <= 0) { hit = true; scale = 0.6; v.clN--; }   // a pebble's cascade: the next of a little cluster
+          if (hit) {
+            v.pFirst = false;
+            rng = rngStep(rng); const u = rng / 4294967296; rng = rngStep(rng); const u2 = rng / 4294967296;
+            const A = v.pAmp * scale * (0.25 + 0.75 * u * u);
+            if (v.pAll) gimp[Math.min(G - 1, Math.floor(u2 * G))] += A;
+            else { gimp[1 + Math.min(G - 2, Math.floor(u2 * (G - 1)))] += A; gimp[0] += A * v.pBody; }
+            if (scale === 1 && v.cluster > 0 && u < v.cluster) { v.clN = 1 + Math.floor(u2 * 3); v.clT = 40 + Math.floor(u * 360); }
+          }
+          v.hlp1 += (nz - v.hlp1) * v.hA1; const hp = nz - v.hlp1;
+          v.hlp2 += (hp - v.hlp2) * v.hA2 * (1 - v.hOpen + v.hOpen * (dens < 1 ? 0.35 + 0.65 * dens : 1));
+          hiss = v.hiss * dens * v.hlp2;
+          if (v.rumble > 0) { v.nlp += (nz - v.nlp) * v.nlpA; exN = v.rumble * dens * v.nlp; }
+          busy = true;
+        }
+      }
+      for (let g = 0; g < G; g++) { glp[g] += (gimp[g] - glp[g]) * ga[g]; gimp[g] = 0; gx[g] = glp[g] + grain; }
+      // ---- the modes
+      let l = 0, r = 0;
+      for (let k = 0; k < N; k++) {
+        const x = gi[k] * (pulse + gx[grp[k]]) + gn[k] * exN + gb[k] * bl;
+        const a = re[k], b = im[k];
+        re[k] = c[k] * a - s[k] * b + x; const y = s[k] * a + c[k] * b; im[k] = y;
+        l += y * pl[k]; r += y * pr[k];
+      }
+      // ---- skin slap
+      if (v.slap > 1e-6) { v.slp += (nz - v.slp) * v.slapA; const sl = v.slap * (nz - v.slp); l += sl; r += sl; v.slap *= v.slapDec; }
+      l += air + hiss; r += air + hiss * 0.8;
+      if (v.fade > 0) { v.gainNow -= v.gainNow * v.fade; l *= v.gainNow; r *= v.gainNow; }
+      L[off + i] += l * 0.25; R[off + i] += r * 0.25;
+    }
+    v.vrng = rng;
+    for (let k = 0; k < N; k++) energy += (re[k] < 0 ? -re[k] : re[k]) + (im[k] < 0 ? -im[k] : im[k]);
+    for (let g = 0; g < G; g++) energy += glp[g] < 0 ? -glp[g] : glp[g];
+    const exciting = v.pulseI < v.pulseN || v.held || v.nenv > 1e-4 || (v.bAmp > 0 && v.b1 > 1e-4) || (v.part && v.pMode === 'strike' && v.g1 > 1e-4) || busy;
+    if ((!exciting && energy < 3e-5) || (v.fade > 0 && v.gainNow < 1e-3)) { v.active = false; v.fade = 0; }
+  };
+
+  /* ---------------- AudioWorklet ---------------- */
+  if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
+    class ResonantElements extends AudioWorkletProcessor {
+      constructor() {
+        super(); this.core = new RECore(sampleRate, 0x5eed1234); this.q = [];
+        this.port.onmessage = (e) => {
+          const m = e.data || {};
+          if (m.type === 'params') this.core.setParams(m.p || {});
+          else if (m.type === 'panic') { this.q.length = 0; this.core.panic(); }
+          else { this.q.push(m); this.q.sort((a, b) => (a.time || 0) - (b.time || 0)); }
+        };
+      }
+      process(inputs, outputs) {
+        const o = outputs[0], L = o[0], R = o[1] || o[0], n = L.length, f0 = currentFrame;
+        let pos = 0;
+        while (this.q.length) {
+          const at = Math.round((this.q[0].time || 0) * sampleRate) - f0;
+          if (at >= n) break;
+          const k = Math.max(pos, at);
+          if (k > pos) { this.core.render(L, R, pos, k - pos); pos = k; }
+          const m = this.q.shift();
+          if (m.type === 'on') this.core.noteOn(m.id, m.note, m.vel);
+          else if (m.type === 'off') this.core.noteOff(m.id);
+          else if (m.type === 'sustain') this.core.sustain(m.on);
+          else if (m.type === 'expr') this.core.setExpr(m);
+          else if (m.type === 'choke') this.core.choke();
+        }
+        if (pos < n) {
+          if (this.core.activeVoices() === 0) { L.fill(0, pos); if (R !== L) R.fill(0, pos); }
+          else this.core.render(L, R, pos, n - pos);
+        }
+        return true;
+      }
+    }
+    registerProcessor('resonant-elements', ResonantElements);
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { RECore, INSTRUMENTS, EXCITES, MALLETS: MALLET_NAMES, DEFAULT_PARAMS, HOLDS, HOLD_AUTO };
+  else root.ResonantElementsDSP = { RECore, INSTRUMENTS, EXCITES, MALLETS: MALLET_NAMES, DEFAULT_PARAMS, HOLDS, HOLD_AUTO };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>window.RE_DATA = {"SPACES":{"dry":{"label":"DRY","fx":{"reverbWet":0,"reverbDecay":1.2,"rvToneOn":false,"delaySync":"free","delayWet":0,"delayFb":0.2,"delayTime":0.25,"ppOn":false,"shimmerOn":false}},"room":{"label":"ROOM","fx":{"reverbWet":0.16,"reverbDecay":0.9,"rvToneOn":true,"rvHp":120,"rvLp":7500,"delaySync":"free","delayWet":0,"delayFb":0.2,"delayTime":0.25,"ppOn":false,"shimmerOn":false}},"temple":{"label":"TEMPLE","fx":{"reverbWet":0.34,"reverbDecay":4.8,"rvToneOn":true,"rvHp":150,"rvLp":6500,"delaySync":"free","delayWet":0.1,"delayFb":0.18,"delayTime":0.07,"ppOn":false,"shimmerOn":false}},"cave":{"label":"CAVE","fx":{"reverbWet":0.42,"reverbDecay":6,"rvToneOn":true,"rvHp":60,"rvLp":3200,"delaySync":"free","delayWet":0.16,"delayFb":0.32,"delayTime":0.38,"ppOn":false,"shimmerOn":false}},"open":{"label":"OPEN AIR","fx":{"reverbWet":0.07,"reverbDecay":1.4,"rvToneOn":true,"rvHp":250,"rvLp":11000,"delaySync":"free","delayWet":0.08,"delayFb":0.12,"delayTime":0.24,"ppOn":false,"shimmerOn":false}}},"DEF":{"on":false,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"bowl","excite":"strike","mallet":"auto","force":0.45,"rate":0.5,"octave":0,"size":0.5,"material":0.7,"decay":0.6,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"room","hold":"auto","repeat":true,"gesture":0},"ORDER":["bowl","gong","framedrum","oceandrum","rainstick","handpan","kalimba","chimes","tingsha"],"ABOUT":{"bowl":"Hammered bronze: paired modes beat slowly (BEAT). RUB circles the rim with the stick; WATER is a water bowl.","gong":"A wide bronze plate: dense modes and a shimmer that rises after the hit. RUB: friction mallet; SCRAPE: a stick across its face.","framedrum":"Hide on a wide frame (bigger SIZE: shamanic drum). Hard hits drop in pitch; POSITION centre booms, edge rings. RUB: a thumb roll.","oceandrum":"Steel beads rolling as one mass over a skin: surf and rumble. STRIKE: one wave; RUB: rolling on; BREATHE: tides while held.","rainstick":"Pebbles ticking past thorns in a hollow tube, in little cascades. STRIKE: one turn; RUB: a steady trickle.","handpan":"A tuned steel shell: fundamental, octave and fifth above, gently beating. Soft fingers at low FORCE.","kalimba":"Steel tines over a wooden box: a short bright tone and the box resonance under it.","chimes":"Six tuned tubes around the note and a clapper. STRIKE is a gust, RUB a steady breeze, BREATHE comes in gusts.","tingsha":"Two small cymbals struck together: a bright clash and a long, beating ring."},"PRESETS":[{"name":"Singing Bowl — Opening Strike","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"bowl","excite":"strike","mallet":"auto","force":0.45,"rate":0.5,"octave":0,"size":0.5,"material":0.7,"decay":0.65,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Singing Bowl — Rim Rub","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"bowl","excite":"rub","mallet":"auto","force":0.55,"rate":0.5,"octave":0,"size":0.5,"material":0.7,"decay":0.7,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Singing Bowl — Deep Bowl Breath","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"bowl","excite":"breathe","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.8,"material":0.6,"decay":0.8,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"cave","hold":"auto","repeat":true,"gesture":0}},{"name":"Singing Bowl — Water Bowl","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"bowl","excite":"strike","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.55,"material":0.7,"decay":0.7,"position":0.5,"damp":0,"beat":0.6,"water":0.7,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Gong — Ceremony Strike","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"gong","excite":"strike","mallet":"auto","force":0.55,"rate":0.5,"octave":0,"size":0.6,"material":0.65,"decay":0.7,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Gong — Soft Wash","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"gong","excite":"breathe","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.65,"material":0.6,"decay":0.75,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"cave","hold":"auto","repeat":true,"gesture":0}},{"name":"Gong — Whale Rub","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"gong","excite":"rub","mallet":"auto","force":0.6,"rate":0.5,"octave":0,"size":0.7,"material":0.55,"decay":0.7,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"cave","hold":"auto","repeat":true,"gesture":0}},{"name":"Gong — Stick Scrape","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"gong","excite":"scrape","mallet":"wood","force":0.55,"rate":0.3,"octave":0,"size":0.6,"material":0.65,"decay":0.7,"position":0.7,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Frame Drum — Heartbeat","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"framedrum","excite":"strike","mallet":"auto","force":0.6,"rate":0.5,"octave":0,"size":0.55,"material":0.4,"decay":0.5,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"room","hold":"auto","repeat":true,"gesture":0}},{"name":"Shamanic Drum — Journey","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"framedrum","excite":"strike","mallet":"auto","force":0.7,"rate":0.5,"octave":0,"size":0.85,"material":0.25,"decay":0.65,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"open","hold":"auto","repeat":true,"gesture":0}},{"name":"Frame Drum — Thumb Roll","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"framedrum","excite":"rub","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.5,"material":0.5,"decay":0.45,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"room","hold":"auto","repeat":true,"gesture":0}},{"name":"Shamanic Drum — Heartbeat Flam","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"framedrum","excite":"flam","mallet":"felt","force":0.65,"rate":0.35,"octave":0,"size":0.85,"material":0.3,"decay":0.6,"position":0.2,"damp":0,"beat":0.5,"water":0,"space":"open","hold":"auto","repeat":true,"gesture":0}},{"name":"Frame Drum — Thunder Roll","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"framedrum","excite":"roll","mallet":"felt","force":0.5,"rate":0.6,"octave":0,"size":0.75,"material":0.35,"decay":0.55,"position":0.3,"damp":0,"beat":0.5,"water":0,"space":"cave","hold":"auto","repeat":true,"gesture":0}},{"name":"Ocean Drum — Single Wave","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"oceandrum","excite":"strike","mallet":"auto","force":0.55,"rate":0.5,"octave":0,"size":0.55,"material":0.5,"decay":0.5,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"open","hold":"auto","repeat":true,"gesture":0}},{"name":"Ocean Drum — Tide","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"oceandrum","excite":"breathe","mallet":"auto","force":0.6,"rate":0.5,"octave":0,"size":0.65,"material":0.5,"decay":0.55,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"open","hold":"auto","repeat":true,"gesture":0}},{"name":"Rainstick — Turn","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"rainstick","excite":"strike","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.55,"material":0.5,"decay":0.5,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"room","hold":"auto","repeat":true,"gesture":0}},{"name":"Rainstick — Endless Rain","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"rainstick","excite":"rub","mallet":"auto","force":0.45,"rate":0.5,"octave":0,"size":0.5,"material":0.5,"decay":0.5,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"open","hold":"auto","repeat":true,"gesture":0}},{"name":"Handpan — Ding","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"handpan","excite":"strike","mallet":"auto","force":0.45,"rate":0.5,"octave":0,"size":0.5,"material":0.6,"decay":0.55,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Handpan — Soft Fingers","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"handpan","excite":"strike","mallet":"auto","force":0.3,"rate":0.5,"octave":0,"size":0.5,"material":0.45,"decay":0.6,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"room","hold":"auto","repeat":true,"gesture":0}},{"name":"Handpan — Ringing Rim","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"handpan","excite":"rub","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.5,"material":0.6,"decay":0.6,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Handpan — Muted Edge","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"handpan","excite":"strike","mallet":"finger","force":0.5,"rate":0.5,"octave":0,"size":0.5,"material":0.6,"decay":0.55,"position":0.8,"damp":0.75,"beat":0.5,"water":0,"space":"room","hold":"auto","repeat":true,"gesture":0}},{"name":"Kalimba — Thumb Piano","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"kalimba","excite":"strike","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.5,"material":0.55,"decay":0.5,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"room","hold":"auto","repeat":true,"gesture":0}},{"name":"Kalimba — Night Tines","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"kalimba","excite":"strike","mallet":"auto","force":0.35,"rate":0.5,"octave":0,"size":0.5,"material":0.4,"decay":0.7,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"cave","hold":"auto","repeat":true,"gesture":0}},{"name":"Wind Chimes — Gust","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"chimes","excite":"strike","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.5,"material":0.7,"decay":0.5,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"open","hold":"auto","repeat":true,"gesture":0}},{"name":"Wind Chimes — Breeze","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"chimes","excite":"rub","mallet":"auto","force":0.4,"rate":0.5,"octave":0,"size":0.5,"material":0.7,"decay":0.55,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"open","hold":"auto","repeat":true,"gesture":0}},{"name":"Tingsha — Clear Clash","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"tingsha","excite":"strike","mallet":"auto","force":0.5,"rate":0.5,"octave":0,"size":0.5,"material":0.7,"decay":0.5,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}},{"name":"Tingsha — Long Ring","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"tingsha","excite":"strike","mallet":"auto","force":0.4,"rate":0.5,"octave":0,"size":0.5,"material":0.75,"decay":0.8,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"cave","hold":"auto","repeat":true,"gesture":0}},{"name":"Tingsha — Shaken","lab":{"on":true,"follow":"AB","mode":"solo","bus":true,"voices":6,"level":0.8,"inst":"tingsha","excite":"roll","mallet":"auto","force":0.4,"rate":0.55,"octave":0,"size":0.5,"material":0.7,"decay":0.6,"position":0.5,"damp":0,"beat":0.5,"water":0,"space":"temple","hold":"auto","repeat":true,"gesture":0}}],"NAMES":{"bowl":"Singing Bowl","gong":"Gong","framedrum":"Frame / Shamanic Drum","oceandrum":"Ocean Drum","rainstick":"Rainstick","handpan":"Handpan","kalimba":"Kalimba","chimes":"Wind Chimes","tingsha":"Tingsha"},"HOLD_AUTO":{"bowl":"rub","gong":"roll","framedrum":"roll","oceandrum":"rub","rainstick":"rub","handpan":"roll","kalimba":"none","chimes":"rub","tingsha":"none"}};</script>
+<script>/* RESONANT ELEMENTS, standalone: the performance views (SURFACE, PADS, SCENES) and SETUP around the engine Mosaic and the plugin share
+   (elements-dsp.js, run in an AudioWorklet), with its own SPACE (reverb and delay), keyboard, wheels and MIDI.
+   Keys always play pitch; how they are played picks the gesture (HOLD, REPEAT, pressure, bend), as in Mosaic. */
+(function () {
+  'use strict';
+  const D = window.RE_DATA, DSP = window.ResonantElementsDSP;
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const btn = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };
+  const NUM = ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water'];
+  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold'];
+  const EXC = [['strike', 'STRIKE', 'one hit at key velocity'], ['flam', 'FLAM', 'a grace hit before each note'], ['roll', 'ROLL', 'held notes: a soft tremolo'], ['rub', 'RUB', 'held notes circle the rim'],
+    ['scrape', 'SCRAPE', 'held notes drag across it'], ['breathe', 'BREATHE', 'air over the body while held']];
+
+  // ---------------- state (kept in this browser) ----------------
+  const defaultScenes = () => [['bowl', 'rub', 'temple'], ['gong', 'breathe', 'cave'], ['framedrum', 'strike', 'room'], ['oceandrum', 'breathe', 'open'], ['handpan', 'strike', 'room'], ['tingsha', 'strike', 'temple']]
+    .filter((s) => D.NAMES[s[0]]).map(([inst, excite, space]) => Object.assign({}, D.DEF, DSP.INSTRUMENTS[inst].defaults, { inst, excite, space }));
+  let S;
+  try { S = JSON.parse(localStorage.getItem('resonant-elements') || 'null'); } catch (e) { S = null; }
+  if (!S || !S.lab) S = { lab: Object.assign({}, D.DEF, { on: true, space: 'temple' }), view: 'surface', preset: '', scenes: defaultScenes(), a: 0, b: 1, morphTime: 1, bpm: 72, auto: false, latch: true, oct: 2, spaceAmt: 1 };
+  S.lab = Object.assign({}, D.DEF, S.lab);
+  const save = () => { try { localStorage.setItem('resonant-elements', JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  let saveT = 0; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
+
+  // ---------------- audio ----------------
+  let ctx = null, node = null, dry, wet, wetHp, wetLp, conv, dly, dlyFb, dlyWet, master, irKey = '';
+  const post = (m) => { if (node) node.port.postMessage(m); };
+  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S.lab[k]; }); p.repeat = S.lab.repeat === false ? 0 : 1; return p; };
+  let paramsQueued = false;
+  function sendParams() { if (paramsQueued) return; paramsQueued = true; requestAnimationFrame(() => { paramsQueued = false; post({ type: 'params', p: params() }); }); saveSoon(); }
+  function impulse(decay, seed) {
+    const len = Math.floor(ctx.sampleRate * Math.min(8, Math.max(0.3, decay * 1.1))), b = ctx.createBuffer(2, len, ctx.sampleRate);
+    let s = seed >>> 0;
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const t = i / ctx.sampleRate; d[i] = (s / 2147483648 - 1) * Math.exp(-6.9 * t / decay) * (t < 0.012 ? t / 0.012 : 1); } }
+    return b;
+  }
+  function applySpace() {
+    if (!ctx) return;
+    const fx = (D.SPACES[S.lab.space] || D.SPACES.room).fx, now = ctx.currentTime, k = S.spaceAmt;
+    const key = fx.reverbDecay.toFixed(2);
+    if (key !== irKey) { irKey = key; conv.buffer = impulse(fx.reverbDecay, 99); }
+    wet.gain.setTargetAtTime(fx.reverbWet * 1.6 * k, now, 0.05);
+    wetHp.frequency.setTargetAtTime(fx.rvToneOn ? fx.rvHp : 20, now, 0.05); wetLp.frequency.setTargetAtTime(fx.rvToneOn ? fx.rvLp : 20000, now, 0.05);
+    dly.delayTime.setTargetAtTime(fx.delayTime, now, 0.05); dlyFb.gain.setTargetAtTime(fx.delayFb, now, 0.05); dlyWet.gain.setTargetAtTime(fx.delayWet * k, now, 0.05);
+  }
+  async function start() {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    const url = URL.createObjectURL(new Blob([document.scripts[0].textContent], { type: 'application/javascript' }));
+    await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    node = new AudioWorkletNode(ctx, 'resonant-elements', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+    master = ctx.createGain(); master.gain.value = 0.9;
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.2;
+    dry = ctx.createGain(); wet = ctx.createGain(); wetHp = ctx.createBiquadFilter(); wetHp.type = 'highpass'; wetLp = ctx.createBiquadFilter(); wetLp.type = 'lowpass';
+    conv = ctx.createConvolver(); dly = ctx.createDelay(2); dlyFb = ctx.createGain(); dlyWet = ctx.createGain();
+    node.connect(dry); dry.connect(master);
+    node.connect(wetHp); wetHp.connect(wetLp); wetLp.connect(conv); conv.connect(wet); wet.connect(master);
+    node.connect(dly); dly.connect(dlyFb); dlyFb.connect(dly); dly.connect(dlyWet); dlyWet.connect(master);
+    master.connect(lim); lim.connect(ctx.destination);
+    applySpace(); post({ type: 'params', p: params() }); post({ type: 'expr', press: 0, bend: 0, time: 0 });
+    $('#audio').textContent = 'AUDIO ON · ' + Math.round(ctx.sampleRate / 100) / 10 + ' kHz'; $('#audio').classList.add('on');
+    startMidi();
+  }
+
+  // ---------------- playing ----------------
+  let nextId = 1; const live = { wheel: 0, touch: 0, surf: 0, bend: 0, vel: 0, down: 0, held: 0 };
+  const press = () => Math.max(live.wheel, live.touch, live.surf);
+  function noteOn(note, vel) { if (!ctx) return 0; const id = nextId++; post({ type: 'on', id, note, vel, time: 0 }); live.vel = vel; live.down = performance.now(); live.held++; return id; }
+  function noteOff(id) { if (!id) return; post({ type: 'off', id, time: 0 }); live.held = Math.max(0, live.held - 1); if (!live.held) live.down = 0; }
+  const sendPress = () => post({ type: 'expr', press: press(), time: 0 });
+  const sendBend = () => post({ type: 'expr', bend: live.bend, time: 0 });
+  const choke = () => { post({ type: 'choke' }); live.held = 0; live.down = 0; };
+  let lastNote = 48;
+
+  // ---------------- setting things ----------------
+  const paints = [];
+  const paintAll = () => paints.forEach((f) => f());
+  function set(k, v, quiet) { S.lab[k] = v; if (k === 'space') applySpace(); sendParams(); if (!quiet) paintAll(); }
+  function setInst(inst) { Object.assign(S.lab, DSP.INSTRUMENTS[inst].defaults, { inst, mallet: 'auto', octave: 0 }); sendParams(); paintAll(); }
+  function loadPreset(name) {
+    const p = D.PRESETS.find((x) => x.name === name); if (!p) return;
+    S.preset = name; S.lab = Object.assign({}, D.DEF, p.lab, { on: true }); applySpace(); sendParams(); paintAll();
+  }
+
+  // ---------------- header ----------------
+  const presetSel = $('#preset');
+  const groups = {};
+  D.PRESETS.forEach((p) => { const inst = p.lab.inst; (groups[inst] = groups[inst] || []).push(p); });
+  presetSel.append(el('option', '', '— presets —'));
+  D.ORDER.forEach((inst) => { if (!groups[inst]) return; const g = el('optgroup'); g.label = D.NAMES[inst]; groups[inst].forEach((p) => { const o = el('option', '', p.name.replace(/^.*? — /, '')); o.value = p.name; g.append(o); }); presetSel.append(g); });
+  presetSel.addEventListener('change', () => loadPreset(presetSel.value));
+  const step = (d) => { const names = D.PRESETS.map((p) => p.name); const i = names.indexOf(S.preset); loadPreset(names[(i + d + names.length) % names.length]); };
+  $('#prev').addEventListener('click', () => step(-1)); $('#next').addEventListener('click', () => step(1));
+  paints.push(() => { presetSel.value = S.preset || ''; if (presetSel.selectedIndex < 0) presetSel.selectedIndex = 0; });
+  const instSel = $('#inst');
+  D.ORDER.forEach((k) => { const o = el('option', '', D.NAMES[k]); o.value = k; instSel.append(o); });
+  instSel.addEventListener('change', () => { S.preset = ''; setInst(instSel.value); });
+  paints.push(() => { instSel.value = S.lab.inst; $('#about').textContent = D.ABOUT[S.lab.inst] || ''; });
+  const spaceRow = $('#space');
+  Object.keys(D.SPACES).forEach((k) => { const b = btn('', D.SPACES[k].label, () => set('space', k)); b.dataset.k = k; spaceRow.append(b); });
+  paints.push(() => spaceRow.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.lab.space)));
+  const level = $('#level'); level.addEventListener('input', () => set('level', +level.value, true)); paints.push(() => { level.value = S.lab.level; });
+  const views = [['surface', 'SURFACE'], ['pads', 'PADS'], ['scenes', 'SCENES'], ['setup', 'SETUP']];
+  const nav = $('.views'); const main = $('#views'); const viewNodes = {};
+  views.forEach(([k, label]) => { const b = btn('', label, () => { S.view = k; saveSoon(); paintAll(); }); b.dataset.k = k; nav.append(b); });
+  paints.push(() => { nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.view)); Object.entries(viewNodes).forEach(([k, n]) => n.classList.toggle('on', k === S.view)); });
+
+  // shared bits
+  function fader(name, get, setv, fmt) {
+    const f = el('div', 'fader'), v = el('b'), r = el('input'), l = el('span', 'lab', name);
+    r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.005; r.setAttribute('aria-label', name);
+    r.addEventListener('input', () => { setv(+r.value); v.textContent = fmt(+r.value); });
+    paints.push(() => { const x = get(); r.value = x; v.textContent = fmt(x); });
+    f.append(v, r, l); return f;
+  }
+  const pct = (x) => Math.round(x * 100) + '%';
+  function meters() {
+    const box = el('div', 'meters'); const m = {};
+    [['vel', 'VELOCITY'], ['held', 'HELD'], ['press', 'PRESSURE'], ['bend', 'BEND → POSITION']].forEach(([k, n]) => { const d = el('div', 'meter'), b = el('b', '', '–'), i = el('i'); d.append(el('span', 'lab', n), b, i); box.append(d); m[k] = { b, i }; });
+    setInterval(() => {
+      if (!box.offsetParent) return;
+      const hg = S.lab.hold === 'auto' ? (D.HOLD_AUTO[S.lab.inst] || 'none') : S.lab.hold;
+      m.vel.b.textContent = live.vel ? String(live.vel) : '–'; m.vel.i.style.width = live.vel / 1.27 + '%';
+      const t = live.down ? (performance.now() - live.down) / 1000 : 0;
+      m.held.b.textContent = !t ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at 0.5 s') : t < 0.5 ? t.toFixed(1) + ' s' : t.toFixed(1) + ' s → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase());
+      m.held.i.style.width = (t ? Math.min(100, t / 0.5 * 100) : 0) + '%';
+      const p = press(); m.press.b.textContent = pct(p); m.press.i.style.width = p * 100 + '%';
+      const pos = clamp(S.lab.position + 0.5 * live.bend, 0, 1);
+      m.bend.b.textContent = (live.bend >= 0 ? '+' : '') + live.bend.toFixed(2) + ' · ' + (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID'); m.bend.i.style.width = pos * 100 + '%';
+    }, 90);
+    return box;
+  }
+  function expression() {
+    const c = el('div', 'card'); c.append(el('h3', '', 'EXPRESSION'));
+    const fs = el('div', 'faders');
+    fs.append(fader('FORCE', () => S.lab.force, (x) => set('force', x, true), pct), fader('DAMP', () => S.lab.damp, (x) => set('damp', x, true), (x) => (x < 0.02 ? 'FREE' : pct(x))),
+      fader('WATER', () => S.lab.water, (x) => set('water', x, true), (x) => (x < 0.02 ? 'DRY' : pct(x))), fader('SPACE', () => S.spaceAmt / 1.5, (x) => { S.spaceAmt = x * 1.5; applySpace(); saveSoon(); }, (x) => pct(x * 1.5)));
+    const bb = el('div', 'bigbtns');
+    const sus = btn('', 'SUSTAIN'); let susOn = false;
+    sus.addEventListener('click', () => { susOn = !susOn; sus.classList.toggle('on', susOn); post({ type: 'sustain', on: susOn, time: 0 }); });
+    bb.append(sus, btn('choke', 'CHOKE', choke));
+    c.append(fs, bb); return c;
+  }
+
+  // ---------------- SURFACE ----------------
+  {
+    const v = el('section', 'view v-surface'); viewNodes.surface = v;
+    const card = el('div', 'card'); const tag = el('span', 'tag', 'TAP');
+    const h = el('h3', '', 'PLAYING SURFACE'); const sub = el('span', 'lab', ''); h.append(sub, tag); card.append(h);
+    const surf = el('div', 'surf'); const cv = el('canvas'); surf.append(cv);
+    surf.setAttribute('role', 'application'); surf.setAttribute('aria-label', 'Playing surface: tap to strike, hold to let it go on into its held gesture, circle to press harder, two fingers to roll');
+    const legend = el('div', 'legend');
+    [['TAP', 'strike (the key: last note played)'], ['HOLD', 'goes on into its HOLD gesture'], ['CIRCLE', 'faster = more pressure'], ['TWO FINGERS', 'roll']].forEach(([a, b]) => { const d = el('div'); d.append(el('b', '', a), document.createTextNode(b)); legend.append(d); });
+    card.append(surf, legend); v.append(card, expression()); main.append(v);
+    paints.push(() => { sub.textContent = (D.NAMES[S.lab.inst] || '').toUpperCase() + ' · ' + noteName(lastNote); });
+    const touches = new Map(); let ripples = [], lastPos = null, speed = 0;
+    function geom() { const r = surf.getBoundingClientRect(); const R = Math.min(r.width, r.height) * 0.46; return { r, R, cx: r.width / 2, cy: r.height / 2 }; }
+    function radial(e) { const g = geom(); const x = e.clientX - g.r.left - g.cx, y = e.clientY - g.r.top - g.cy; return { x, y, d: Math.min(1, Math.hypot(x, y) / g.R), a: Math.atan2(y, x) }; }
+    surf.addEventListener('pointerdown', (e) => {
+      if (!ctx) return; surf.setPointerCapture(e.pointerId); const p = radial(e);
+      set('position', +p.d.toFixed(3), true);
+      const vel = Math.round(e.pressure && e.pointerType === 'pen' ? 40 + 87 * e.pressure : 70 + 50 * (1 - Math.abs(p.d - 0.6)));
+      const id = noteOn(lastNote, clamp(vel, 1, 127));
+      if (touches.size >= 1) { tag.textContent = 'ROLL'; const id2 = noteOn(lastNote, clamp(vel - 10, 1, 127)); touches.set(e.pointerId, { id, id2, p }); } else { tag.textContent = 'STRIKE'; touches.set(e.pointerId, { id, p }); }
+      ripples.push({ x: p.x, y: p.y, t: performance.now(), s: vel / 127 }); lastPos = p; speed = 0;
+    });
+    surf.addEventListener('pointermove', (e) => {
+      const t = touches.get(e.pointerId); if (!t) return; const p = radial(e);
+      if (lastPos) { let da = p.a - lastPos.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; speed = speed * 0.85 + Math.abs(da) * 0.15 * 60; }
+      live.surf = clamp(speed / 6, 0, 1); sendPress(); set('position', +p.d.toFixed(3), true); lastPos = p; t.p = p;
+    });
+    const up = (e) => { const t = touches.get(e.pointerId); if (!t) return; noteOff(t.id); if (t.id2) noteOff(t.id2); touches.delete(e.pointerId); if (!touches.size) { live.surf = 0; sendPress(); tag.textContent = 'TAP'; } };
+    surf.addEventListener('pointerup', up); surf.addEventListener('pointercancel', up);
+    function draw() {
+      requestAnimationFrame(draw); if (!v.classList.contains('on')) return;
+      const g = geom(), dpr = window.devicePixelRatio || 1; if (cv.width !== Math.round(g.r.width * dpr)) { cv.width = Math.round(g.r.width * dpr); cv.height = Math.round(g.r.height * dpr); }
+      const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, g.r.width, g.r.height);
+      c.strokeStyle = 'rgba(226,168,74,.55)'; c.lineWidth = 2; c.beginPath(); c.arc(g.cx, g.cy, g.R, 0, 7); c.stroke();
+      c.strokeStyle = '#3a3d42'; c.lineWidth = 1; [0.75, 0.5, 0.25].forEach((k) => { c.beginPath(); c.arc(g.cx, g.cy, g.R * k, 0, 7); c.stroke(); });
+      c.fillStyle = 'rgba(160,165,175,.75)'; c.font = '10px sans-serif'; c.textAlign = 'center'; c.fillText('CENTRE', g.cx, g.cy + 4); c.fillText('EDGE', g.cx, g.cy - g.R - 6);
+      const now = performance.now(); ripples = ripples.filter((r) => now - r.t < 1600);
+      ripples.forEach((r) => { const k = (now - r.t) / 1600; c.strokeStyle = `rgba(226,168,74,${(1 - k) * 0.8 * (0.4 + r.s)})`; c.lineWidth = 2; c.beginPath(); c.arc(g.cx + r.x, g.cy + r.y, 8 + k * 90, 0, 7); c.stroke(); });
+      touches.forEach((t) => { c.fillStyle = '#e2a84a'; c.shadowColor = 'rgba(226,168,74,.7)'; c.shadowBlur = 18; c.beginPath(); c.arc(g.cx + t.p.x, g.cy + t.p.y, 12 + live.surf * 10, 0, 7); c.fill(); c.shadowBlur = 0; });
+      const pos = clamp(S.lab.position + 0.5 * live.bend, 0, 1); c.strokeStyle = 'rgba(110,224,210,.5)'; c.setLineDash([4, 5]); c.beginPath(); c.arc(g.cx, g.cy, Math.max(2, g.R * pos), 0, 7); c.stroke(); c.setLineDash([]);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------------- PADS ----------------
+  {
+    const v = el('section', 'view v-pads'); viewNodes.pads = v;
+    const card = el('div', 'card'); const h = el('h3', '', 'GESTURE'); card.append(h);
+    const modes = el('div', 'segs'); const lb = btn('', 'LATCH', () => { S.latch = true; paintAll(); saveSoon(); }), hb = btn('', 'HOLD', () => { S.latch = false; paintAll(); saveSoon(); });
+    modes.append(lb, hb); modes.style.marginLeft = 'auto'; h.append(el('span', 'lab', 'keys play pitch · pads choose how'), modes);
+    paints.push(() => { lb.classList.toggle('on', S.latch); hb.classList.toggle('on', !S.latch); });
+    const pads = el('div', 'pads'); const padEls = [];
+    let before = null, swirlBefore = null;
+    EXC.forEach(([k, name, what]) => {
+      const p = btn('pad'); p.append(el('small', '', 'GESTURE'), el('b', '', name), el('span', '', what)); p.dataset.k = k;
+      p.addEventListener('pointerdown', () => { if (!S.latch) before = S.lab.excite; set('excite', k); });
+      p.addEventListener('pointerup', () => { if (!S.latch && before) { set('excite', before); before = null; } });
+      p.addEventListener('pointerleave', () => { if (!S.latch && before) { set('excite', before); before = null; } });
+      pads.append(p); padEls.push(p);
+    });
+    const sw = btn('pad'); sw.append(el('small', '', 'WATER'), el('b', '', 'SWIRL'), el('span', '', 'water moves inside it'));
+    sw.addEventListener('pointerdown', () => { if (S.latch) set('water', S.lab.water > 0.05 ? 0 : 0.6); else { swirlBefore = S.lab.water; set('water', 0.75); } });
+    const swUp = () => { if (!S.latch && swirlBefore != null) { set('water', swirlBefore); swirlBefore = null; } };
+    sw.addEventListener('pointerup', swUp); sw.addEventListener('pointerleave', swUp);
+    const ch = btn('pad choke'); ch.append(el('small', '', 'ACTION'), el('b', '', 'CHOKE'), el('span', '', 'a hand stops everything ringing'));
+    ch.addEventListener('pointerdown', () => { choke(); ch.classList.add('on'); }); ch.addEventListener('pointerup', () => ch.classList.remove('on')); ch.addEventListener('pointerleave', () => ch.classList.remove('on'));
+    pads.append(sw, ch);
+    paints.push(() => { padEls.forEach((p) => { const on = p.dataset.k === S.lab.excite; p.classList.toggle('on', on); p.querySelector('small').textContent = on ? (S.latch ? 'LATCHED' : 'WHILE HELD') : 'GESTURE'; }); sw.classList.toggle('on', S.lab.water > 0.05); });
+    const opts = el('div', 'segs'); const holdBtns = [];
+    opts.append(el('span', 'lab', 'HOLD →'));
+    ['auto', 'none', 'roll', 'rub', 'scrape', 'breathe'].forEach((k) => { const b = btn('', k.toUpperCase(), () => set('hold', k)); b.dataset.k = k; holdBtns.push(b); opts.append(b); });
+    const rep = btn('', 'REPEAT ROLLS', () => set('repeat', S.lab.repeat === false)); opts.append(rep);
+    paints.push(() => { holdBtns.forEach((b) => b.classList.toggle('on', b.dataset.k === S.lab.hold)); rep.classList.toggle('on', S.lab.repeat !== false); });
+    card.append(pads, opts, meters());
+    const side = expression(); side.querySelector('h3').textContent = 'MACROS';
+    v.append(card, side); main.append(v);
+  }
+
+  // ---------------- SCENES ----------------
+  {
+    const v = el('section', 'view v-scenes'); viewNodes.scenes = v;
+    const top = el('div', 'card'); const h = el('h3', '', 'SCENES'); h.append(el('span', 'lab', 'an instrument, how it is played and its space · pick the next, then MORPH or GO'));
+    const saveB = btn('', '+ SAVE HERE AS B', () => { S.scenes[S.b] = Object.assign({}, S.lab); saveSoon(); paintAll(); }); saveB.style.cssText = 'margin-left:auto;height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:#0e0f11;color:var(--text);font-size:10.5px;letter-spacing:.12em';
+    h.append(saveB); top.append(h);
+    const row = el('div', 'scenes'); top.append(row);
+    const sceneEls = S.scenes.map((sc, i) => { const b = btn('scene', null, () => { if (i !== S.a) { S.b = i; morphTo(0); paintAll(); saveSoon(); } }); b.append(el('small'), el('b'), el('span')); row.append(b); return b; });
+    const desc = (sc) => (sc.excite[0].toUpperCase() + sc.excite.slice(1)) + ' · ' + ((D.SPACES[sc.space] || {}).label || '').toLowerCase();
+    const mid = el('div', 'morph');
+    const A = el('div', 'card side a'), B = el('div', 'card side b');
+    [A, B].forEach((c, i) => c.append(el('span', 'lab', i ? 'NEXT · B' : 'NOW · A'), el('b'), el('span')));
+    const M = el('div', 'card'); const mf = el('div', 'mf'); const mv = el('span'); mf.append(el('span', '', 'A'), mv, el('span', '', 'B'));
+    const morph = el('input'); morph.id = 'morph'; morph.type = 'range'; morph.min = 0; morph.max = 1; morph.step = 0.001; morph.setAttribute('aria-label', 'Morph from A to B');
+    morph.addEventListener('input', () => morphTo(+morph.value));
+    const times = el('div', 'segs'); const tb = [];
+    [['NOW', 0], ['1 BAR', 1], ['4 BARS', 4], ['16 BARS', 16]].forEach(([n, bars]) => { const b = btn('', n, () => { S.morphTime = bars; paintAll(); saveSoon(); }); b.dataset.b = bars; tb.push(b); times.append(b); });
+    const bpm = el('input'); bpm.type = 'number'; bpm.min = 30; bpm.max = 240; bpm.value = S.bpm; bpm.setAttribute('aria-label', 'Tempo for the morph time'); bpm.style.cssText = 'width:64px;height:28px;background:#0e0f11;color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:0 6px';
+    bpm.addEventListener('change', () => { S.bpm = clamp(+bpm.value || 72, 30, 240); saveSoon(); });
+    times.append(el('span', 'lab', 'BPM'), bpm);
+    const go = el('div', 'go'); const goB = btn('primary', 'GO ▸ B', () => runGo()); const autoB = btn('', 'AUTO-ADVANCE', () => { S.auto = !S.auto; paintAll(); saveSoon(); if (S.auto && !anim) runGo(); });
+    go.append(goB, autoB);
+    M.append(mf, morph, times, go);
+    mid.append(A, M, B); v.append(top, mid); main.append(v);
+    let morphV = 0, anim = 0;
+    function lerpLab(a, b, k) {
+      const o = Object.assign({}, k < 0.5 ? a : b);
+      NUM.forEach((n) => { o[n] = a.inst === b.inst ? a[n] + (b[n] - a[n]) * k : (k < 0.5 ? a[n] : b[n]); });
+      o.level = a.level + (b.level - a.level) * k; return o;
+    }
+    function morphTo(k) {
+      morphV = k; const a = S.scenes[S.a], b = S.scenes[S.b]; if (!a || !b) return; S.preset = '';
+      const was = S.lab.space; S.lab = Object.assign({}, S.lab, lerpLab(a, b, k), { on: true });
+      if (S.lab.space !== was) applySpace();
+      sendParams(); paintAll();
+    }
+    function runGo() {
+      cancelAnimationFrame(anim); const secs = S.morphTime ? S.morphTime * 4 * 60 / S.bpm : 0.05, t0 = performance.now(), from = morphV;
+      const tick = () => {
+        const k = Math.min(1, from + (performance.now() - t0) / 1000 / secs * (1 - from)); morphTo(k);
+        if (k < 1) { anim = requestAnimationFrame(tick); return; }
+        anim = 0; S.a = S.b; S.b = (S.b + 1) % S.scenes.length; if (S.b === S.a) S.b = (S.b + 1) % S.scenes.length; morphV = 0; saveSoon(); paintAll();
+        if (S.auto) anim = setTimeout(() => { anim = 0; if (S.auto) runGo(); }, secs * 1000);
+      };
+      tick();
+    }
+    paints.push(() => {
+      sceneEls.forEach((b, i) => { const sc = S.scenes[i]; b.className = 'scene' + (i === S.a ? ' a' : i === S.b ? ' b' : ''); b.children[0].textContent = i === S.a ? 'NOW · A' : i === S.b ? 'NEXT · B' : 'SCENE ' + (i + 1); b.children[1].textContent = D.NAMES[sc.inst]; b.children[2].textContent = desc(sc); });
+      [[A, S.scenes[S.a]], [B, S.scenes[S.b]]].forEach(([c, sc]) => { c.children[1].textContent = D.NAMES[sc.inst]; c.children[2].textContent = desc(sc); });
+      morph.value = morphV; mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%';
+      tb.forEach((b) => b.classList.toggle('on', +b.dataset.b === S.morphTime)); autoB.classList.toggle('on', !!S.auto);
+    });
+  }
+
+  // ---------------- SETUP ----------------
+  {
+    const v = el('section', 'view v-setup'); viewNodes.setup = v;
+    const segCard = (title, rows) => { const c = el('div', 'card'); c.append(el('h3', '', title)); rows.forEach((r) => c.append(r)); return c; };
+    const segs = (key, options) => { const r = el('div', 'segs'); const bs = options.map(([k, n]) => { const b = btn('', n, () => set(key, k)); b.dataset.k = k; r.append(b); return b; }); paints.push(() => bs.forEach((b) => b.classList.toggle('on', b.dataset.k === String(S.lab[key])))); return r; };
+    const ctl = (name, key, min, max, stepv, fmt) => {
+      const r = el('label', 'ctl'); const i = el('input'); const o = el('output'); i.type = 'range'; i.min = min; i.max = max; i.step = stepv;
+      i.addEventListener('input', () => { set(key, +i.value, true); o.textContent = fmt(+i.value); });
+      paints.push(() => { i.value = S.lab[key]; o.textContent = fmt(S.lab[key]); }); r.append(el('span', 'lab', name), i, o); return r;
+    };
+    v.append(segCard('EXCITE', [segs('excite', EXC.map((x) => [x[0], x[1]])), el('span', 'lab', 'MALLET'), segs('mallet', [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']]),
+      ctl('FORCE', 'force', 0, 1, 0.005, pct), ctl('RATE', 'rate', 0, 1, 0.005, (x) => (3 * Math.pow(2, x * 3)).toFixed(x < 0.5 ? 1 : 0) + '/s'),
+      el('span', 'lab', 'HOLD → (a struck note held past 0.5 s)'), segs('hold', [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']])]));
+    v.append(segCard('BODY', [ctl('OCTAVE', 'octave', -3, 2, 1, (x) => (x > 0 ? '+' : '') + x), ctl('SIZE', 'size', 0, 1, 0.005, pct), ctl('MATERIAL', 'material', 0, 1, 0.005, (x) => (x < 0.34 ? 'SOFT ' : x > 0.66 ? 'HARD ' : '') + pct(x)),
+      ctl('DECAY', 'decay', 0, 1, 0.005, (x) => '×' + Math.pow(2, (x - 0.5) * 4).toFixed(2)), ctl('POSITION', 'position', 0, 1, 0.005, (x) => (x < 0.34 ? 'CENTRE' : x > 0.66 ? 'EDGE' : 'MID')),
+      ctl('DAMP', 'damp', 0, 1, 0.005, (x) => (x < 0.02 ? 'FREE' : pct(x))), ctl('BEAT', 'beat', 0, 1, 0.005, (x) => '×' + (x <= 0.5 ? x * 2 : 1 + (x - 0.5) * 6).toFixed(1)),
+      ctl('WATER', 'water', 0, 1, 0.005, (x) => (x < 0.02 ? 'DRY' : pct(x))), ctl('VOICES', 'voices', 1, 8, 1, String)]));
+    main.append(v);
+  }
+
+  // ---------------- keyboard, wheels, computer keys, MIDI ----------------
+  const NN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  function noteName(n) { return NN[n % 12] + (Math.floor(n / 12) - 2); }
+  const kb = $('#kb'); const keyEls = {}; const down = new Map();
+  function buildKeys() {
+    kb.innerHTML = ''; const base = 12 * (S.oct + 2); const white = [0, 2, 4, 5, 7, 9, 11];
+    for (let o = 0; o < 3; o++) white.forEach((w, i) => { const n = base + 12 * o + w; const k = el('div', 'kw'); k.dataset.n = n; keyEls[n] = k;
+      if ([0, 1, 3, 4, 5].includes(i)) { const bk = el('div', 'kblk'); bk.dataset.n = n + 1; keyEls[n + 1] = bk; k.append(bk); } kb.append(k); });
+    $('#octLab').textContent = noteName(base);
+  }
+  const press1 = (n, vel, src) => { if (down.has(src)) return; lastNote = n; down.set(src, { id: noteOn(n, vel), n }); if (keyEls[n]) keyEls[n].classList.add('down'); paintAll(); };
+  const release1 = (src) => { const d = down.get(src); if (!d) return; noteOff(d.id); down.delete(src); if (keyEls[d.n] && ![...down.values()].some((x) => x.n === d.n)) keyEls[d.n].classList.remove('down'); };
+  kb.addEventListener('pointerdown', (e) => { const n = +e.target.dataset.n; if (!n) return; kb.setPointerCapture(e.pointerId); const r = e.target.getBoundingClientRect(); press1(n, Math.round(clamp(50 + 77 * (e.clientY - r.top) / r.height, 1, 127)), 'p' + e.pointerId); });
+  const kbUp = (e) => release1('p' + e.pointerId); kb.addEventListener('pointerup', kbUp); kb.addEventListener('pointercancel', kbUp);
+  $('#octUp').addEventListener('click', () => { S.oct = Math.min(5, S.oct + 1); buildKeys(); saveSoon(); }); $('#octDn').addEventListener('click', () => { S.oct = Math.max(-1, S.oct - 1); buildKeys(); saveSoon(); });
+  const KEYS = 'awsedftgyhujk';
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.target.closest('input,select')) return; const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); choke(); return; }
+    if (k === 'z') { S.oct = Math.max(-1, S.oct - 1); buildKeys(); return; } if (k === 'x') { S.oct = Math.min(5, S.oct + 1); buildKeys(); return; }
+    const i = KEYS.indexOf(k); if (i >= 0) press1(12 * (S.oct + 2) + i, 100, 'k' + k);
+  });
+  window.addEventListener('keyup', (e) => release1('k' + e.key.toLowerCase()));
+  function wheel(id, spring, onv) {
+    const w = $(id), cap = w.querySelector('i'); let val = spring ? 0 : 0;
+    const place = () => { cap.style.top = (spring ? (1 - (val + 1) / 2) : (1 - val)) * 78 + 4 + '%'; };
+    const move = (e) => { const r = w.getBoundingClientRect(); const k = 1 - clamp((e.clientY - r.top) / r.height, 0, 1); val = spring ? k * 2 - 1 : k; place(); onv(val); };
+    w.addEventListener('pointerdown', (e) => { w.setPointerCapture(e.pointerId); move(e); });
+    w.addEventListener('pointermove', (e) => { if (w.hasPointerCapture(e.pointerId)) move(e); });
+    w.addEventListener('pointerup', () => { if (!spring) return; const back = () => { val *= 0.7; if (Math.abs(val) < 0.01) val = 0; place(); onv(val); if (val) requestAnimationFrame(back); }; requestAnimationFrame(back); });
+    place(); return (x) => { val = x; place(); };
+  }
+  const setBendW = wheel('#bendw', true, (x) => { live.bend = x; sendBend(); });
+  const setModW = wheel('#modw', false, (x) => { live.wheel = x; sendPress(); });
+  function startMidi() {
+    if (!navigator.requestMIDIAccess) { $('#midi').textContent = 'NO MIDI IN THIS BROWSER'; return; }
+    navigator.requestMIDIAccess().then((acc) => {
+      const hook = (inp) => { if (inp.__re) return; inp.__re = true; inp.addEventListener('midimessage', (e) => {
+        const [st, a, b] = e.data, t = st & 0xf0;
+        if (t === 0x90 && b > 0) press1(a, b, 'm' + a); else if (t === 0x80 || (t === 0x90 && b === 0)) release1('m' + a);
+        else if (t === 0xb0 && a === 1) { live.wheel = b / 127; setModW(live.wheel); sendPress(); }
+        else if (t === 0xb0 && a === 64) post({ type: 'sustain', on: b >= 64, time: 0 });
+        else if (t === 0xb0 && (a === 120 || a === 123)) choke();
+        else if (t === 0xd0) { live.touch = a / 127; sendPress(); } else if (t === 0xa0) { live.touch = b / 127; sendPress(); }
+        else if (t === 0xe0) { live.bend = (((b << 7) | a) - 8192) / 8192; setBendW(live.bend); sendBend(); }
+      }); };
+      const list = () => { acc.inputs.forEach(hook); const n = [...acc.inputs.values()].map((i) => i.name); $('#midi').textContent = n.length ? 'MIDI · ' + n.join(', ').slice(0, 40) : 'NO MIDI INPUT'; };
+      list(); acc.onstatechange = list;
+    }).catch(() => { $('#midi').textContent = 'MIDI NOT ALLOWED'; });
+  }
+
+  // ---------------- go ----------------
+  buildKeys(); paintAll();
+  $('#startBtn').addEventListener('click', async () => { try { await start(); $('#start').classList.add('gone'); } catch (e) { $('#start p').textContent = 'Audio could not start: ' + e.message; } });
+  window.RE_APP = { S, noteOn, noteOff, choke, loadPreset, set, live, get ctx() { return ctx; } };
+})();
+</script>
+</body>
+</html>
