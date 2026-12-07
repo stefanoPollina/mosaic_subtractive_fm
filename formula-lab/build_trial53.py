@@ -39,7 +39,8 @@ head = HT('<style id="elements-style">\n' + css + '</style><script id="elements-
 src = src[:end] + head + src[end:]
 
 # 2. the tab, its sub-label, the page, its icon
-after("/*F{*/['formula', 'FORMULA'], /*}F*/", JS("['elements', 'RESONANT ELEMENTS'], "))
+after("/*F{*/['formula', 'FORMULA'], /*}F*/", JS("['elements', 'RESONANT'], "))
+after("/*F{*/, formula: 'Theorem'/*}F*/", JS(", elements: 'Elements'"))
 after("buildBank()/*F{*/, buildFormulaPage()/*}F*/", JS(', buildElementsPage()'))
 after("    return pageNode;\n  }\n/*}F*/", JS('\n' + page))
 after("/*F{*/ pageIcon(id);/*}F*/", JS(' elementsIcon(id);'))

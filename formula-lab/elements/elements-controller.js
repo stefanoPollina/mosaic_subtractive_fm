@@ -123,7 +123,10 @@
           r.appendChild(b);
         }
         b.classList.toggle('on', !!S.on);
-        const m = r.querySelector('[data-e="m"]'); if (m) { m.style.textDecoration = E.replaces() ? 'line-through' : ''; if (E.replaces()) m.title = 'Silent while ELEMENTS plays SOLO'; }
+        const m = r.querySelector('[data-e="m"]');
+        if (m) { const solo = E.replaces(); m.style.textDecoration = ''; m.style.opacity = solo ? '.45' : '';
+          if (solo) { if (!m.dataset.reTitle) m.dataset.reTitle = m.title || ' '; m.title = 'Mosaic is silent while ELEMENTS plays SOLO (BLEND on the RESONANT page plays both)'; }
+          else if (m.dataset.reTitle) { m.title = m.dataset.reTitle.trim(); delete m.dataset.reTitle; } }
       }
     }
   };

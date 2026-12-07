@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.add_init_script(TAP)
     pg.goto('http://127.0.0.1:8861/mosaic-formula-trial-53.html'); time.sleep(4); pg.mouse.click(720, 450); time.sleep(4)
     tab = pg.evaluate("() => document.querySelector('nav.tabs>button[data-page=elements]').innerText.replace(/\\n/g, ' / ')")
-    print(ok(tab.strip() == 'RESONANT ELEMENTS'), 'the tab reads:', repr(tab.strip()))
+    print(ok(tab.strip() == 'RESONANT / Elements'), 'the tab reads:', repr(tab.strip()))
     pg.click('nav.tabs>button[data-page="elements"]'); time.sleep(0.8)
     pg.click('.re-chip >> nth=0'); time.sleep(1.5)
     labels = pg.evaluate("() => [...document.querySelectorAll('.page-elements .knob .kl')].map(k => k.textContent)")

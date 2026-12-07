@@ -3818,7 +3818,10 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
           r.appendChild(b);
         }
         b.classList.toggle('on', !!S.on);
-        const m = r.querySelector('[data-e="m"]'); if (m) { m.style.textDecoration = E.replaces() ? 'line-through' : ''; if (E.replaces()) m.title = 'Silent while ELEMENTS plays SOLO'; }
+        const m = r.querySelector('[data-e="m"]');
+        if (m) { const solo = E.replaces(); m.style.textDecoration = ''; m.style.opacity = solo ? '.45' : '';
+          if (solo) { if (!m.dataset.reTitle) m.dataset.reTitle = m.title || ' '; m.title = 'Mosaic is silent while ELEMENTS plays SOLO (BLEND on the RESONANT page plays both)'; }
+          else if (m.dataset.reTitle) { m.title = m.dataset.reTitle.trim(); delete m.dataset.reTitle; } }
       }
     }
   };
@@ -10148,10 +10151,10 @@ function mount(stage, engine) {
   }
 
   function buildTabs() {
-    [['play', 'PLAY'], ['mod', 'MOD'], ['lfo', 'LFO'], ['fx', 'FX'], ['seq', 'SEQ'], ['wt', 'TABLE'], /*F{*/['formula', 'FORMULA'], /*}F*//*F{*//*RE*/['elements', 'RESONANT ELEMENTS'], /*}F*/['bank', 'BANK'], ['perf', 'MACRO'], ['rec', 'REC']].forEach(([id, label]) => {
+    [['play', 'PLAY'], ['mod', 'MOD'], ['lfo', 'LFO'], ['fx', 'FX'], ['seq', 'SEQ'], ['wt', 'TABLE'], /*F{*/['formula', 'FORMULA'], /*}F*//*F{*//*RE*/['elements', 'RESONANT'], /*}F*/['bank', 'BANK'], ['perf', 'MACRO'], ['rec', 'REC']].forEach(([id, label]) => {
       const button = el('button', '', '');
       const tabMain = el('span', 'tab-main', ({ wt: 'WAVE', bank: 'PRESET' })[id] || label);
-      button.append(tabMain, el('small', 'tab-sub', ({ play: 'Voice', mod: 'Matrix', lfo: 'Sequencer', fx: 'Bus', seq: 'Notes', wt: 'Table', bank: 'Bank', perf: 'X Y', rec: 'Live'/*F{*/, formula: 'Theorem'/*}F*/ })[id] || ''));
+      button.append(tabMain, el('small', 'tab-sub', ({ play: 'Voice', mod: 'Matrix', lfo: 'Sequencer', fx: 'Bus', seq: 'Notes', wt: 'Table', bank: 'Bank', perf: 'X Y', rec: 'Live'/*F{*/, formula: 'Theorem'/*}F*//*F{*//*RE*/, elements: 'Elements'/*}F*/ })[id] || ''));
       button.type = 'button';
       button.dataset.page = id;
       if (id === 'rec') { const lamp = el('span', 'mr-tab-lamp'); lamp.setAttribute('aria-label','recording indicator'); tabMain.append(lamp); }
