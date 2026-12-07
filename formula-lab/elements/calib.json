@@ -1,47 +1,56 @@
 {
  "bowl": {
-  "strike": 0.999,
+  "strike": 1,
   "rub": 1,
-  "breathe": 1.005
+  "breathe": 1,
+  "scrape": 1
  },
  "gong": {
-  "strike": 1,
-  "rub": 1.004,
-  "breathe": 0.997
+  "strike": 0.999,
+  "rub": 1,
+  "breathe": 0.998,
+  "scrape": 1.001
  },
  "framedrum": {
   "strike": 1.001,
   "rub": 1,
-  "breathe": 1
+  "breathe": 1,
+  "scrape": 1
  },
  "oceandrum": {
-  "strike": 1.003,
-  "rub": 1,
-  "breathe": 1.001
- },
- "rainstick": {
-  "strike": 1.001,
-  "rub": 1.001,
-  "breathe": 1.012
- },
- "handpan": {
-  "strike": 1,
-  "rub": 0.999,
-  "breathe": 1
- },
- "kalimba": {
   "strike": 0.999,
   "rub": 1,
-  "breathe": 1.001
+  "breathe": 1,
+  "scrape": 1.003
+ },
+ "rainstick": {
+  "strike": 0.999,
+  "rub": 1.001,
+  "breathe": 0.999,
+  "scrape": 0.996
+ },
+ "handpan": {
+  "strike": 1.001,
+  "rub": 1,
+  "breathe": 0.999,
+  "scrape": 1.003
+ },
+ "kalimba": {
+  "strike": 1,
+  "rub": 0.999,
+  "breathe": 1,
+  "scrape": 0.998
  },
  "chimes": {
   "strike": 1,
-  "rub": 0.997,
-  "breathe": 1.001
+  "rub": 0.999,
+  "breathe": 1.001,
+  "scrape": 0.999
  },
  "tingsha": {
-  "strike": 0.998,
-  "rub": 0.998,
-  "breathe": 0.998
+  "strike": 0.999,
+  "rub": 1.001,
+  "breathe": 1.001,
+  "scrape": 1.002
  }
 }

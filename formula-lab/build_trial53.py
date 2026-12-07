@@ -40,7 +40,6 @@ src = src[:end] + head + src[end:]
 
 # 2. the tab, its sub-label, the page, its icon
 after("/*F{*/['formula', 'FORMULA'], /*}F*/", JS("['elements', 'RESONANT ELEMENTS'], "))
-after("/*F{*/, formula: 'Theorem'/*}F*/", JS(", elements: 'Physical'"))
 after("buildBank()/*F{*/, buildFormulaPage()/*}F*/", JS(', buildElementsPage()'))
 after("    return pageNode;\n  }\n/*}F*/", JS('\n' + page))
 after("/*F{*/ pageIcon(id);/*}F*/", JS(' elementsIcon(id);'))
@@ -52,6 +51,12 @@ sp = "  function setPath(path, value) {\n    if(path.startsWith('wtLab.')&&!stat
 after(sp, JS("\n    if (path.startsWith('elementsLab.') && !state.elementsLab && window.MosaicElements) state.elementsLab = clone(window.MosaicElements.S);"))
 after("if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*/",
       JS("if (input && input.elementsLab && typeof input.elementsLab === 'object') n.elementsLab = JSON.parse(JSON.stringify(input.elementsLab));"))
+
+# 3b. its knobs in SEQ's knob lanes (AUTO menu, group Elements): recorded with ARM, played back live
+after("  { path: 'master', label: 'VOLUME', min: 0, max: 1 }\n];", JS("""
+AUTO_DESTS.push(...[['level', 'LEVEL', 0, 1.5], ['force', 'FORCE', 0, 1], ['rate', 'RATE', 0, 1], ['octave', 'OCTAVE', -3, 2, 1], ['size', 'SIZE', 0, 1],
+  ['material', 'MATERIAL', 0, 1], ['decay', 'DECAY', 0, 1], ['position', 'POSITION', 0, 1], ['damp', 'DAMP', 0, 1], ['beat', 'BEAT', 0, 1], ['water', 'WATER', 0, 1]]
+  .map(([k, label, min, max, step]) => Object.assign({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min, max, group: 'Elements' }, step ? { step } : {})));"""))
 
 # 4. the presets (category Elements) and its icon in the preset drop-down
 before("\n];\n\nconst BANK = [];", JS(',\n' + presets + '\n'))

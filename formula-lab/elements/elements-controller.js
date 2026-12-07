@@ -20,23 +20,25 @@
   };
   const ORDER = ['bowl', 'gong', 'framedrum', 'oceandrum', 'rainstick', 'handpan', 'kalimba', 'chimes', 'tingsha'];
   const ABOUT = {
-    bowl: 'Hammered bronze: pairs of slightly split modes beat slowly. STRIKE with a felt mallet, RUB the rim with the stick, BREATHE for a soft swell.',
-    gong: 'A wide bronze plate: dense modes, with a shimmer that rises after the hit. RUB is a friction mallet; BREATHE a slow wash.',
-    framedrum: 'A hide on a wide frame (bigger SIZE = shamanic drum): the pitch drops on a hard hit, with the slap of the hand. RUB is a thumb roll.',
-    oceandrum: 'Steel beads rolling over a drum skin. STRIKE tilts it once (one wave), RUB keeps them rolling, BREATHE makes slow tides while held.',
-    rainstick: 'Pebbles falling past thorns in a tube. STRIKE turns it over once; RUB is a steady trickle; BREATHE comes and goes.',
+    bowl: 'Hammered bronze: paired modes beat slowly (BEAT). RUB circles the rim with the stick; WATER is a water bowl.',
+    gong: 'A wide bronze plate: dense modes and a shimmer that rises after the hit. RUB: friction mallet; SCRAPE: a stick across its face.',
+    framedrum: 'Hide on a wide frame (bigger SIZE: shamanic drum). Hard hits drop in pitch; POSITION centre booms, edge rings. RUB: a thumb roll.',
+    oceandrum: 'Steel beads rolling as one mass over a skin: surf and rumble. STRIKE: one wave; RUB: rolling on; BREATHE: tides while held.',
+    rainstick: 'Pebbles ticking past thorns in a hollow tube, in little cascades. STRIKE: one turn; RUB: a steady trickle.',
     handpan: 'A tuned steel shell: fundamental, octave and fifth above, gently beating. Soft fingers at low FORCE.',
     kalimba: 'Steel tines over a wooden box: a short bright tone and the box resonance under it.',
     chimes: 'Six tuned tubes around the note and a clapper. STRIKE is a gust, RUB a steady breeze, BREATHE comes in gusts.',
     tingsha: 'Two small cymbals struck together: a bright clash and a long, beating ring.'
   };
-  const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', force: 0.45, size: 0.5, material: 0.7, decay: 0.6, space: 'room' };
+  const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
+    octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room' };
   const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
     q.on = !!q.on; q.bus = q.bus !== false; if (['A', 'B', 'AB'].indexOf(q.follow) < 0) q.follow = 'AB'; if (q.mode !== 'blend') q.mode = 'solo';
-    if (!INST[q.inst]) q.inst = 'bowl'; if (DSP.EXCITES.indexOf(q.excite) < 0) q.excite = 'strike'; if (!SPACES[q.space]) q.space = 'room';
-    for (const k of ['force', 'size', 'material', 'decay']) q[k] = clamp(+q[k] || 0, 0, 1);
+    if (!INST[q.inst]) q.inst = 'bowl'; if (DSP.EXCITES.indexOf(q.excite) < 0) q.excite = 'strike'; if (DSP.MALLETS.indexOf(q.mallet) < 0) q.mallet = 'auto'; if (!SPACES[q.space]) q.space = 'room';
+    for (const k of ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water']) q[k] = clamp(+q[k] || 0, 0, 1);
+    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     return q;
   };
@@ -45,7 +47,8 @@
   let node = null, out = null, ctxRef = null, dest = null, starting = null, bridge = null, lastObj = null, presetOn = false;
   const recent = new Map();   // note -> { id, t } : A+B sends each key twice (one per layer); the instrument plays it once
   const alias = new Map();    // the second layer's id -> the id that plays
-  const params = () => ({ inst: S.inst, excite: S.excite, force: S.force, size: S.size, material: S.material, decay: S.decay, level: S.level, voices: S.voices });
+  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices'];
+  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); return p; };
   function post(m) { if (node) node.port.postMessage(m); }
   function route(engine) {
     if (!node) return;
@@ -94,7 +97,7 @@
       const wasOn = S.on;
       if (lab) {
         if (!fresh) {   // a change made on the page
-          if (lab.inst !== S.inst && INST[lab.inst]) { Object.assign(lab, INST[lab.inst].defaults); if (bridge) setTimeout(() => bridge.paint(), 0); }
+          if (lab.inst !== S.inst && INST[lab.inst]) { Object.assign(lab, INST[lab.inst].defaults, { mallet: 'auto', octave: 0 }); if (bridge) setTimeout(() => bridge.paint(), 0); }
           if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(SPACES[sp].fx), 0); }
           if (lab.on && !wasOn) presetOn = false;
         }
