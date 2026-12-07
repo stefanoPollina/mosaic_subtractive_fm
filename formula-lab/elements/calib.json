@@ -40,8 +40,8 @@
   "breathe": 1.001
  },
  "tingsha": {
-  "strike": 1.001,
-  "rub": 1.002,
-  "breathe": 1.003
+  "strike": 0.998,
+  "rub": 0.998,
+  "breathe": 0.998
  }
 }

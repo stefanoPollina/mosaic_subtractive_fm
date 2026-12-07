@@ -3291,11 +3291,11 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
       particle: { rate: 9, body: 0, hiss: 0, hissHp: 2000, hissLp: 9000, strike: { ta: 0.05, td: 1.4 }, flutter: 0.6, all: true },
       rub: { attack: 0.6, release: 0.8, gain: 1.25 }, breathe: { attack: 1.5, release: 1.5, period: 6, gain: 1.63 },
       defaults: { excite: 'strike', force: 0.5, size: 0.5, material: 0.7, decay: 0.5 } },
-    tingsha: { name: 'Tingsha', core: 'modal', transpose: 48, gain: 2.65, width: 0.5, sizeSemis: 7, sizeDecay: 0.6,
+    tingsha: { name: 'Tingsha', core: 'modal', transpose: 48, gain: 2.9, width: 0.5, sizeSemis: 7, sizeDecay: 0.6,
       t1: 9, slope: [0.9, 0.25], stretch: 0.02, contact: [0.0008, 0.0003], strikeNoise: 0.25, double: [0.004, 0.6],
       groups: [{ base: 'note', modes: [[1, 1, 1, 4], [1.59, 0.6, 0.8, 6], [2.33, 0.45, 0.7, 9], [2.93, 0.35, 0.6, 11], [3.62, 0.25, 0.5, 14], [4.41, 0.18, 0.45, 17], [5.27, 0.12, 0.4, 20], [6.2, 0.08, 0.35, 24]] }],
-      rub: { attack: 0.8, release: 0.4, rot: 2.0, rotDepth: 0.4, lp: 4000, tilt: 0.5, gain: 0.124 },
-      breathe: { attack: 1.5, release: 0.8, period: 6, depth: 0.5, lp: 8000, tilt: 0.3, gain: 0.189, air: 0.02 },
+      rub: { attack: 0.8, release: 0.4, rot: 2.0, rotDepth: 0.4, lp: 4000, tilt: 0.5, gain: 0.114 },
+      breathe: { attack: 1.5, release: 0.8, period: 6, depth: 0.5, lp: 8000, tilt: 0.3, gain: 0.174, air: 0.02 },
       defaults: { excite: 'strike', force: 0.5, size: 0.5, material: 0.7, decay: 0.5 } }
   };
   const EXCITES = ['strike', 'rub', 'breathe'];
@@ -3490,13 +3490,14 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
       rng = rngStep(rng); const nz = rng / 2147483648 - 1;
       // ---- the strike pulse (raised cosine, area 1) plus a little contact noise
       let pulse = 0;
-      if (v.pulseI < v.pulseN) {
+      if (v.pulseI < 0) v.pulseI++;   // the gap before a second hit (tingsha's clash)
+      else if (v.pulseI < v.pulseN) {
         const shape = (1 - v.pxr) / v.pulseN;
         pulse = v.pulseAmp * shape * (1 + v.strikeNoise * nz * 4);
         const xr = v.pxr * v.pc - v.pxi * v.ps; v.pxi = v.pxr * v.ps + v.pxi * v.pc; v.pxr = xr;
         v.pulseI++;
         if (v.pulseI === v.pulseN && v.pulse2 > 0) { v.pulseI = -v.pulse2; v.pulse2 = -1; v.pulseAmp *= v.pulse2Amp; v.pxr = 1; v.pxi = 0; }
-      } else if (v.pulseI < 0) v.pulseI++;
+      }
       // ---- rub / breathe noise, with its slow rotation or swell
       let exN = 0, air = 0;
       if (v.nGain > 0) {
@@ -3700,6 +3701,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
         Object.assign(S, sane(lab));
         if (fresh) presetOn = S.on;
       } else if (fresh && presetOn) { S.on = false; presetOn = false; }
+      else if (fresh && S.on) st.elementsLab = clone(S);   // on by hand, kept: this patch (and a project or preset saved from it) carries it
       if (S.on) ensureNode(engine);
       if (node) {
         route(engine); post({ type: 'params', p: params() });

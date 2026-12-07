@@ -101,6 +101,7 @@
         Object.assign(S, sane(lab));
         if (fresh) presetOn = S.on;
       } else if (fresh && presetOn) { S.on = false; presetOn = false; }
+      else if (fresh && S.on) st.elementsLab = clone(S);   // on by hand, kept: this patch (and a project or preset saved from it) carries it
       if (S.on) ensureNode(engine);
       if (node) {
         route(engine); post({ type: 'params', p: params() });
