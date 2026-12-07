@@ -1,0 +1,12 @@
+<!doctype html><script>
+async function render(params, events, secs) {
+  const ctx = new OfflineAudioContext(2, Math.round(secs * 48000), 48000);
+  await ctx.audioWorklet.addModule('elements-dsp.js');
+  const n = new AudioWorkletNode(ctx, 'resonant-elements', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] }); n.connect(ctx.destination);
+  n.port.postMessage({ type: 'params', p: params });
+  for (const e of events) n.port.postMessage(e[1] === 'on' ? { type: 'on', id: e[2], note: e[3], vel: e[4], time: e[0] } : { type: 'off', id: e[2], time: e[0] });
+  await new Promise((r) => setTimeout(r, 50));
+  const b = await ctx.startRendering(); const L = b.getChannelData(0), R = b.getChannelData(1), o = new Float32Array(L.length * 2); o.set(L); o.set(R, L.length);
+  let s = ''; const u = new Uint8Array(o.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s);
+}
+</script>

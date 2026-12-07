@@ -1,0 +1,34 @@
+...(() => {
+  /* RESONANT ELEMENTS presets (category Elements): each switches Elements on (SOLO) with its own SPACE in Mosaic's FX.
+     The event set first (bowl, gong, frame / shamanic drum, ocean drum, rainstick), then handpan, kalimba, wind chimes, tingsha. */
+  const E = window.MosaicElements; if (!E) return [];
+  const P = (name, lab, space) => preset(name, (s) => {
+    s.category = 'Elements';
+    s.elementsLab = Object.assign(JSON.parse(JSON.stringify(E.DEF)), lab, { on: true, space });
+    Object.assign(s.fx, E.SPACES[space].fx);
+  });
+  return [
+    P('Singing Bowl — Opening Strike', { inst: 'bowl', excite: 'strike', force: 0.45, size: 0.5, material: 0.7, decay: 0.65 }, 'temple'),
+    P('Singing Bowl — Rim Rub', { inst: 'bowl', excite: 'rub', force: 0.55, size: 0.5, material: 0.7, decay: 0.7 }, 'temple'),
+    P('Singing Bowl — Deep Bowl Breath', { inst: 'bowl', excite: 'breathe', force: 0.5, size: 0.8, material: 0.6, decay: 0.8 }, 'cave'),
+    P('Gong — Ceremony Strike', { inst: 'gong', excite: 'strike', force: 0.55, size: 0.6, material: 0.65, decay: 0.7 }, 'temple'),
+    P('Gong — Soft Wash', { inst: 'gong', excite: 'breathe', force: 0.5, size: 0.65, material: 0.6, decay: 0.75 }, 'cave'),
+    P('Gong — Whale Rub', { inst: 'gong', excite: 'rub', force: 0.6, size: 0.7, material: 0.55, decay: 0.7 }, 'cave'),
+    P('Frame Drum — Heartbeat', { inst: 'framedrum', excite: 'strike', force: 0.6, size: 0.55, material: 0.4, decay: 0.5 }, 'room'),
+    P('Shamanic Drum — Journey', { inst: 'framedrum', excite: 'strike', force: 0.7, size: 0.85, material: 0.25, decay: 0.65 }, 'open'),
+    P('Frame Drum — Thumb Roll', { inst: 'framedrum', excite: 'rub', force: 0.5, size: 0.5, material: 0.5, decay: 0.45 }, 'room'),
+    P('Ocean Drum — Single Wave', { inst: 'oceandrum', excite: 'strike', force: 0.55, size: 0.55, material: 0.5, decay: 0.5 }, 'open'),
+    P('Ocean Drum — Tide', { inst: 'oceandrum', excite: 'breathe', force: 0.6, size: 0.65, material: 0.5, decay: 0.55 }, 'open'),
+    P('Rainstick — Turn', { inst: 'rainstick', excite: 'strike', force: 0.5, size: 0.55, material: 0.5, decay: 0.5 }, 'room'),
+    P('Rainstick — Endless Rain', { inst: 'rainstick', excite: 'rub', force: 0.45, size: 0.5, material: 0.5, decay: 0.5 }, 'open'),
+    P('Handpan — Ding', { inst: 'handpan', excite: 'strike', force: 0.45, size: 0.5, material: 0.6, decay: 0.55 }, 'temple'),
+    P('Handpan — Soft Fingers', { inst: 'handpan', excite: 'strike', force: 0.3, size: 0.5, material: 0.45, decay: 0.6 }, 'room'),
+    P('Handpan — Ringing Rim', { inst: 'handpan', excite: 'rub', force: 0.5, size: 0.5, material: 0.6, decay: 0.6 }, 'temple'),
+    P('Kalimba — Thumb Piano', { inst: 'kalimba', excite: 'strike', force: 0.5, size: 0.5, material: 0.55, decay: 0.5 }, 'room'),
+    P('Kalimba — Night Tines', { inst: 'kalimba', excite: 'strike', force: 0.35, size: 0.5, material: 0.4, decay: 0.7 }, 'cave'),
+    P('Wind Chimes — Gust', { inst: 'chimes', excite: 'strike', force: 0.5, size: 0.5, material: 0.7, decay: 0.5 }, 'open'),
+    P('Wind Chimes — Breeze', { inst: 'chimes', excite: 'rub', force: 0.4, size: 0.5, material: 0.7, decay: 0.55 }, 'open'),
+    P('Tingsha — Clear Clash', { inst: 'tingsha', excite: 'strike', force: 0.5, size: 0.5, material: 0.7, decay: 0.5 }, 'temple'),
+    P('Tingsha — Long Ring', { inst: 'tingsha', excite: 'strike', force: 0.4, size: 0.5, material: 0.75, decay: 0.8 }, 'cave')
+  ];
+})()

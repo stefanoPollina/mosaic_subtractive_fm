@@ -1,0 +1,128 @@
+/* RESONANT ELEMENTS in Mosaic: the controller between Mosaic and the engine (elements-dsp.js, run in an AudioWorklet).
+   Works like WAVE and FORMULA: ON, FOLLOW A / B / A+B, BLEND (with Mosaic's layers) or SOLO (Mosaic's own voices silent),
+   BUS on = through Mosaic's FX (default), off = straight to Mosaic's master. Its settings live in the patch as
+   state.elementsLab, so presets carry them; SPACE sets Mosaic's own reverb and delay (the engine itself is dry).
+   Turned on by a preset, it turns off again when a preset without it is loaded; turned on by hand, it stays on. */
+(function () {
+  'use strict';
+  const DSP = window.ResonantElementsDSP; if (!DSP) return;
+  const INST = DSP.INSTRUMENTS;
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // SPACE: Mosaic FX settings (reverb, its tone, the plain delay). Other FX are left as they are.
+  const SPACES = {
+    dry: { label: 'DRY', fx: { reverbWet: 0, reverbDecay: 1.2, rvToneOn: false, delaySync: 'free', delayWet: 0, delayFb: 0.2, delayTime: 0.25, ppOn: false, shimmerOn: false } },
+    room: { label: 'ROOM', fx: { reverbWet: 0.16, reverbDecay: 0.9, rvToneOn: true, rvHp: 120, rvLp: 7500, delaySync: 'free', delayWet: 0, delayFb: 0.2, delayTime: 0.25, ppOn: false, shimmerOn: false } },
+    temple: { label: 'TEMPLE', fx: { reverbWet: 0.34, reverbDecay: 4.8, rvToneOn: true, rvHp: 150, rvLp: 6500, delaySync: 'free', delayWet: 0.1, delayFb: 0.18, delayTime: 0.07, ppOn: false, shimmerOn: false } },
+    cave: { label: 'CAVE', fx: { reverbWet: 0.42, reverbDecay: 6, rvToneOn: true, rvHp: 60, rvLp: 3200, delaySync: 'free', delayWet: 0.16, delayFb: 0.32, delayTime: 0.38, ppOn: false, shimmerOn: false } },
+    open: { label: 'OPEN AIR', fx: { reverbWet: 0.07, reverbDecay: 1.4, rvToneOn: true, rvHp: 250, rvLp: 11000, delaySync: 'free', delayWet: 0.08, delayFb: 0.12, delayTime: 0.24, ppOn: false, shimmerOn: false } }
+  };
+  const ORDER = ['bowl', 'gong', 'framedrum', 'oceandrum', 'rainstick', 'handpan', 'kalimba', 'chimes', 'tingsha'];
+  const ABOUT = {
+    bowl: 'Hammered bronze: pairs of slightly split modes beat slowly. STRIKE with a felt mallet, RUB the rim with the stick, BREATHE for a soft swell.',
+    gong: 'A wide bronze plate: dense modes, with a shimmer that rises after the hit. RUB is a friction mallet; BREATHE a slow wash.',
+    framedrum: 'A hide on a wide frame (bigger SIZE = shamanic drum): the pitch drops on a hard hit, with the slap of the hand. RUB is a thumb roll.',
+    oceandrum: 'Steel beads rolling over a drum skin. STRIKE tilts it once (one wave), RUB keeps them rolling, BREATHE makes slow tides while held.',
+    rainstick: 'Pebbles falling past thorns in a tube. STRIKE turns it over once; RUB is a steady trickle; BREATHE comes and goes.',
+    handpan: 'A tuned steel shell: fundamental, octave and fifth above, gently beating. Soft fingers at low FORCE.',
+    kalimba: 'Steel tines over a wooden box: a short bright tone and the box resonance under it.',
+    chimes: 'Six tuned tubes around the note and a clapper. STRIKE is a gust, RUB a steady breeze, BREATHE comes in gusts.',
+    tingsha: 'Two small cymbals struck together: a bright clash and a long, beating ring.'
+  };
+  const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', force: 0.45, size: 0.5, material: 0.7, decay: 0.6, space: 'room' };
+  const S = clone(DEF);
+  const sane = (o) => {
+    const q = Object.assign({}, DEF, o || {});
+    q.on = !!q.on; q.bus = q.bus !== false; if (['A', 'B', 'AB'].indexOf(q.follow) < 0) q.follow = 'AB'; if (q.mode !== 'blend') q.mode = 'solo';
+    if (!INST[q.inst]) q.inst = 'bowl'; if (DSP.EXCITES.indexOf(q.excite) < 0) q.excite = 'strike'; if (!SPACES[q.space]) q.space = 'room';
+    for (const k of ['force', 'size', 'material', 'decay']) q[k] = clamp(+q[k] || 0, 0, 1);
+    q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
+    return q;
+  };
+
+  // ---- audio
+  let node = null, out = null, ctxRef = null, dest = null, starting = null, bridge = null, lastObj = null, presetOn = false;
+  const recent = new Map();   // note -> { id, t } : A+B sends each key twice (one per layer); the instrument plays it once
+  const alias = new Map();    // the second layer's id -> the id that plays
+  const params = () => ({ inst: S.inst, excite: S.excite, force: S.force, size: S.size, material: S.material, decay: S.decay, level: S.level, voices: S.voices });
+  function post(m) { if (node) node.port.postMessage(m); }
+  function route(engine) {
+    if (!node) return;
+    const d = S.bus ? engine.gate : engine.master;
+    if (d && d !== dest) { try { out.disconnect(); } catch (e) { /* not connected */ } out.connect(d); dest = d; }
+  }
+  function ensureNode(engine) {
+    if (window.MosaicPlugin) return null;   // in the plugin the C++ engine plays (its bridge sends elementsLab)
+    const ctx = engine && engine.ctx; if (!ctx || !ctx.audioWorklet) return null;
+    if (node && ctxRef === ctx) { route(engine); return Promise.resolve(); }
+    if (starting) return starting;
+    const url = URL.createObjectURL(new Blob([window.__RE_DSP_SRC], { type: 'application/javascript' }));
+    starting = ctx.audioWorklet.addModule(url).then(() => {
+      node = new AudioWorkletNode(ctx, 'resonant-elements', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+      out = ctx.createGain(); out.gain.value = S.on ? 1 : 0; node.connect(out); ctxRef = ctx; dest = null;
+      route(engine); post({ type: 'params', p: params() });
+    }).catch((e) => console.error('Resonant Elements: audio failed to start', e)).finally(() => { starting = null; URL.revokeObjectURL(url); });
+    return starting;
+  }
+  function follows(layer) { return S.follow === 'AB' || S.follow === layer; }
+
+  const E = {
+    S, SPACES, ORDER, ABOUT, DEF, INSTRUMENTS: INST,
+    replaces: () => !!(S.on && S.mode === 'solo'),
+    attach(b) { bridge = b; E.bridge = b; },
+    noteOn(engine, id, note, vel, opts) {
+      if (!S.on || id === 'boot' || !follows(opts.layer || 'A')) return;
+      const t = opts.time || (engine.ctx ? engine.ctx.currentTime : 0);
+      const r = recent.get(note);
+      if (r && Math.abs(r.t - t) < 0.004 && r.id !== id) { alias.set(id, r.id); return; }   // the other layer's copy of the same key
+      recent.set(note, { id, t });
+      if (!node) { const p = ensureNode(engine); if (p) p.then(() => post({ type: 'on', id, note, vel, time: 0 })); return; }
+      post({ type: 'on', id, note, vel, time: t });
+    },
+    noteOff(engine, id, time) {
+      if (alias.has(id)) { alias.delete(id); return; }
+      if (node) post({ type: 'off', id, time: time || (engine.ctx ? engine.ctx.currentTime : 0) });
+    },
+    sustain(on) { post({ type: 'sustain', on: !!on, time: 0 }); },
+    panic() { recent.clear(); alias.clear(); post({ type: 'panic' }); },
+    // every state Mosaic sends its engine passes here first (see the hooks script)
+    applyState(engine, st) {
+      if (!st) return;
+      const fresh = st !== lastObj; lastObj = st;
+      const lab = st.elementsLab && typeof st.elementsLab === 'object' ? st.elementsLab : null;
+      const wasOn = S.on;
+      if (lab) {
+        if (!fresh) {   // a change made on the page
+          if (lab.inst !== S.inst && INST[lab.inst]) { Object.assign(lab, INST[lab.inst].defaults); if (bridge) setTimeout(() => bridge.paint(), 0); }
+          if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(SPACES[sp].fx), 0); }
+          if (lab.on && !wasOn) presetOn = false;
+        }
+        Object.assign(S, sane(lab));
+        if (fresh) presetOn = S.on;
+      } else if (fresh && presetOn) { S.on = false; presetOn = false; }
+      if (S.on) ensureNode(engine);
+      if (node) {
+        route(engine); post({ type: 'params', p: params() });
+        const now = ctxRef.currentTime;
+        if (S.on !== wasOn) { out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(S.on ? 1 : 0, now, 0.02); if (!S.on) setTimeout(() => { if (!S.on) post({ type: 'panic' }); }, 200); }
+      }
+      if (S.on !== wasOn) E.paintRows();
+    },
+    // the ENGINES row (WAVE / FORMULA pages and this page): an ELEMENTS button beside MOSAIC, WT and FORMULA
+    paintRows() {
+      for (const r of document.querySelectorAll('.eng-row')) {
+        let b = r.querySelector('[data-re]');
+        if (!b) {
+          b = document.createElement('button'); b.type = 'button'; b.dataset.re = '1'; b.textContent = 'ELEMENTS'; b.title = 'Resonant Elements: on / off';
+          b.addEventListener('click', (e) => { e.stopPropagation(); if (bridge) bridge.write(Object.assign(clone(S), { on: !S.on })); });
+          r.appendChild(b);
+        }
+        b.classList.toggle('on', !!S.on);
+        const m = r.querySelector('[data-e="m"]'); if (m) { m.style.textDecoration = E.replaces() ? 'line-through' : ''; if (E.replaces()) m.title = 'Silent while ELEMENTS plays SOLO'; }
+      }
+    }
+  };
+  setInterval(() => { try { E.paintRows(); } catch (e) { /* the rows are not built yet */ } }, 400);
+  window.MosaicElements = E;
+})();
