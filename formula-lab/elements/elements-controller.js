@@ -31,7 +31,8 @@
     tingsha: 'Two small cymbals struck together: a bright clash and a long, beating ring.'
   };
   const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
-    octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room' };
+    octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room',
+    hold: 'auto', repeat: true, gesture: 0 };
   const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
@@ -40,6 +41,8 @@
     for (const k of ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water']) q[k] = clamp(+q[k] || 0, 0, 1);
     q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
+    if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
+    q.gesture = DSP.EXCITES.indexOf(q.excite);
     return q;
   };
 
@@ -47,8 +50,26 @@
   let node = null, out = null, ctxRef = null, dest = null, starting = null, bridge = null, lastObj = null, presetOn = false;
   const recent = new Map();   // note -> { id, t } : A+B sends each key twice (one per layer); the instrument plays it once
   const alias = new Map();    // the second layer's id -> the id that plays
-  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices'];
-  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); return p; };
+  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold'];
+  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
+  // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
+  const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
+  const press = () => Math.max(live.wheel, live.touch);
+  function sendExpr(m) { if (node && ctxRef) post(Object.assign({ type: 'expr', time: ctxRef.currentTime }, m)); }
+  // channel pressure and poly aftertouch straight from MIDI inputs (only once the page already has MIDI: never asks for it)
+  let midiHooked = false;
+  function hookAftertouch() {
+    if (midiHooked || window.MosaicPlugin || !navigator.requestMIDIAccess || !navigator.permissions) return; midiHooked = true;
+    navigator.permissions.query({ name: 'midi' }).then((st) => {
+      if (st.state !== 'granted') { midiHooked = false; return; }
+      return navigator.requestMIDIAccess().then((acc) => {
+        const on = (inp) => { if (inp.__reAT) return; inp.__reAT = true; inp.addEventListener('midimessage', (e) => {
+          const d = e.data, k = d[0] & 0xf0, v = k === 0xd0 ? d[1] : k === 0xa0 ? d[2] : -1;
+          if (v >= 0) { live.touch = v / 127; sendExpr({ press: press() }); } }); };
+        acc.inputs.forEach(on); acc.onstatechange = (ev) => { if (ev.port && ev.port.type === 'input') on(ev.port); };
+      });
+    }).catch(() => { midiHooked = false; });
+  }
   function post(m) { if (node) node.port.postMessage(m); }
   function route(engine) {
     if (!node) return;
@@ -64,7 +85,7 @@
     starting = ctx.audioWorklet.addModule(url).then(() => {
       node = new AudioWorkletNode(ctx, 'resonant-elements', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
       out = ctx.createGain(); out.gain.value = S.on ? 1 : 0; node.connect(out); ctxRef = ctx; dest = null;
-      route(engine); post({ type: 'params', p: params() });
+      route(engine); post({ type: 'params', p: params() }); post({ type: 'expr', press: press(), bend: live.bend, time: 0 }); hookAftertouch();
     }).catch((e) => console.error('Resonant Elements: audio failed to start', e)).finally(() => { starting = null; URL.revokeObjectURL(url); });
     return starting;
   }
@@ -79,15 +100,22 @@
       const t = opts.time || (engine.ctx ? engine.ctx.currentTime : 0);
       const r = recent.get(note);
       if (r && Math.abs(r.t - t) < 0.004 && r.id !== id) { alias.set(id, r.id); return; }   // the other layer's copy of the same key
-      recent.set(note, { id, t });
+      recent.set(note, { id, t }); live.vel = vel; live.note = note; live.id = id; live.down = performance.now();
       if (!node) { const p = ensureNode(engine); if (p) p.then(() => post({ type: 'on', id, note, vel, time: 0 })); return; }
       post({ type: 'on', id, note, vel, time: t });
     },
     noteOff(engine, id, time) {
+      if (id === live.id) live.down = 0;
       if (alias.has(id)) { alias.delete(id); return; }
       if (node) post({ type: 'off', id, time: time || (engine.ctx ? engine.ctx.currentTime : 0) });
     },
     sustain(on) { post({ type: 'sustain', on: !!on, time: 0 }); },
+    // the mod wheel and pitch bend (Mosaic's own wheels and MIDI): pressure and POSITION for Elements
+    mod(v) { live.wheel = clamp(+v || 0, 0, 1); sendExpr({ press: press() }); },
+    bend(v) { live.bend = clamp(+v || 0, -1, 1); sendExpr({ bend: live.bend }); },
+    live, press,
+    // the gesture a held key turns into now (the page shows it)
+    holdGesture() { return S.hold === 'auto' ? DSP.HOLD_AUTO[S.inst] : S.hold; },
     panic() { recent.clear(); alias.clear(); post({ type: 'panic' }); },
     // every state Mosaic sends its engine passes here first (see the hooks script)
     applyState(engine, st) {
@@ -101,7 +129,10 @@
           if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(SPACES[sp].fx), 0); }
           if (lab.on && !wasOn) presetOn = false;
         }
-        Object.assign(S, sane(lab));
+        // the SEQ gesture lane writes gesture (0..5), the page writes excite: whichever changed wins
+        const g = Math.round(+lab.gesture);
+        if (lab.gesture !== undefined && g !== S.gesture && DSP.EXCITES[g] && lab.excite === S.excite) lab.excite = DSP.EXCITES[g];
+        Object.assign(S, sane(lab)); lab.gesture = S.gesture;
         if (fresh) presetOn = S.on;
       } else if (fresh && presetOn) { S.on = false; presetOn = false; }
       else if (fresh && S.on) st.elementsLab = clone(S);   // on by hand, kept: this patch (and a project or preset saved from it) carries it

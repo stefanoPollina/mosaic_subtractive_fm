@@ -55,6 +55,8 @@
     const exc = el('section', 'panel re-excite');
     exc.append(el('h3', '', 'EXCITE'));
     addSegments(exc, { path: 'elementsLab.excite', options: [['strike', 'STRIKE'], ['flam', 'FLAM'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
+    // with ARM on, a gesture change records into SEQ's GESTURE lane (0..5), like a knob
+    exc.querySelectorAll('.segs')[0].querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => recordAuto('elementsLab.gesture', i)));
     const mr = el('div', 're-row'); mr.append(lab('MALLET'));
     addSegments(mr, { path: 'elementsLab.mallet', options: [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']] });
     const ek = el('div', 'knobs');
@@ -76,7 +78,29 @@
     addKnob(bk, { path: 'elementsLab.water', label: 'WATER', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'DRY' : pct(v)) });
     body.append(bk, el('p', 're-note', 'OCTAVE and SIZE: pitch (SIZE also longer, centre = the key). POSITION: where it is struck. DAMP: a hand muting it on release. BEAT: the paired tones\' wobble. WATER: water inside it. Every knob moves sounding notes too, and records into SEQ lanes with ARM.'));
 
-    grid.append(eng, ins, sp, exc, body);
+    // ---- playing: keys stay pitch; how a key is played picks the gesture
+    const play = el('section', 'panel re-play');
+    play.append(el('h3', '', 'PLAYING'));
+    const pr = el('div', 're-row');
+    pr.append(lab('HOLD →')); addSegments(pr, { path: 'elementsLab.hold', options: [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
+    addSwitch(pr, { path: 'elementsLab.repeat', label: 'REPEAT ROLLS' });
+    const meters = el('div', 're-meters');
+    const meter = (name) => { const m = el('div', 're-meter'); const n = el('span', 're-lab', name), v = el('b', '', '–'), bar = el('i', ''); m.append(n, v, bar); meters.append(m); return { v, bar }; };
+    const mVel = meter('VELOCITY'), mHeld = meter('HELD'), mPress = meter('PRESSURE'), mBend = meter('BEND → POSITION');
+    play.append(pr, meters, el('p', 're-note', 'Keys play pitch; how you play picks the gesture. Velocity sets the force. A strike held past half a second goes on into the HOLD gesture (AUTO: rub for bowls, roll for drums, gong and handpan). The same key again within 0.2 s rolls while held. Mod wheel or aftertouch: pressure on rubs, rolls and scrapes. Pitch bend moves POSITION.'));
+    setInterval(() => {
+      if (!pageNode.classList.contains('on')) return;
+      const lv = E.live, L = state.elementsLab || E.S, hg = E.holdGesture();
+      mVel.v.textContent = lv.vel ? String(lv.vel) : '–'; mVel.bar.style.width = (lv.vel / 1.27) + '%';
+      const t = lv.down ? (performance.now() - lv.down) / 1000 : 0, held = t > 0;
+      mHeld.v.textContent = !held ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at 0.5 s') : t < 0.5 ? t.toFixed(1) + ' s' : t.toFixed(1) + ' s → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase());
+      mHeld.bar.style.width = Math.min(100, t / 0.5 * 100) * (held ? 1 : 0) + '%';
+      const p = E.press(); mPress.v.textContent = Math.round(p * 100) + '%'; mPress.bar.style.width = p * 100 + '%';
+      const pos = Math.max(0, Math.min(1, (+L.position || 0.5) + 0.5 * lv.bend));
+      mBend.v.textContent = (lv.bend >= 0 ? '+' : '') + lv.bend.toFixed(2) + ' · ' + (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID'); mBend.bar.style.width = pos * 100 + '%';
+    }, 100);
+
+    grid.append(eng, ins, sp, exc, body, play);
     pageNode.append(grid);
     const engIv = setInterval(() => { if (eng2.firstChild) { clearInterval(engIv); return; } if (window.__engRow) { try { eng2.append(window.__engRow()); E.paintRows(); } catch (e) { /* not yet */ } } }, 400);
 

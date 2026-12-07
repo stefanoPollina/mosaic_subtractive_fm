@@ -25,3 +25,15 @@ Checks run on trial 53 (tests/, Chrome via Playwright; paths in them point at th
   Mosaic's reverb / delay; the ENGINES row button; an instrument change loads its starting settings
 - `worklet_parity.py` (+ `off.html`): Chrome's AudioWorklet against the Node core, 27 cases: 12 bit-identical, the rest within 1.5e-8
 - Mosaic with Elements off: harness tier 2 on 30 presets (trial 52 twice for Chrome's noise, trial 53 once): 29 / 29 pass
+
+## Expressive play (keys stay pitch)
+
+How a key is played picks the gesture, so notes are never used up as switches:
+- velocity sets the force (as before);
+- HOLD: a struck note still held after 0.5 s goes on into the held gesture: AUTO (rub for bowl, ocean drum, rainstick, chimes;
+  roll for gong, frame drum, handpan; none for kalimba and tingsha) or one chosen on the PLAYING panel;
+- REPEAT ROLLS: the same key again within 0.2 s rolls while held;
+- mod wheel / aftertouch: pressure on rubs, rolls and scrapes (x1 at rest, x2.5 at full);
+- pitch bend: POSITION +-0.5 (centre to edge);
+- SEQ: a GESTURE lane (AUTO menu, group Elements) records the EXCITE choice with ARM, so sequences can change technique.
+With HOLD none and REPEAT off the engine renders exactly as before (bit-identical). `node expressive.js` checks each behaviour.
