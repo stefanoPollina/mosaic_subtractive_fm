@@ -22,8 +22,8 @@ with sync_playwright() as p:
     pg.evaluate("() => window.MosaicElements.bridge.load('Init')"); time.sleep(1.2); c = S()['on']
     print(ok(a and b and c), '2. switched on by hand, then Acid Line and Init: on', a, b, c)
     # 3. SPACE: cave -> Mosaic reverb
-    pg.click('.re-space .segs button:has-text("CAVE")'); time.sleep(1.2); f = fx()
-    print(ok(f['reverbWet'] == 0.42 and f['reverbDecay'] == 6 and f['rvLp'] == 3200), '3. SPACE cave -> reverbWet', f['reverbWet'], 'decay', f['reverbDecay'], 'high cut', f['rvLp'])
+    pg.click('.re-space .segs button:text-is("GROTTO")'); time.sleep(1.2); f = fx()
+    print(ok(f['reverbWet'] == 0.42 and f['reverbDecay'] == 6 and f['rvLp'] == 3200), '3. SPACE cave (GROTTO) -> reverbWet', f['reverbWet'], 'decay', f['reverbDecay'], 'high cut', f['rvLp'])
     pg.click('.re-space .segs button:has-text("DRY")'); time.sleep(1.2); f = fx()
     print(ok(f['reverbWet'] == 0 and f['delayWet'] == 0), '   SPACE dry -> reverbWet', f['reverbWet'], 'delayWet', f['delayWet'])
     # 4. the ENGINES row button
