@@ -3243,6 +3243,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-macros{display:grid !important;grid-template-columns:repeat(12,minmax(0,1fr));justify-items:center;gap:4px}
 .re-dials{grid-template-columns:repeat(2,minmax(0,1fr))}
 .re-scene-play{display:flex;flex-direction:column;gap:8px}
+.re-space .segs{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.re-space .segs button{min-width:0;white-space:nowrap;padding:0 4px}
 </style><script id="elements-dsp">
 /* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
    One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
@@ -3843,7 +3844,17 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
     room: { label: 'ROOM', fx: { reverbWet: 0.16, reverbDecay: 0.9, rvToneOn: true, rvHp: 120, rvLp: 7500, delaySync: 'free', delayWet: 0, delayFb: 0.2, delayTime: 0.25, ppOn: false, shimmerOn: false } },
     temple: { label: 'TEMPLE', fx: { reverbWet: 0.34, reverbDecay: 4.8, rvToneOn: true, rvHp: 150, rvLp: 6500, delaySync: 'free', delayWet: 0.1, delayFb: 0.18, delayTime: 0.07, ppOn: false, shimmerOn: false } },
     cave: { label: 'CAVE', fx: { reverbWet: 0.42, reverbDecay: 6, rvToneOn: true, rvHp: 60, rvLp: 3200, delaySync: 'free', delayWet: 0.16, delayFb: 0.32, delayTime: 0.38, ppOn: false, shimmerOn: false } },
-    open: { label: 'OPEN AIR', fx: { reverbWet: 0.07, reverbDecay: 1.4, rvToneOn: true, rvHp: 250, rvLp: 11000, delaySync: 'free', delayWet: 0.08, delayFb: 0.12, delayTime: 0.24, ppOn: false, shimmerOn: false } }
+    open: { label: 'OPEN AIR', fx: { reverbWet: 0.07, reverbDecay: 1.4, rvToneOn: true, rvHp: 250, rvLp: 11000, delaySync: 'free', delayWet: 0.08, delayFb: 0.12, delayTime: 0.24, ppOn: false, shimmerOn: false } },
+    // wood soaks up the highs: a short, warm, dark room
+    lodge: { label: 'LODGE', fx: { reverbWet: 0.26, reverbDecay: 1.1, rvToneOn: true, rvHp: 90, rvLp: 3800, delaySync: 'free', delayWet: 0.05, delayFb: 0.1, delayTime: 0.014, ppOn: false, shimmerOn: false } },
+    // trees scatter it: very little tail, a few quick reflections, bright air
+    forest: { label: 'FOREST', fx: { reverbWet: 0.11, reverbDecay: 0.8, rvToneOn: true, rvHp: 300, rvLp: 9000, delaySync: 'free', delayWet: 0.12, delayFb: 0.22, delayTime: 0.11, ppOn: true, shimmerOn: false } },
+    // stone and height: a long, bright tail, sung back
+    cathedral: { label: 'CATHEDRAL', fx: { reverbWet: 0.45, reverbDecay: 7.5, rvToneOn: true, rvHp: 110, rvLp: 8500, delaySync: 'free', delayWet: 0.06, delayFb: 0.15, delayTime: 0.045, ppOn: false, shimmerOn: false } },
+    // far rock walls: a dry sound with long echoes coming back
+    canyon: { label: 'CANYON', fx: { reverbWet: 0.12, reverbDecay: 2.2, rvToneOn: true, rvHp: 180, rvLp: 6000, delaySync: 'free', delayWet: 0.3, delayFb: 0.38, delayTime: 0.62, ppOn: true, shimmerOn: false } },
+    // a sound-bath dome: everything rings and blooms upward
+    dome: { label: 'DOME', fx: { reverbWet: 0.4, reverbDecay: 5.5, rvToneOn: true, rvHp: 140, rvLp: 7000, delaySync: 'free', delayWet: 0.08, delayFb: 0.2, delayTime: 0.09, ppOn: false, shimmerOn: true } }
   };
   const ORDER = ['bowl', 'gong', 'framedrum', 'oceandrum', 'rainstick', 'handpan', 'kalimba', 'chimes', 'tingsha'];
   const ABOUT = {
