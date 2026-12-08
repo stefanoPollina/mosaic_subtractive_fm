@@ -402,15 +402,15 @@
   RECore.prototype.render = function (L, R, off, n) {
     for (let i = 0; i < n; i++) { L[off + i] = 0; R[off + i] = 0; }
     for (const v of this.voices) if (v.active) { if (v.ver !== this.ver) this.tune(v); this.renderVoice(v, L, R, off, n); }
-    // TONE: CUTOFF (40 Hz .. 20 kHz) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
+    // TONE: CUTOFF (60 Hz .. 12 kHz, exponential: every part of the dial is heard) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
     // Wide open with no resonance it is skipped entirely, so the sound is exactly as before.
     const P = this.p, tgt = P.cutoff, sr = this.sr;
     if (tgt < 0.999 || P.reso > 0 || this.fOn) {
-      this.fOn = true; const gl = 1 - Math.exp(-1 / (0.01 * sr)), k = 2 - 1.94 * P.reso, comp = 1 / (1 + 0.6 * P.reso);
+      this.fOn = true; const gl = 1 - Math.exp(-1 / (0.01 * sr)), k = 0.06 + 1.94 * Math.pow(1 - P.reso, 1.6), comp = 1 / (1 + 0.6 * P.reso);
       let fc = this.fc, a1 = 0, a2 = 0, a3 = 0, last = -1, l1 = this.f1L, l2 = this.f2L, r1 = this.f1R, r2 = this.f2R;
       for (let i = off; i < off + n; i++) {
         fc += (tgt - fc) * gl;
-        if (fc !== last) { last = fc; const g2 = Math.tan(Math.PI * Math.min(40 * Math.pow(500, fc), 0.45 * sr) / sr); a1 = 1 / (1 + g2 * (g2 + k)); a2 = g2 * a1; a3 = g2 * a2; }
+        if (fc !== last) { last = fc; const g2 = Math.tan(Math.PI * Math.min(60 * Math.pow(200, fc), 0.45 * sr) / sr); a1 = 1 / (1 + g2 * (g2 + k)); a2 = g2 * a1; a3 = g2 * a2; }
         let v3 = L[i] - l2, v1 = a1 * l1 + a2 * v3, v2 = l2 + a2 * l1 + a3 * v3; l1 = 2 * v1 - l1; l2 = 2 * v2 - l2; L[i] = v2 * comp;
         v3 = R[i] - r2; v1 = a1 * r1 + a2 * v3; v2 = r2 + a2 * r1 + a3 * v3; r1 = 2 * v1 - r1; r2 = 2 * v2 - r2; R[i] = v2 * comp;
       }
