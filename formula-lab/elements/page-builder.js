@@ -248,7 +248,7 @@
     // ---- PADS: keys play pitch, the pads choose how (LATCH or while HELD); recorded into the GESTURE lane with ARM
     {
       const v = el('div', 're-view re-v-pads'); views.pads = v;
-      const [c, h] = card('re-pads-card', 'GESTURE'); h.append(lab('keys play pitch · pads choose how'));
+      const [c, h] = card('re-pads-card', 'GESTURE'); h.title = 'Keys play pitch; the pads choose how each note is played (LATCH: stays on; HOLD: only while held).';
       let latch = true; const mr = el('div', 'segs re-mode'); segBtns(mr, [['latch', 'LATCH'], ['hold', 'HOLD']], (k) => (k === 'latch') === latch, (k) => { latch = k === 'latch'; paintAll(); }); h.append(mr);
       const pads = el('div', 're-pads'); const padEls = [];
       const EXC = [['strike', 'STRIKE', 'one hit at key velocity'], ['flam', 'FLAM', 'a grace hit before each note'], ['roll', 'ROLL', 'held notes: a soft tremolo'], ['rub', 'RUB', 'held notes circle the rim'],
@@ -282,7 +282,7 @@
         .map(([inst, excite, space]) => snap(Object.assign({}, E.S, E.INSTRUMENTS[inst].defaults, { inst, excite, space, mallet: 'auto', octave: 0 })));
       const scenes = () => { const L = L0(); if (!Array.isArray(L.scenes) || L.scenes.length !== 6) { const s = defaults(); if (state.elementsLab) state.elementsLab.scenes = s; return s; } return L.scenes; };
       let A = 0, Bn = 1, morphV = 0, morphBars = 1, stayBars = 4, auto = false, run = null;
-      const [top, th] = card('re-scenes-card', 'SCENES'); th.append(lab('pick the next, then MORPH or GO · with ARM on, GO records into the SEQ SCENE lane'));
+      const [top, th] = card('re-scenes-card', 'SCENES'); th.title = 'Pick the next scene, then MORPH or GO. With ARM on, GO records into the SEQ SCENE lane.';
       const saveB = el('button', 're-save', '+ SAVE CURRENT AS B'); saveB.type = 'button'; saveB.addEventListener('click', () => { const s = scenes().slice(); s[Bn] = snap(L0()); put({ scenes: s }); }); th.append(saveB);
       const row = el('div', 're-scenes'); top.append(row);
       const sEls = [0, 1, 2, 3, 4, 5].map((i) => { const b = el('button', 're-scene'); b.type = 'button'; b.append(el('small', ''), el('b', ''), el('span', '')); b.addEventListener('click', () => { if (i !== A) { Bn = i; morphV = 0; run = null; paintAll(); } }); row.append(b); return b; });
@@ -329,6 +329,13 @@
         morph.value = morphV; mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%'; autoB.classList.toggle('on', auto);
       } });
     }
+    // explanations live in tooltips, not on the panels: each note becomes its panel's hover text, pad and legend lines their element's
+    const tips = () => {
+      pageNode.querySelectorAll('.re-note').forEach((p) => { if (p.parentElement && p.textContent) p.parentElement.title = p.textContent; });
+      pageNode.querySelectorAll('.re-pad').forEach((b) => { const s = b.querySelector('span'); if (s && s.textContent) b.title = s.textContent; });
+      pageNode.querySelectorAll('.re-legend').forEach((lg) => { const t = [...lg.children].map((d) => d.textContent.replace(/^([A-Z ]+)/, '$1: ')).join(' · '); const s = lg.previousElementSibling; if (s) s.title = t; });
+    };
+    widgets.push({ path: 'elementsLab', paint: tips }); tips();
     showView(view);
     return pageNode;
   }

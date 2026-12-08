@@ -3207,7 +3207,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-v-surface{grid-template-columns:minmax(0,1fr) 240px;gap:10px}.re-v-pads{grid-template-columns:1fr}
 .re-surf-card,.re-pads-card,.re-scenes-card,.re-expr{display:flex;flex-direction:column;gap:8px;min-width:0}
 .re-tag{margin-left:auto;font-size:9px;letter-spacing:.14em;color:var(--accent,#e2a84a);border:1px solid var(--accent,#e2a84a);border-radius:10px;padding:1px 8px;min-width:58px;text-align:center}
-.re-surf{position:relative;height:290px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17191c 0%,#0e0f11 70%);touch-action:none;cursor:crosshair}
+.re-surf{position:relative;height:338px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17191c 0%,#0e0f11 70%);touch-action:none;cursor:crosshair}
 .re-surf canvas{position:absolute;inset:0;width:100%;height:100%}
 .re-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-2,#2b2d30);border-radius:6px;overflow:hidden}
 .re-legend div{background:var(--panel,#111214);padding:6px 9px;font-size:10.5px;color:var(--dim,#a0a5af)}.re-legend b{display:block;color:var(--text,#e6ebf4);font-size:10.5px;letter-spacing:.12em}
@@ -3217,7 +3217,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-big button.on{border-color:var(--accent,#e2a84a);color:var(--accent,#e2a84a)}
 .re-big .re-choke{border-color:#e07a7a;color:#e07a7a}
 .re-mode{margin-left:auto}
-.re-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:92px;gap:8px}
+.re-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:112px;gap:8px}
 .re-pad{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;border:1px solid var(--line-2,#3a3d42);background:rgba(0,0,0,.3);color:var(--text,#e6ebf4);cursor:pointer;touch-action:none}
 .re-pad small{font-size:9px;letter-spacing:.14em;opacity:.8;min-height:11px}.re-pad b{font-size:16px;letter-spacing:.14em}.re-pad span{font-size:10.5px;opacity:.85;line-height:1.35}
 .re-pad.on{background:var(--accent,#e2a84a);color:#141414;border-color:var(--accent,#e2a84a)}
@@ -3244,6 +3244,13 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-dials{grid-template-columns:repeat(2,minmax(0,1fr))}
 .re-scene-play{display:flex;flex-direction:column;gap:8px}
 .re-space .segs{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.re-space .segs button{min-width:0;white-space:nowrap;padding:0 4px}
+/* no instructions on the panels: they are tooltips (hover) */
+.page-elements .re-note,.page-elements .re-legend,.page-elements .re-pad span{display:none}
+.page-elements .re-pad{justify-content:center;gap:10px}
+/* tidy: panels in a row share one height; the scene cards get their padding */
+.page-elements .re-grid{align-items:stretch}
+.re-morph{align-items:stretch}.re-side,.re-mcard{padding:10px 12px;box-sizing:border-box}.re-scene-play{padding:8px 10px}
+.page-elements .re-body{display:flex;flex-direction:column;justify-content:flex-start}
 </style><script id="elements-dsp">
 /* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
    One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
@@ -10704,7 +10711,7 @@ function mount(stage, engine) {
     // ---- PADS: keys play pitch, the pads choose how (LATCH or while HELD); recorded into the GESTURE lane with ARM
     {
       const v = el('div', 're-view re-v-pads'); views.pads = v;
-      const [c, h] = card('re-pads-card', 'GESTURE'); h.append(lab('keys play pitch · pads choose how'));
+      const [c, h] = card('re-pads-card', 'GESTURE'); h.title = 'Keys play pitch; the pads choose how each note is played (LATCH: stays on; HOLD: only while held).';
       let latch = true; const mr = el('div', 'segs re-mode'); segBtns(mr, [['latch', 'LATCH'], ['hold', 'HOLD']], (k) => (k === 'latch') === latch, (k) => { latch = k === 'latch'; paintAll(); }); h.append(mr);
       const pads = el('div', 're-pads'); const padEls = [];
       const EXC = [['strike', 'STRIKE', 'one hit at key velocity'], ['flam', 'FLAM', 'a grace hit before each note'], ['roll', 'ROLL', 'held notes: a soft tremolo'], ['rub', 'RUB', 'held notes circle the rim'],
@@ -10738,7 +10745,7 @@ function mount(stage, engine) {
         .map(([inst, excite, space]) => snap(Object.assign({}, E.S, E.INSTRUMENTS[inst].defaults, { inst, excite, space, mallet: 'auto', octave: 0 })));
       const scenes = () => { const L = L0(); if (!Array.isArray(L.scenes) || L.scenes.length !== 6) { const s = defaults(); if (state.elementsLab) state.elementsLab.scenes = s; return s; } return L.scenes; };
       let A = 0, Bn = 1, morphV = 0, morphBars = 1, stayBars = 4, auto = false, run = null;
-      const [top, th] = card('re-scenes-card', 'SCENES'); th.append(lab('pick the next, then MORPH or GO · with ARM on, GO records into the SEQ SCENE lane'));
+      const [top, th] = card('re-scenes-card', 'SCENES'); th.title = 'Pick the next scene, then MORPH or GO. With ARM on, GO records into the SEQ SCENE lane.';
       const saveB = el('button', 're-save', '+ SAVE CURRENT AS B'); saveB.type = 'button'; saveB.addEventListener('click', () => { const s = scenes().slice(); s[Bn] = snap(L0()); put({ scenes: s }); }); th.append(saveB);
       const row = el('div', 're-scenes'); top.append(row);
       const sEls = [0, 1, 2, 3, 4, 5].map((i) => { const b = el('button', 're-scene'); b.type = 'button'; b.append(el('small', ''), el('b', ''), el('span', '')); b.addEventListener('click', () => { if (i !== A) { Bn = i; morphV = 0; run = null; paintAll(); } }); row.append(b); return b; });
@@ -10785,6 +10792,13 @@ function mount(stage, engine) {
         morph.value = morphV; mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%'; autoB.classList.toggle('on', auto);
       } });
     }
+    // explanations live in tooltips, not on the panels: each note becomes its panel's hover text, pad and legend lines their element's
+    const tips = () => {
+      pageNode.querySelectorAll('.re-note').forEach((p) => { if (p.parentElement && p.textContent) p.parentElement.title = p.textContent; });
+      pageNode.querySelectorAll('.re-pad').forEach((b) => { const s = b.querySelector('span'); if (s && s.textContent) b.title = s.textContent; });
+      pageNode.querySelectorAll('.re-legend').forEach((lg) => { const t = [...lg.children].map((d) => d.textContent.replace(/^([A-Z ]+)/, '$1: ')).join(' · '); const s = lg.previousElementSibling; if (s) s.title = t; });
+    };
+    widgets.push({ path: 'elementsLab', paint: tips }); tips();
     showView(view);
     return pageNode;
   }
