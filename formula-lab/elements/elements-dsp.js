@@ -125,7 +125,7 @@
   const EXCITES = ['strike', 'flam', 'roll', 'rub', 'scrape', 'breathe'];
   const MALLET_NAMES = ['auto', 'felt', 'rubber', 'wood', 'hand', 'finger'];
   const DEFAULT_PARAMS = { inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5, octave: 0, size: 0.5, material: 0.7, decay: 0.6,
-    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1 };
+    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1, cutoff: 1, reso: 0 };
   /* EXPRESSIVE PLAY: the keys stay pitch; how a key is played picks the gesture.
      HOLD: a struck note still held after HOLD_T turns into this instrument's held gesture (AUTO), or the one chosen.
      REPEAT: the same key struck again within REPEAT_T rolls while it is held.
@@ -156,7 +156,8 @@
     this.p = Object.assign({}, DEFAULT_PARAMS);
     this.voices = []; for (let i = 0; i < 10; i++) this.voices.push(new Voice());
     this.age = 0; this.sustainOn = false; this.ver = 0;
-    this.t = 0; this.pm = 1; this.bendPos = 0;   // the sample clock; pressure's multiplier; pitch bend's POSITION offset
+    this.t = 0; this.pm = 1; this.bendPos = 0;
+    this.fc = 1; this.f1L = 0; this.f2L = 0; this.f1R = 0; this.f2R = 0; this.fOn = false;   // TONE: the resonant low-pass after the voices   // the sample clock; pressure's multiplier; pitch bend's POSITION offset
     // the WATER waver's two phasors (0.7 and 1.9 Hz), stepped every 32 samples
     this.w1c = Math.cos(TAU * 0.7 * 32 / sr); this.w1s = Math.sin(TAU * 0.7 * 32 / sr);
     this.w2c = Math.cos(TAU * 1.9 * 32 / sr); this.w2s = Math.sin(TAU * 1.9 * 32 / sr);
@@ -182,6 +183,7 @@
     q.level = clamp(num(p.level, q.level), 0, 1.5); q.voices = clamp(Math.round(num(p.voices, q.voices)), 1, 8);
     if (HOLDS.indexOf(p.hold) >= 0) q.hold = p.hold;
     if (p.repeat !== undefined) q.repeat = p.repeat ? 1 : 0;
+    q.cutoff = clamp(num(p.cutoff, q.cutoff), 0, 1); q.reso = clamp(num(p.reso, q.reso), 0, 1);
     if (LIVE.map((k) => q[k]).join(',') !== before) this.ver++;
   };
 
@@ -386,6 +388,21 @@
   RECore.prototype.render = function (L, R, off, n) {
     for (let i = 0; i < n; i++) { L[off + i] = 0; R[off + i] = 0; }
     for (const v of this.voices) if (v.active) { if (v.ver !== this.ver) this.tune(v); this.renderVoice(v, L, R, off, n); }
+    // TONE: CUTOFF (40 Hz .. 20 kHz) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
+    // Wide open with no resonance it is skipped entirely, so the sound is exactly as before.
+    const P = this.p, tgt = P.cutoff, sr = this.sr;
+    if (tgt < 0.999 || P.reso > 0 || this.fOn) {
+      this.fOn = true; const gl = 1 - Math.exp(-1 / (0.01 * sr)), k = 2 - 1.94 * P.reso, comp = 1 / (1 + 0.6 * P.reso);
+      let fc = this.fc, a1 = 0, a2 = 0, a3 = 0, last = -1, l1 = this.f1L, l2 = this.f2L, r1 = this.f1R, r2 = this.f2R;
+      for (let i = off; i < off + n; i++) {
+        fc += (tgt - fc) * gl;
+        if (fc !== last) { last = fc; const g2 = Math.tan(Math.PI * Math.min(40 * Math.pow(500, fc), 0.45 * sr) / sr); a1 = 1 / (1 + g2 * (g2 + k)); a2 = g2 * a1; a3 = g2 * a2; }
+        let v3 = L[i] - l2, v1 = a1 * l1 + a2 * v3, v2 = l2 + a2 * l1 + a3 * v3; l1 = 2 * v1 - l1; l2 = 2 * v2 - l2; L[i] = v2 * comp;
+        v3 = R[i] - r2; v1 = a1 * r1 + a2 * v3; v2 = r2 + a2 * r1 + a3 * v3; r1 = 2 * v1 - r1; r2 = 2 * v2 - r2; R[i] = v2 * comp;
+      }
+      this.fc = fc; this.f1L = l1; this.f2L = l2; this.f1R = r1; this.f2R = r2;
+      if (tgt >= 0.999 && P.reso <= 0 && fc > 0.9989 && Math.abs(l1) + Math.abs(r1) < 1e-9) { this.fOn = false; this.fc = 1; this.f1L = this.f2L = this.f1R = this.f2R = 0; }
+    }
     const g = this.p.level;
     for (let i = off; i < off + n; i++) { L[i] = soft(L[i] * g); R[i] = soft(R[i] * g); }
     this.t += n;

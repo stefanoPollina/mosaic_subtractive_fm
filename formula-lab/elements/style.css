@@ -29,7 +29,7 @@
 .re-meter b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* PERFORM views */
 .re-views{margin:0 0 8px}.re-view{display:none}.re-view.on{display:grid}
-.re-v-surface,.re-v-pads{grid-template-columns:minmax(0,1fr) 240px;gap:10px}
+.re-v-surface{grid-template-columns:minmax(0,1fr) 240px;gap:10px}.re-v-pads{grid-template-columns:1fr}
 .re-surf-card,.re-pads-card,.re-scenes-card,.re-expr{display:flex;flex-direction:column;gap:8px;min-width:0}
 .re-tag{margin-left:auto;font-size:9px;letter-spacing:.14em;color:var(--accent,#e2a84a);border:1px solid var(--accent,#e2a84a);border-radius:10px;padding:1px 8px;min-width:58px;text-align:center}
 .re-surf{position:relative;height:290px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17191c 0%,#0e0f11 70%);touch-action:none;cursor:crosshair}
@@ -42,7 +42,7 @@
 .re-big button.on{border-color:var(--accent,#e2a84a);color:var(--accent,#e2a84a)}
 .re-big .re-choke{border-color:#e07a7a;color:#e07a7a}
 .re-mode{margin-left:auto}
-.re-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:118px;gap:8px}
+.re-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:92px;gap:8px}
 .re-pad{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;border:1px solid var(--line-2,#3a3d42);background:rgba(0,0,0,.3);color:var(--text,#e6ebf4);cursor:pointer;touch-action:none}
 .re-pad small{font-size:9px;letter-spacing:.14em;opacity:.8;min-height:11px}.re-pad b{font-size:16px;letter-spacing:.14em}.re-pad span{font-size:10.5px;opacity:.85;line-height:1.35}
 .re-pad.on{background:var(--accent,#e2a84a);color:#141414;border-color:var(--accent,#e2a84a)}
@@ -64,3 +64,7 @@
 .re-go{display:grid;grid-template-columns:1fr 1fr;gap:6px}.re-go .primary{border:0;background:var(--accent,#e2a84a);color:#141414;font-weight:700}.re-go button.on{border-color:#6ee0d2;color:#6ee0d2}
 .re-expr .re-dials{flex:0 0 auto;margin:6px 0}
 .re-surf-play{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.re-surf-play .segs button{min-width:58px}
+.re-machead{display:flex;align-items:center;gap:10px}.re-mini{margin-left:auto;height:24px;padding:0 10px;border:1px solid var(--line-2,#3a3d42);border-radius:5px;background:rgba(0,0,0,.3);color:var(--text,#e6ebf4);font-size:9.5px;letter-spacing:.14em;cursor:pointer}.re-mini.on{border-color:var(--accent,#e2a84a);color:var(--accent,#e2a84a)}
+.re-macros{display:grid !important;grid-template-columns:repeat(12,minmax(0,1fr));justify-items:center;gap:4px}
+.re-dials{grid-template-columns:repeat(2,minmax(0,1fr))}
+.re-scene-play{display:flex;flex-direction:column;gap:8px}
