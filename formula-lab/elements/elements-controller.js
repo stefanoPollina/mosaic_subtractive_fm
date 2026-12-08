@@ -16,13 +16,20 @@
     // earth and hide walls close around you: very short, heavily damped, dark
     sweat: { label: 'SWEAT LODGE', fx: { reverbWet: 0.2, reverbDecay: 0.55, rvToneOn: true, rvHp: 80, rvLp: 2600, delaySync: 'free', delayWet: 0.04, delayFb: 0.08, delayTime: 0.006, ppOn: false, shimmerOn: false } },
     room: { label: 'ROOM', fx: { reverbWet: 0.16, reverbDecay: 0.9, rvToneOn: true, rvHp: 120, rvLp: 7500, delaySync: 'free', delayWet: 0, delayFb: 0.2, delayTime: 0.25, ppOn: false, shimmerOn: false } },
-    temple: { label: 'TEMPLE', fx: { reverbWet: 0.34, reverbDecay: 4.8, rvToneOn: true, rvHp: 150, rvLp: 6500, delaySync: 'free', delayWet: 0.1, delayFb: 0.18, delayTime: 0.07, ppOn: false, shimmerOn: false } },
-    cave: { label: 'CAVE', fx: { reverbWet: 0.42, reverbDecay: 6, rvToneOn: true, rvHp: 60, rvLp: 3200, delaySync: 'free', delayWet: 0.16, delayFb: 0.32, delayTime: 0.38, ppOn: false, shimmerOn: false } },
+    temple: { label: 'SANCTUM', fx: { reverbWet: 0.34, reverbDecay: 4.8, rvToneOn: true, rvHp: 150, rvLp: 6500, delaySync: 'free', delayWet: 0.1, delayFb: 0.18, delayTime: 0.07, ppOn: false, shimmerOn: false } },
+    cave: { label: 'GROTTO', fx: { reverbWet: 0.42, reverbDecay: 6, rvToneOn: true, rvHp: 60, rvLp: 3200, delaySync: 'free', delayWet: 0.16, delayFb: 0.32, delayTime: 0.38, ppOn: false, shimmerOn: false } },
     open: { label: 'OPEN AIR', fx: { reverbWet: 0.07, reverbDecay: 1.4, rvToneOn: true, rvHp: 250, rvLp: 11000, delaySync: 'free', delayWet: 0.08, delayFb: 0.12, delayTime: 0.24, ppOn: false, shimmerOn: false } },
     // wood soaks up the highs: a short, warm, dark room
     lodge: { label: 'LODGE', fx: { reverbWet: 0.26, reverbDecay: 1.1, rvToneOn: true, rvHp: 90, rvLp: 3800, delaySync: 'free', delayWet: 0.05, delayFb: 0.1, delayTime: 0.014, ppOn: false, shimmerOn: false } },
     // trees scatter it: very little tail, a few quick reflections, bright air
-    forest: { label: 'FOREST', fx: { reverbWet: 0.11, reverbDecay: 0.8, rvToneOn: true, rvHp: 300, rvLp: 9000, delaySync: 'free', delayWet: 0.12, delayFb: 0.22, delayTime: 0.11, ppOn: true, shimmerOn: false } },
+    forest: { label: 'GROVE', fx: { reverbWet: 0.11, reverbDecay: 0.8, rvToneOn: true, rvHp: 300, rvLp: 9000, delaySync: 'free', delayWet: 0.12, delayFb: 0.22, delayTime: 0.11, ppOn: true, shimmerOn: false } },
+    // from the FDN room designs: pre-delay as a single early tap, then the tail
+    // bright, reflective rock: dense, long sustain
+    stonecave: { label: 'STONE CAVE', fx: { reverbWet: 0.4, reverbDecay: 3.8, rvToneOn: true, rvHp: 70, rvLp: 12000, delaySync: 'free', delayWet: 0.1, delayFb: 0, delayTime: 0.032, ppOn: false, shimmerOn: false } },
+    // sacred stone and timber: a balanced, warm ~3 s bloom
+    ancient: { label: 'ANCIENT TEMPLE', fx: { reverbWet: 0.34, reverbDecay: 3, rvToneOn: true, rvHp: 110, rvLp: 8500, delaySync: 'free', delayWet: 0.08, delayFb: 0, delayTime: 0.026, ppOn: false, shimmerOn: false } },
+    // the tree line answers after 42 ms; the air eats the highs; no low boom
+    clearing: { label: 'FOREST CLEARING', fx: { reverbWet: 0.14, reverbDecay: 1.2, rvToneOn: true, rvHp: 260, rvLp: 5200, delaySync: 'free', delayWet: 0.14, delayFb: 0, delayTime: 0.042, ppOn: false, shimmerOn: false } },
     // stone and height: a long, bright tail, sung back
     cathedral: { label: 'CATHEDRAL', fx: { reverbWet: 0.45, reverbDecay: 7.5, rvToneOn: true, rvHp: 110, rvLp: 8500, delaySync: 'free', delayWet: 0.06, delayFb: 0.15, delayTime: 0.045, ppOn: false, shimmerOn: false } },
     // far rock walls: a dry sound with long echoes coming back
