@@ -55,7 +55,7 @@ after("if (input && input.formulaLab && typeof input.formulaLab === 'object') n.
 
 # 3b. its knobs in SEQ's knob lanes (AUTO menu, group Elements): recorded with ARM, played back live
 after("  { path: 'master', label: 'VOLUME', min: 0, max: 1 }\n];", JS("""
-AUTO_DESTS.push(...[['level', 'LEVEL', 0, 1.5], ['gesture', 'GESTURE', 0, 5, 1], ['force', 'FORCE', 0, 1], ['rate', 'RATE', 0, 1], ['octave', 'OCTAVE', -3, 2, 1], ['size', 'SIZE', 0, 1],
+AUTO_DESTS.push(...[['level', 'LEVEL', 0, 1.5], ['gesture', 'GESTURE', 0, 5, 1], ['sceneN', 'SCENE', 0, 5, 1], ['force', 'FORCE', 0, 1], ['rate', 'RATE', 0, 1], ['octave', 'OCTAVE', -3, 2, 1], ['size', 'SIZE', 0, 1],
   ['material', 'MATERIAL', 0, 1], ['decay', 'DECAY', 0, 1], ['position', 'POSITION', 0, 1], ['damp', 'DAMP', 0, 1], ['beat', 'BEAT', 0, 1], ['water', 'WATER', 0, 1]]
   .map(([k, label, min, max, step]) => Object.assign({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min, max, group: 'Elements' }, step ? { step } : {})));"""))
 

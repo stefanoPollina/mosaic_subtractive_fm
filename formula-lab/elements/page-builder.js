@@ -257,7 +257,7 @@
         .map(([inst, excite, space]) => snap(Object.assign({}, E.S, E.INSTRUMENTS[inst].defaults, { inst, excite, space, mallet: 'auto', octave: 0 })));
       const scenes = () => { const L = L0(); if (!Array.isArray(L.scenes) || L.scenes.length !== 6) { const s = defaults(); if (state.elementsLab) state.elementsLab.scenes = s; return s; } return L.scenes; };
       let A = 0, Bn = 1, morphV = 0, morphBars = 1, stayBars = 4, auto = false, run = null;
-      const [top, th] = card('re-scenes-card', 'SCENES'); th.append(lab('an instrument, how it is played and its space · pick the next, then MORPH or GO'));
+      const [top, th] = card('re-scenes-card', 'SCENES'); th.append(lab('pick the next, then MORPH or GO · with ARM on, GO records into the SEQ SCENE lane'));
       const saveB = el('button', 're-save', '+ SAVE CURRENT AS B'); saveB.type = 'button'; saveB.addEventListener('click', () => { const s = scenes().slice(); s[Bn] = snap(L0()); put({ scenes: s }); }); th.append(saveB);
       const row = el('div', 're-scenes'); top.append(row);
       const sEls = [0, 1, 2, 3, 4, 5].map((i) => { const b = el('button', 're-scene'); b.type = 'button'; b.append(el('small', ''), el('b', ''), el('span', '')); b.addEventListener('click', () => { if (i !== A) { Bn = i; morphV = 0; run = null; paintAll(); } }); row.append(b); return b; });
@@ -283,7 +283,11 @@
       }
       const arrive = () => { A = Bn; Bn = (Bn + 1) % 6; if (Bn === A) Bn = (Bn + 1) % 6; morphV = 0; paintAll(); };
       const stop = () => { run = null; phI.style.width = '0'; phT.textContent = 'READY'; };
-      const runGo = (now) => { if (run && run.kind === 'morph' && now) { morphTo(1); arrive(); } run = { kind: 'morph', t0: performance.now(), secs: morphBars ? barSecs(morphBars) : 0.08, from: morphV }; };
+      // a GO (by hand or AUTO-ADVANCE) records into SEQ's SCENE lane with ARM on; the lane playing back morphs here
+      let selfScene = -1;
+      const record = (i) => { selfScene = i; put({ sceneN: i }); recordAuto('elementsLab.sceneN', i); };
+      const runGo = (now, fromSeq) => { if (run && run.kind === 'morph' && now) { morphTo(1); arrive(); } if (!fromSeq) record(Bn); run = { kind: 'morph', t0: performance.now(), secs: morphBars ? barSecs(morphBars) : 0.08, from: morphV }; };
+      E.onScene = (i) => { if (i === selfScene) { selfScene = -1; return; } if (i < 0 || i > 5 || i === A) return; if (run && run.kind === 'morph') { morphTo(1); arrive(); } Bn = i; morphV = 0; runGo(false, true); paintAll(); };
       goB.addEventListener('click', () => runGo(true));
       autoB.addEventListener('click', () => { auto = !auto; if (auto && !run) run = { kind: 'stay', t0: performance.now(), secs: barSecs(stayBars) }; if (!auto && run && run.kind === 'stay') stop(); paintAll(); });
       (function tick() {
