@@ -3198,6 +3198,10 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-meter .re-lab{margin-left:0}
 .re-meter i{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent,#e2a84a);transition:width .08s}
 .re-play .segs button{min-width:62px}
+/* nothing moves when a control changes: the status keeps one width, knob read-outs stay on one line */
+.re-status{display:inline-block;min-width:204px;text-align:center;white-space:nowrap}
+.re-body .knob{white-space:nowrap}.re-body .knob *{white-space:nowrap}
+.re-meter b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style><script id="elements-dsp">
 /* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
    One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
