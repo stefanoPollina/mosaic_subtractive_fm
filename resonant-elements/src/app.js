@@ -9,7 +9,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const btn = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };
   const NUM = ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water'];
-  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold'];
+  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold', 'holdT', 'repeatT', 'pressDepth', 'bendDepth'];
   const EXC = [['strike', 'STRIKE', 'one hit at key velocity'], ['flam', 'FLAM', 'a grace hit before each note'], ['roll', 'ROLL', 'held notes: a soft tremolo'], ['rub', 'RUB', 'held notes circle the rim'],
     ['scrape', 'SCRAPE', 'held notes drag across it'], ['breathe', 'BREATHE', 'air over the body while held']];
 
@@ -333,7 +333,8 @@
     const ctl = (name, key, min, max, stepv, fmt) => dial(name, () => S.lab[key], (x) => set(key, x, true), fmt, { min, max, step: stepv >= 1 ? 1 : 0, def: D.DEF[key] != null ? D.DEF[key] : min });
     const row = (...ds) => { const r = el('div', 'dials wide'); ds.forEach((x) => r.append(x)); return r; };
     v.append(segCard('EXCITE', [segs('excite', EXC.map((x) => [x[0], x[1]])), el('span', 'lab', 'MALLET'), segs('mallet', [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']]),
-      row(ctl('FORCE', 'force', 0, 1, 0.005, pct), ctl('RATE', 'rate', 0, 1, 0.005, (x) => (3 * Math.pow(2, x * 3)).toFixed(x < 0.5 ? 1 : 0) + '/s')),
+      row(ctl('FORCE', 'force', 0, 1, 0.005, pct), ctl('HOLD TIME', 'holdT', 0.1, 2, 0.01, (x) => x.toFixed(2) + ' s'), ctl('ROLL GAP', 'repeatT', 0.05, 0.5, 0.005, (x) => Math.round(x * 1000) + ' ms'),
+        ctl('PRESSURE', 'pressDepth', 0, 2, 0.01, (x) => '×' + x.toFixed(2)), ctl('BEND', 'bendDepth', 0, 2, 0.01, (x) => '±' + Math.round(x * 50) + '%'), ctl('RATE', 'rate', 0, 1, 0.005, (x) => (3 * Math.pow(2, x * 3)).toFixed(x < 0.5 ? 1 : 0) + '/s')),
       el('span', 'lab', 'HOLD → (a struck note held past 0.5 s)'), segs('hold', [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']])]));
     v.append(segCard('BODY', [row(ctl('OCTAVE', 'octave', -3, 2, 1, (x) => (x > 0 ? '+' : '') + x), ctl('SIZE', 'size', 0, 1, 0.005, pct), ctl('MATERIAL', 'material', 0, 1, 0.005, (x) => (x < 0.34 ? 'SOFT ' : x > 0.66 ? 'HARD ' : '') + pct(x)),
       ctl('DECAY', 'decay', 0, 1, 0.005, (x) => '×' + Math.pow(2, (x - 0.5) * 4).toFixed(2)), ctl('POSITION', 'position', 0, 1, 0.005, (x) => (x < 0.34 ? 'CENTRE' : x > 0.66 ? 'EDGE' : 'MID')),

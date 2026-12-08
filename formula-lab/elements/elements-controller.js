@@ -65,7 +65,7 @@
   };
   const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
     octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room',
-    hold: 'auto', repeat: true, gesture: 0, cutoff: 1, reso: 0 };
+    hold: 'auto', repeat: true, gesture: 0, cutoff: 1, reso: 0, holdT: 0.5, repeatT: 0.2, pressDepth: 1, bendDepth: 1 };
   const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
@@ -73,6 +73,8 @@
     if (!INST[q.inst]) q.inst = 'bowl'; if (DSP.EXCITES.indexOf(q.excite) < 0) q.excite = 'strike'; if (DSP.MALLETS.indexOf(q.mallet) < 0) q.mallet = 'auto'; if (!SPACES[q.space]) q.space = 'room';
     for (const k of ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'reso']) q[k] = clamp(+q[k] || 0, 0, 1);
     q.cutoff = clamp(q.cutoff == null ? 1 : +q.cutoff, 0, 1);
+    const d = (k, def, lo, hi) => { q[k] = clamp(q[k] == null || isNaN(+q[k]) ? def : +q[k], lo, hi); };
+    d('holdT', 0.5, 0.1, 2); d('repeatT', 0.2, 0.05, 0.5); d('pressDepth', 1, 0, 2); d('bendDepth', 1, 0, 2);
     q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -84,7 +86,7 @@
   let node = null, out = null, ctxRef = null, dest = null, starting = null, bridge = null, lastObj = null, presetOn = false;
   const recent = new Map();   // note -> { id, t } : A+B sends each key twice (one per layer); the instrument plays it once
   const alias = new Map();    // the second layer's id -> the id that plays
-  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold', 'cutoff', 'reso'];
+  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold', 'cutoff', 'reso', 'holdT', 'repeatT', 'pressDepth', 'bendDepth'];
   const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
