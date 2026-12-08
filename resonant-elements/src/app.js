@@ -417,6 +417,18 @@
     }).catch(() => { $('#midi').textContent = 'MIDI NOT ALLOWED'; });
   }
 
+  // ---------------- scale: the whole interface is drawn for 1440 x 860 and scaled to the window, like a plugin window,
+  // so it looks the same on a laptop, a large monitor or an ultrawide (the layout widens to use any extra width)
+  const app = $('#app'), startEl = $('#start');
+  function fit() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const z = clamp(Math.min(W / 1440, H / 860), 0.55, 3);
+    [app, startEl].forEach((n) => { n.style.zoom = z; });
+    app.style.width = W / z + 'px'; app.style.height = H / z + 'px';
+    app.classList.toggle('narrow', W / z < 1000);
+  }
+  window.addEventListener('resize', fit); fit();
+
   // ---------------- go ----------------
   buildKeys(); paintAll();
   $('#startBtn').addEventListener('click', async () => { try { await start(); $('#start').classList.add('gone'); } catch (e) { $('#start p').textContent = 'Audio could not start: ' + e.message; } });
