@@ -19,12 +19,12 @@
   let S;
   try { S = JSON.parse(localStorage.getItem('resonant-elements') || 'null'); } catch (e) { S = null; }
   if (!S || !S.lab) S = { lab: Object.assign({}, D.DEF, { on: true, space: 'temple' }), view: 'surface', preset: '', scenes: defaultScenes(), a: 0, b: 1, morphTime: 1, stay: 4, bpm: 72, auto: false, latch: true, oct: 2, spaceAmt: 1 };
-  S.lab = Object.assign({}, D.DEF, S.lab); S.auto = false;
+  S.lab = Object.assign({}, D.DEF, S.lab); S.auto = false; S.tone = Object.assign({ hp: 0, cut: 1, res: 0 }, S.tone);
   const save = () => { try { localStorage.setItem('resonant-elements', JSON.stringify(S)); } catch (e) { /* private mode */ } };
   let saveT = 0; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
 
   // ---------------- audio ----------------
-  let ctx = null, node = null, dry, wet, wetHp, wetLp, conv, dly, dlyFb, dlyWet, master, irKey = '';
+  let ctx = null, node = null, hpF, lpF, shape, dry, wet, wetHp, wetLp, conv, dly, dlyFb, dlyWet, master, irKey = '';
   const post = (m) => { if (node) node.port.postMessage(m); };
   const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S.lab[k]; }); p.repeat = S.lab.repeat === false ? 0 : 1; return p; };
   let paramsQueued = false;
@@ -34,6 +34,13 @@
     let s = seed >>> 0;
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const t = i / ctx.sampleRate; d[i] = (s / 2147483648 - 1) * Math.exp(-6.9 * t / decay) * (t < 0.012 ? t / 0.012 : 1); } }
     return b;
+  }
+  const cutHz = (x) => 60 * Math.pow(20000 / 60, x), hpHz = (x) => 20 * Math.pow(1200 / 20, x);
+  function applyTone() {
+    if (!ctx || !lpF) return; const now = ctx.currentTime, t = S.tone;
+    hpF.frequency.setTargetAtTime(hpHz(t.hp), now, 0.02); hpF.Q.value = 0.7;
+    lpF.frequency.setTargetAtTime(Math.min(cutHz(t.cut), ctx.sampleRate * 0.45), now, 0.02); lpF.Q.setTargetAtTime(0.7 + t.res * 17, now, 0.02);
+    shape.gain.setTargetAtTime(1 / (1 + t.res * 1.4), now, 0.02);   // keeps a high resonance from jumping in level
   }
   function applySpace() {
     if (!ctx) return;
@@ -56,9 +63,12 @@
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.2;
     dry = ctx.createGain(); wet = ctx.createGain(); wetHp = ctx.createBiquadFilter(); wetHp.type = 'highpass'; wetLp = ctx.createBiquadFilter(); wetLp.type = 'lowpass';
     conv = ctx.createConvolver(); dly = ctx.createDelay(2); dlyFb = ctx.createGain(); dlyWet = ctx.createGain();
-    node.connect(dry); dry.connect(master);
-    node.connect(wetHp); wetHp.connect(wetLp); wetLp.connect(conv); conv.connect(wet); wet.connect(master);
-    node.connect(dly); dly.connect(dlyFb); dlyFb.connect(dly); dly.connect(dlyWet); dlyWet.connect(master);
+    // TONE: low cut, then a resonant low-pass on everything the instrument makes, before the space
+    hpF = ctx.createBiquadFilter(); hpF.type = 'highpass'; lpF = ctx.createBiquadFilter(); lpF.type = 'lowpass'; shape = ctx.createGain();
+    node.connect(hpF); hpF.connect(lpF); lpF.connect(shape); applyTone();
+    shape.connect(dry); dry.connect(master);
+    shape.connect(wetHp); wetHp.connect(wetLp); wetLp.connect(conv); conv.connect(wet); wet.connect(master);
+    shape.connect(dly); dly.connect(dlyFb); dlyFb.connect(dly); dly.connect(dlyWet); dlyWet.connect(master);
     master.connect(lim); lim.connect(ctx.destination);
     applySpace(); post({ type: 'params', p: params() }); post({ type: 'expr', press: 0, bend: 0, time: 0 });
     $('#audio').textContent = 'AUDIO ON · ' + Math.round(ctx.sampleRate / 100) / 10 + ' kHz'; $('#audio').classList.add('on');
@@ -102,6 +112,12 @@
   const spaceRow = $('#space');
   Object.keys(D.SPACES).forEach((k) => { const b = btn('', D.SPACES[k].label, () => set('space', k)); b.dataset.k = k; spaceRow.append(b); });
   paints.push(() => spaceRow.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.lab.space)));
+  [['hp', (x) => Math.round(hpHz(x)) + ' Hz'], ['cut', (x) => (cutHz(x) >= 1000 ? (cutHz(x) / 1000).toFixed(1) + ' kHz' : Math.round(cutHz(x)) + ' Hz')], ['res', (x) => Math.round(x * 100) + '%']].forEach(([k, fmt]) => {
+    const r = $('#' + k); r.setAttribute('aria-label', k === 'hp' ? 'Low cut' : k === 'cut' ? 'Cutoff' : 'Resonance');
+    r.addEventListener('input', () => { S.tone[k] = +r.value; r.title = fmt(+r.value); applyTone(); saveSoon(); });
+    r.addEventListener('dblclick', () => { S.tone[k] = k === 'cut' ? 1 : 0; r.value = S.tone[k]; applyTone(); saveSoon(); });
+    paints.push(() => { r.value = S.tone[k]; r.title = fmt(S.tone[k]); });
+  });
   const level = $('#level'); level.addEventListener('input', () => set('level', +level.value, true)); paints.push(() => { level.value = S.lab.level; });
   const views = [['surface', 'SURFACE'], ['pads', 'PADS'], ['scenes', 'SCENES'], ['setup', 'SETUP']];
   const nav = $('.views'); const main = $('#views'); const viewNodes = {};
