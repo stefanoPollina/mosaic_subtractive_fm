@@ -10556,7 +10556,7 @@ function mount(stage, engine) {
     const meters = el('div', 're-meters');
     const meter = (name) => { const m = el('div', 're-meter'); const n = el('span', 're-lab', name), v = el('b', '', '–'), bar = el('i', ''); m.append(n, v, bar); meters.append(m); return { v, bar }; };
     const mVel = meter('VELOCITY'), mHeld = meter('HELD'), mPress = meter('PRESSURE'), mBend = meter('BEND → POSITION');
-    play.append(pr, meters, el('p', 're-note', 'Keys play pitch; how you play picks the gesture. Velocity sets the force. A strike held past half a second goes on into the HOLD gesture (AUTO: rub for bowls, roll for drums, gong and handpan). The same key again within 0.2 s rolls while held. Mod wheel or aftertouch: pressure on rubs, rolls and scrapes. Pitch bend moves POSITION.'));
+    play.append(pr, meters); play.title = 'Keys play pitch; how you play picks the gesture. Velocity sets the force. A strike held past half a second goes on into the HOLD gesture (AUTO: rub for bowls, roll for drums, gong and handpan). The same key again within 0.2 s rolls while held. Mod wheel or aftertouch: pressure on rubs, rolls and scrapes. Pitch bend moves POSITION.';
     setInterval(() => {
       if (!pageNode.classList.contains('on')) return;
       const lv = E.live, L = state.elementsLab || E.S, hg = E.holdGesture();
