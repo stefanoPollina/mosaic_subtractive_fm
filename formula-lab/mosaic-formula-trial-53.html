@@ -3207,7 +3207,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-v-surface,.re-v-pads{grid-template-columns:minmax(0,1fr) 240px;gap:10px}
 .re-surf-card,.re-pads-card,.re-scenes-card,.re-expr{display:flex;flex-direction:column;gap:8px;min-width:0}
 .re-tag{margin-left:auto;font-size:9px;letter-spacing:.14em;color:var(--accent,#e2a84a);border:1px solid var(--accent,#e2a84a);border-radius:10px;padding:1px 8px;min-width:58px;text-align:center}
-.re-surf{position:relative;height:360px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17191c 0%,#0e0f11 70%);touch-action:none;cursor:crosshair}
+.re-surf{position:relative;height:290px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17191c 0%,#0e0f11 70%);touch-action:none;cursor:crosshair}
 .re-surf canvas{position:absolute;inset:0;width:100%;height:100%}
 .re-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-2,#2b2d30);border-radius:6px;overflow:hidden}
 .re-legend div{background:var(--panel,#111214);padding:6px 9px;font-size:10.5px;color:var(--dim,#a0a5af)}.re-legend b{display:block;color:var(--text,#e6ebf4);font-size:10.5px;letter-spacing:.12em}
@@ -3238,6 +3238,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-phase i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(110,224,210,.18)}.re-phase span{position:relative}
 .re-go{display:grid;grid-template-columns:1fr 1fr;gap:6px}.re-go .primary{border:0;background:var(--accent,#e2a84a);color:#141414;font-weight:700}.re-go button.on{border-color:#6ee0d2;color:#6ee0d2}
 .re-expr .re-dials{flex:0 0 auto;margin:6px 0}
+.re-surf-play{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.re-surf-play .segs button{min-width:58px}
 </style><script id="elements-dsp">
 /* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
    One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
@@ -10574,7 +10575,11 @@ function mount(stage, engine) {
       surf.setAttribute('role', 'application'); surf.setAttribute('aria-label', 'Playing surface: tap to strike, hold for its held gesture, circle for pressure, two fingers roll');
       const legend = el('div', 're-legend');
       [['TAP', 'strike (the last key played)'], ['HOLD', 'goes on into its HOLD gesture'], ['CIRCLE', 'faster = more pressure'], ['TWO FINGERS', 'roll']].forEach(([a, b]) => { const d = el('div', ''); d.append(el('b', '', a), document.createTextNode(b)); legend.append(d); });
-      c.append(surf, legend); v.append(c, exprCard('EXPRESSION')); pageNode.append(v);
+      // PLAYING, here too: the held gesture, quick repeats, and what the playing is doing
+      const pr = el('div', 're-row re-surf-play'); pr.append(lab('HOLD →'));
+      addSegments(pr, { path: 'elementsLab.hold', options: [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
+      addSwitch(pr, { path: 'elementsLab.repeat', label: 'REPEAT ROLLS' });
+      c.append(surf, legend, pr, meterSet()); v.append(c, exprCard('EXPRESSION')); pageNode.append(v);
       let lastNote = 48; const touches = new Map(); let ripples = [], lastA = null, speed = 0, surfP = 0;
       setInterval(() => { if (E.live.note >= 0) lastNote = E.live.note; }, 150);
       widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); sub.textContent = ((E.INSTRUMENTS[L.inst] || {}).name || '').toUpperCase() + ' · KEY ' + ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][lastNote % 12] + (Math.floor(lastNote / 12) - 2); } });

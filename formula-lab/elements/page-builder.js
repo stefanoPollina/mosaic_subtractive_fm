@@ -191,7 +191,11 @@
       surf.setAttribute('role', 'application'); surf.setAttribute('aria-label', 'Playing surface: tap to strike, hold for its held gesture, circle for pressure, two fingers roll');
       const legend = el('div', 're-legend');
       [['TAP', 'strike (the last key played)'], ['HOLD', 'goes on into its HOLD gesture'], ['CIRCLE', 'faster = more pressure'], ['TWO FINGERS', 'roll']].forEach(([a, b]) => { const d = el('div', ''); d.append(el('b', '', a), document.createTextNode(b)); legend.append(d); });
-      c.append(surf, legend); v.append(c, exprCard('EXPRESSION')); pageNode.append(v);
+      // PLAYING, here too: the held gesture, quick repeats, and what the playing is doing
+      const pr = el('div', 're-row re-surf-play'); pr.append(lab('HOLD →'));
+      addSegments(pr, { path: 'elementsLab.hold', options: [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
+      addSwitch(pr, { path: 'elementsLab.repeat', label: 'REPEAT ROLLS' });
+      c.append(surf, legend, pr, meterSet()); v.append(c, exprCard('EXPRESSION')); pageNode.append(v);
       let lastNote = 48; const touches = new Map(); let ripples = [], lastA = null, speed = 0, surfP = 0;
       setInterval(() => { if (E.live.note >= 0) lastNote = E.live.note; }, 150);
       widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); sub.textContent = ((E.INSTRUMENTS[L.inst] || {}).name || '').toUpperCase() + ' · KEY ' + ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][lastNote % 12] + (Math.floor(lastNote / 12) - 2); } });
