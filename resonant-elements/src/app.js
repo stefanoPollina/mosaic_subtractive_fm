@@ -18,8 +18,8 @@
     .filter((s) => D.NAMES[s[0]]).map(([inst, excite, space]) => Object.assign({}, D.DEF, DSP.INSTRUMENTS[inst].defaults, { inst, excite, space }));
   let S;
   try { S = JSON.parse(localStorage.getItem('resonant-elements') || 'null'); } catch (e) { S = null; }
-  if (!S || !S.lab) S = { lab: Object.assign({}, D.DEF, { on: true, space: 'temple' }), view: 'surface', preset: '', scenes: defaultScenes(), a: 0, b: 1, morphTime: 1, bpm: 72, auto: false, latch: true, oct: 2, spaceAmt: 1 };
-  S.lab = Object.assign({}, D.DEF, S.lab);
+  if (!S || !S.lab) S = { lab: Object.assign({}, D.DEF, { on: true, space: 'temple' }), view: 'surface', preset: '', scenes: defaultScenes(), a: 0, b: 1, morphTime: 1, stay: 4, bpm: 72, auto: false, latch: true, oct: 2, spaceAmt: 1 };
+  S.lab = Object.assign({}, D.DEF, S.lab); S.auto = false;
   const save = () => { try { localStorage.setItem('resonant-elements', JSON.stringify(S)); } catch (e) { /* private mode */ } };
   let saveT = 0; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
 
@@ -243,15 +243,21 @@
     const bpm = el('input'); bpm.type = 'number'; bpm.min = 30; bpm.max = 240; bpm.value = S.bpm; bpm.setAttribute('aria-label', 'Tempo for the morph time'); bpm.style.cssText = 'width:64px;height:28px;background:#0e0f11;color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:0 6px';
     bpm.addEventListener('change', () => { S.bpm = clamp(+bpm.value || 72, 30, 240); saveSoon(); });
     times.append(el('span', 'lab', 'BPM'), bpm);
-    const go = el('div', 'go'); const goB = btn('primary', 'GO ▸ B', () => runGo()); const autoB = btn('', 'AUTO-ADVANCE', () => { S.auto = !S.auto; paintAll(); saveSoon(); if (S.auto && !anim) runGo(); });
+    const stays = el('div', 'segs'); const sb = [];
+    stays.append(el('span', 'lab', 'AUTO: STAY'));
+    [[1, '1 BAR'], [4, '4'], [8, '8'], [16, '16 BARS']].forEach(([bars, n]) => { const b = btn('', n, () => { S.stay = bars; paintAll(); saveSoon(); }); b.dataset.b = bars; sb.push(b); stays.append(b); });
+    const phase = el('div', 'phase'); const phI = el('i'), phT = el('span', '', 'READY'); phase.append(phI, phT);
+    const go = el('div', 'go'); const goB = btn('primary', 'GO ▸ B', () => runGo(true));
+    const autoB = btn('', 'AUTO-ADVANCE', () => { S.auto = !S.auto; saveSoon(); if (S.auto) { if (!run) startStay(); } else if (run && run.kind === 'stay') stop(); paintAll(); });
     go.append(goB, autoB);
-    M.append(mf, morph, times, go);
+    M.append(mf, morph, times, stays, phase, go);
     mid.append(A, M, B); v.append(top, mid); main.append(v);
-    let morphV = 0, anim = 0;
+    let morphV = 0, run = null;   // run: { kind: 'morph' | 'stay', t0, secs, from }
+    const ease = (k) => k * k * (3 - 2 * k);
     function lerpLab(a, b, k) {
-      const o = Object.assign({}, k < 0.5 ? a : b);
-      NUM.forEach((n) => { o[n] = a.inst === b.inst ? a[n] + (b[n] - a[n]) * k : (k < 0.5 ? a[n] : b[n]); });
-      o.level = a.level + (b.level - a.level) * k; return o;
+      const o = Object.assign({}, k < 0.5 ? a : b), e = ease(k);
+      NUM.forEach((n) => { o[n] = a.inst === b.inst ? a[n] + (b[n] - a[n]) * e : (k < 0.5 ? a[n] : b[n]); });
+      o.level = a.level + (b.level - a.level) * e; return o;
     }
     function morphTo(k) {
       morphV = k; const a = S.scenes[S.a], b = S.scenes[S.b]; if (!a || !b) return; S.preset = '';
@@ -259,21 +265,30 @@
       if (S.lab.space !== was) applySpace();
       sendParams(); paintAll();
     }
-    function runGo() {
-      cancelAnimationFrame(anim); const secs = S.morphTime ? S.morphTime * 4 * 60 / S.bpm : 0.05, t0 = performance.now(), from = morphV;
-      const tick = () => {
-        const k = Math.min(1, from + (performance.now() - t0) / 1000 / secs * (1 - from)); morphTo(k);
-        if (k < 1) { anim = requestAnimationFrame(tick); return; }
-        anim = 0; S.a = S.b; S.b = (S.b + 1) % S.scenes.length; if (S.b === S.a) S.b = (S.b + 1) % S.scenes.length; morphV = 0; saveSoon(); paintAll();
-        if (S.auto) anim = setTimeout(() => { anim = 0; if (S.auto) runGo(); }, secs * 1000);
-      };
-      tick();
+    const barSecs = (bars) => bars * 4 * 60 / S.bpm;
+    function stop() { run = null; phI.style.width = '0'; phT.textContent = 'READY'; }
+    function arrive() { S.a = S.b; S.b = (S.b + 1) % S.scenes.length; if (S.b === S.a) S.b = (S.b + 1) % S.scenes.length; morphV = 0; saveSoon(); paintAll(); }
+    function runGo(now) {
+      if (run && run.kind === 'morph') { if (now) { morphTo(1); arrive(); } }
+      run = { kind: 'morph', t0: performance.now(), secs: S.morphTime ? barSecs(S.morphTime) : 0.08, from: morphV };
     }
+    function startStay() { run = { kind: 'stay', t0: performance.now(), secs: barSecs(S.stay || 4) }; }
+    (function tick() {
+      requestAnimationFrame(tick); if (!run) return;
+      const k = Math.min(1, (performance.now() - run.t0) / 1000 / run.secs);
+      if (run.kind === 'morph') {
+        morphTo(run.from + (1 - run.from) * k); phT.textContent = 'MORPHING → ' + (D.NAMES[S.scenes[S.b].inst] || '').toUpperCase() + ' · ' + Math.round(k * 100) + '%'; phI.style.width = k * 100 + '%';
+        if (k >= 1) { arrive(); if (S.auto) startStay(); else stop(); }
+      } else {
+        const left = run.secs * (1 - k); phT.textContent = 'STAYING · NEXT ' + (D.NAMES[S.scenes[S.b].inst] || '').toUpperCase() + ' IN ' + left.toFixed(left < 10 ? 1 : 0) + ' s'; phI.style.width = k * 100 + '%';
+        if (k >= 1) { if (S.auto) runGo(false); else stop(); }
+      }
+    })();
     paints.push(() => {
       sceneEls.forEach((b, i) => { const sc = S.scenes[i]; b.className = 'scene' + (i === S.a ? ' a' : i === S.b ? ' b' : ''); b.children[0].textContent = i === S.a ? 'NOW · A' : i === S.b ? 'NEXT · B' : 'SCENE ' + (i + 1); b.children[1].textContent = D.NAMES[sc.inst]; b.children[2].textContent = desc(sc); });
       [[A, S.scenes[S.a]], [B, S.scenes[S.b]]].forEach(([c, sc]) => { c.children[1].textContent = D.NAMES[sc.inst]; c.children[2].textContent = desc(sc); });
       morph.value = morphV; mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%';
-      tb.forEach((b) => b.classList.toggle('on', +b.dataset.b === S.morphTime)); autoB.classList.toggle('on', !!S.auto);
+      tb.forEach((b) => b.classList.toggle('on', +b.dataset.b === S.morphTime)); sb.forEach((b) => b.classList.toggle('on', +b.dataset.b === (S.stay || 4))); autoB.classList.toggle('on', !!S.auto);
     });
   }
 
@@ -309,7 +324,14 @@
   }
   const press1 = (n, vel, src) => { if (down.has(src)) return; lastNote = n; down.set(src, { id: noteOn(n, vel), n }); if (keyEls[n]) keyEls[n].classList.add('down'); paintAll(); };
   const release1 = (src) => { const d = down.get(src); if (!d) return; noteOff(d.id); down.delete(src); if (keyEls[d.n] && ![...down.values()].some((x) => x.n === d.n)) keyEls[d.n].classList.remove('down'); };
-  kb.addEventListener('pointerdown', (e) => { const n = +e.target.dataset.n; if (!n) return; kb.setPointerCapture(e.pointerId); const r = e.target.getBoundingClientRect(); press1(n, Math.round(clamp(50 + 77 * (e.clientY - r.top) / r.height, 1, 127)), 'p' + e.pointerId); });
+  const velAt = (t, e) => { const r = t.getBoundingClientRect(); return Math.round(clamp(50 + 77 * (e.clientY - r.top) / r.height, 1, 127)); };
+  kb.addEventListener('pointerdown', (e) => { const n = +e.target.dataset.n; if (!n) return; kb.setPointerCapture(e.pointerId); press1(n, velAt(e.target, e), 'p' + e.pointerId); });
+  // slide along the keys: each new key under the finger plays, the one left behind stops
+  kb.addEventListener('pointermove', (e) => {
+    const d = down.get('p' + e.pointerId); if (!d) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY); const n = t && t.dataset ? +t.dataset.n : 0;
+    if (n && n !== d.n && kb.contains(t)) { release1('p' + e.pointerId); press1(n, velAt(t, e), 'p' + e.pointerId); }
+  });
   const kbUp = (e) => release1('p' + e.pointerId); kb.addEventListener('pointerup', kbUp); kb.addEventListener('pointercancel', kbUp);
   $('#octUp').addEventListener('click', () => { S.oct = Math.min(5, S.oct + 1); buildKeys(); saveSoon(); }); $('#octDn').addEventListener('click', () => { S.oct = Math.max(-1, S.oct - 1); buildKeys(); saveSoon(); });
   const KEYS = 'awsedftgyhujk';

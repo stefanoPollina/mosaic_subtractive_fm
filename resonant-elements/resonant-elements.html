@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resonant Elements</title>
+<title>Resonant Elements · Sacred Sound Synthesis</title>
 <style>:root{color-scheme:dark;--bg:#0b0c0e;--chassis:#0e0f11;--panel:#111214;--line:#2b2d30;--line-2:#3a3d42;--text:#e6ebf4;--dim:#a0a5af;--amber:#e2a84a;--cyan:#6ee0d2;--danger:#e07a7a;--font:"Segoe UI","Avenir Next","Helvetica Neue",system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
@@ -13,7 +13,7 @@ button{cursor:pointer}
 .top{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:36px;height:36px;fill:none;stroke:var(--amber);stroke-width:1.6;border:1.5px solid var(--amber);border-radius:9px;padding:2px}
-.brand b{display:block;font-size:14px;letter-spacing:.22em}.brand span{display:block;font-size:10px;letter-spacing:.3em;color:var(--amber)}
+.brand b{display:block;font-size:14px;letter-spacing:.22em}.brand span{display:block;font-size:10px;letter-spacing:.3em;color:var(--amber)}.brand em{display:block;font-style:normal;font-size:8.5px;letter-spacing:.24em;color:var(--dim);margin-top:2px}
 .presets{display:flex;gap:6px;align-items:center;flex:1;justify-content:center;min-width:280px}
 .presets select{width:min(340px,60vw)}
 select{height:32px;border:1px solid var(--line-2);border-radius:6px;background:var(--panel);color:var(--text);padding:0 8px;font-size:13px}
@@ -74,6 +74,9 @@ main{min-height:0;overflow:auto;padding:12px 18px}
 .side.a{border-color:var(--amber)}.side.b{border-style:dashed;border-color:var(--cyan)}
 .mf{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;color:var(--dim)}
 #morph{width:100%;height:40px}
+.phase{position:relative;height:22px;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:10px;letter-spacing:.14em;color:var(--dim);display:flex;align-items:center;padding:0 8px}
+.phase i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(110,224,210,.18)}
+.phase span{position:relative}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .go button{height:50px;border-radius:8px;font-size:13px;letter-spacing:.18em}
 .go .primary{border:0;background:var(--amber);color:#141414;font-weight:700}
@@ -99,7 +102,7 @@ main{min-height:0;overflow:auto;padding:12px 18px}
 .hint{margin:0;padding:2px 18px 8px;font-size:10.5px;color:var(--dim);text-align:center}
 .start{position:fixed;inset:0;background:rgba(5,6,8,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
 .start button{height:56px;padding:0 28px;border:0;border-radius:10px;background:var(--amber);color:#141414;font-size:14px;font-weight:700;letter-spacing:.2em}
-.start p{color:var(--dim);font-size:13px}
+.start p{color:var(--dim);font-size:13px}.start p.tag{color:var(--text);font-size:14px;letter-spacing:.04em}
 .start.gone{display:none}
 @media (max-width:900px){.v-surface,.v-pads{grid-template-columns:1fr}.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}.morph{grid-template-columns:1fr}.v-setup{grid-template-columns:1fr}.meters,.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -108,7 +111,7 @@ main{min-height:0;overflow:auto;padding:12px 18px}
 <div id="app">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="2.2"/><circle cx="18" cy="18" r="6.5" opacity=".8"/><circle cx="18" cy="18" r="11" opacity=".5"/><circle cx="18" cy="18" r="15" opacity=".25"/></svg>
-      <div><b>RESONANT</b><span>ELEMENTS</span></div></div>
+      <div><b>RESONANT</b><span>ELEMENTS</span><em>SACRED SOUND SYNTHESIS</em></div></div>
     <div class="presets"><button type="button" id="prev" aria-label="Previous preset">◀</button><select id="preset" aria-label="Preset"></select><button type="button" id="next" aria-label="Next preset">▶</button></div>
     <nav class="views" aria-label="Views"></nav>
     <div class="status"><span id="audio">AUDIO OFF</span><span id="midi"></span></div>
@@ -125,9 +128,9 @@ main{min-height:0;overflow:auto;padding:12px 18px}
     <div class="oct"><button type="button" id="octUp" aria-label="Octave up">▲</button><b id="octLab">C2</b><button type="button" id="octDn" aria-label="Octave down">▼</button></div>
     <div class="kb" id="kb"></div>
   </footer>
-  <p class="hint">Computer keys A W S E D F T G Y H U J K play · Z / X octave · Space choke · MIDI keyboards, mod wheel, aftertouch, bend and sustain work too</p>
+  <p class="hint">Slide along the keys to glide · computer keys A W S E D F T G Y H U J K play · Z / X octave · Space choke · MIDI keyboards, mod wheel, aftertouch, bend and sustain work too</p>
 </div>
-<div id="start" class="start"><button type="button" id="startBtn">START RESONANT ELEMENTS</button><p>Sound starts after a click (the browser asks for one). Chrome or Edge recommended.</p></div>
+<div id="start" class="start"><button type="button" id="startBtn">START RESONANT ELEMENTS</button><p class="tag">Sacred sound synthesis: bowls, gongs, drums, chimes and the elements, modelled and played live.</p><p>Sound starts after a click (the browser asks for one). Chrome or Edge recommended.</p></div>
 <script>/* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
    One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
    the Node renders in formula-lab/elements (require()), and the plugin's C++ port (Source/elements), which follows this code
@@ -701,8 +704,8 @@ main{min-height:0;overflow:auto;padding:12px 18px}
     .filter((s) => D.NAMES[s[0]]).map(([inst, excite, space]) => Object.assign({}, D.DEF, DSP.INSTRUMENTS[inst].defaults, { inst, excite, space }));
   let S;
   try { S = JSON.parse(localStorage.getItem('resonant-elements') || 'null'); } catch (e) { S = null; }
-  if (!S || !S.lab) S = { lab: Object.assign({}, D.DEF, { on: true, space: 'temple' }), view: 'surface', preset: '', scenes: defaultScenes(), a: 0, b: 1, morphTime: 1, bpm: 72, auto: false, latch: true, oct: 2, spaceAmt: 1 };
-  S.lab = Object.assign({}, D.DEF, S.lab);
+  if (!S || !S.lab) S = { lab: Object.assign({}, D.DEF, { on: true, space: 'temple' }), view: 'surface', preset: '', scenes: defaultScenes(), a: 0, b: 1, morphTime: 1, stay: 4, bpm: 72, auto: false, latch: true, oct: 2, spaceAmt: 1 };
+  S.lab = Object.assign({}, D.DEF, S.lab); S.auto = false;
   const save = () => { try { localStorage.setItem('resonant-elements', JSON.stringify(S)); } catch (e) { /* private mode */ } };
   let saveT = 0; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
 
@@ -926,15 +929,21 @@ main{min-height:0;overflow:auto;padding:12px 18px}
     const bpm = el('input'); bpm.type = 'number'; bpm.min = 30; bpm.max = 240; bpm.value = S.bpm; bpm.setAttribute('aria-label', 'Tempo for the morph time'); bpm.style.cssText = 'width:64px;height:28px;background:#0e0f11;color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:0 6px';
     bpm.addEventListener('change', () => { S.bpm = clamp(+bpm.value || 72, 30, 240); saveSoon(); });
     times.append(el('span', 'lab', 'BPM'), bpm);
-    const go = el('div', 'go'); const goB = btn('primary', 'GO ▸ B', () => runGo()); const autoB = btn('', 'AUTO-ADVANCE', () => { S.auto = !S.auto; paintAll(); saveSoon(); if (S.auto && !anim) runGo(); });
+    const stays = el('div', 'segs'); const sb = [];
+    stays.append(el('span', 'lab', 'AUTO: STAY'));
+    [[1, '1 BAR'], [4, '4'], [8, '8'], [16, '16 BARS']].forEach(([bars, n]) => { const b = btn('', n, () => { S.stay = bars; paintAll(); saveSoon(); }); b.dataset.b = bars; sb.push(b); stays.append(b); });
+    const phase = el('div', 'phase'); const phI = el('i'), phT = el('span', '', 'READY'); phase.append(phI, phT);
+    const go = el('div', 'go'); const goB = btn('primary', 'GO ▸ B', () => runGo(true));
+    const autoB = btn('', 'AUTO-ADVANCE', () => { S.auto = !S.auto; saveSoon(); if (S.auto) { if (!run) startStay(); } else if (run && run.kind === 'stay') stop(); paintAll(); });
     go.append(goB, autoB);
-    M.append(mf, morph, times, go);
+    M.append(mf, morph, times, stays, phase, go);
     mid.append(A, M, B); v.append(top, mid); main.append(v);
-    let morphV = 0, anim = 0;
+    let morphV = 0, run = null;   // run: { kind: 'morph' | 'stay', t0, secs, from }
+    const ease = (k) => k * k * (3 - 2 * k);
     function lerpLab(a, b, k) {
-      const o = Object.assign({}, k < 0.5 ? a : b);
-      NUM.forEach((n) => { o[n] = a.inst === b.inst ? a[n] + (b[n] - a[n]) * k : (k < 0.5 ? a[n] : b[n]); });
-      o.level = a.level + (b.level - a.level) * k; return o;
+      const o = Object.assign({}, k < 0.5 ? a : b), e = ease(k);
+      NUM.forEach((n) => { o[n] = a.inst === b.inst ? a[n] + (b[n] - a[n]) * e : (k < 0.5 ? a[n] : b[n]); });
+      o.level = a.level + (b.level - a.level) * e; return o;
     }
     function morphTo(k) {
       morphV = k; const a = S.scenes[S.a], b = S.scenes[S.b]; if (!a || !b) return; S.preset = '';
@@ -942,21 +951,30 @@ main{min-height:0;overflow:auto;padding:12px 18px}
       if (S.lab.space !== was) applySpace();
       sendParams(); paintAll();
     }
-    function runGo() {
-      cancelAnimationFrame(anim); const secs = S.morphTime ? S.morphTime * 4 * 60 / S.bpm : 0.05, t0 = performance.now(), from = morphV;
-      const tick = () => {
-        const k = Math.min(1, from + (performance.now() - t0) / 1000 / secs * (1 - from)); morphTo(k);
-        if (k < 1) { anim = requestAnimationFrame(tick); return; }
-        anim = 0; S.a = S.b; S.b = (S.b + 1) % S.scenes.length; if (S.b === S.a) S.b = (S.b + 1) % S.scenes.length; morphV = 0; saveSoon(); paintAll();
-        if (S.auto) anim = setTimeout(() => { anim = 0; if (S.auto) runGo(); }, secs * 1000);
-      };
-      tick();
+    const barSecs = (bars) => bars * 4 * 60 / S.bpm;
+    function stop() { run = null; phI.style.width = '0'; phT.textContent = 'READY'; }
+    function arrive() { S.a = S.b; S.b = (S.b + 1) % S.scenes.length; if (S.b === S.a) S.b = (S.b + 1) % S.scenes.length; morphV = 0; saveSoon(); paintAll(); }
+    function runGo(now) {
+      if (run && run.kind === 'morph') { if (now) { morphTo(1); arrive(); } }
+      run = { kind: 'morph', t0: performance.now(), secs: S.morphTime ? barSecs(S.morphTime) : 0.08, from: morphV };
     }
+    function startStay() { run = { kind: 'stay', t0: performance.now(), secs: barSecs(S.stay || 4) }; }
+    (function tick() {
+      requestAnimationFrame(tick); if (!run) return;
+      const k = Math.min(1, (performance.now() - run.t0) / 1000 / run.secs);
+      if (run.kind === 'morph') {
+        morphTo(run.from + (1 - run.from) * k); phT.textContent = 'MORPHING → ' + (D.NAMES[S.scenes[S.b].inst] || '').toUpperCase() + ' · ' + Math.round(k * 100) + '%'; phI.style.width = k * 100 + '%';
+        if (k >= 1) { arrive(); if (S.auto) startStay(); else stop(); }
+      } else {
+        const left = run.secs * (1 - k); phT.textContent = 'STAYING · NEXT ' + (D.NAMES[S.scenes[S.b].inst] || '').toUpperCase() + ' IN ' + left.toFixed(left < 10 ? 1 : 0) + ' s'; phI.style.width = k * 100 + '%';
+        if (k >= 1) { if (S.auto) runGo(false); else stop(); }
+      }
+    })();
     paints.push(() => {
       sceneEls.forEach((b, i) => { const sc = S.scenes[i]; b.className = 'scene' + (i === S.a ? ' a' : i === S.b ? ' b' : ''); b.children[0].textContent = i === S.a ? 'NOW · A' : i === S.b ? 'NEXT · B' : 'SCENE ' + (i + 1); b.children[1].textContent = D.NAMES[sc.inst]; b.children[2].textContent = desc(sc); });
       [[A, S.scenes[S.a]], [B, S.scenes[S.b]]].forEach(([c, sc]) => { c.children[1].textContent = D.NAMES[sc.inst]; c.children[2].textContent = desc(sc); });
       morph.value = morphV; mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%';
-      tb.forEach((b) => b.classList.toggle('on', +b.dataset.b === S.morphTime)); autoB.classList.toggle('on', !!S.auto);
+      tb.forEach((b) => b.classList.toggle('on', +b.dataset.b === S.morphTime)); sb.forEach((b) => b.classList.toggle('on', +b.dataset.b === (S.stay || 4))); autoB.classList.toggle('on', !!S.auto);
     });
   }
 
@@ -992,7 +1010,14 @@ main{min-height:0;overflow:auto;padding:12px 18px}
   }
   const press1 = (n, vel, src) => { if (down.has(src)) return; lastNote = n; down.set(src, { id: noteOn(n, vel), n }); if (keyEls[n]) keyEls[n].classList.add('down'); paintAll(); };
   const release1 = (src) => { const d = down.get(src); if (!d) return; noteOff(d.id); down.delete(src); if (keyEls[d.n] && ![...down.values()].some((x) => x.n === d.n)) keyEls[d.n].classList.remove('down'); };
-  kb.addEventListener('pointerdown', (e) => { const n = +e.target.dataset.n; if (!n) return; kb.setPointerCapture(e.pointerId); const r = e.target.getBoundingClientRect(); press1(n, Math.round(clamp(50 + 77 * (e.clientY - r.top) / r.height, 1, 127)), 'p' + e.pointerId); });
+  const velAt = (t, e) => { const r = t.getBoundingClientRect(); return Math.round(clamp(50 + 77 * (e.clientY - r.top) / r.height, 1, 127)); };
+  kb.addEventListener('pointerdown', (e) => { const n = +e.target.dataset.n; if (!n) return; kb.setPointerCapture(e.pointerId); press1(n, velAt(e.target, e), 'p' + e.pointerId); });
+  // slide along the keys: each new key under the finger plays, the one left behind stops
+  kb.addEventListener('pointermove', (e) => {
+    const d = down.get('p' + e.pointerId); if (!d) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY); const n = t && t.dataset ? +t.dataset.n : 0;
+    if (n && n !== d.n && kb.contains(t)) { release1('p' + e.pointerId); press1(n, velAt(t, e), 'p' + e.pointerId); }
+  });
   const kbUp = (e) => release1('p' + e.pointerId); kb.addEventListener('pointerup', kbUp); kb.addEventListener('pointercancel', kbUp);
   $('#octUp').addEventListener('click', () => { S.oct = Math.min(5, S.oct + 1); buildKeys(); saveSoon(); }); $('#octDn').addEventListener('click', () => { S.oct = Math.max(-1, S.oct - 1); buildKeys(); saveSoon(); });
   const KEYS = 'awsedftgyhujk';
