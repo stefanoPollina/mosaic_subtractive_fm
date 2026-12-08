@@ -375,6 +375,8 @@
     if (!on) for (const v of this.voices) if (v.active && v.sustained) this.release(v);
   };
   RECore.prototype.panic = function () { for (const v of this.voices) v.active = false; };
+  // CHOKE: a hand on the instrument: everything sounding fades out over about 40 ms
+  RECore.prototype.choke = function () { for (const v of this.voices) if (v.active) { v.fade = 1 - Math.exp(-1 / (0.04 * this.sr)); v.held = false; v.holdLeft = 0; } };
   RECore.prototype.activeVoices = function () { let n = 0; for (const v of this.voices) if (v.active) n++; return n; };
 
   // soft ceiling: untouched below 0.7, then a smooth knee towards 1
@@ -533,6 +535,7 @@
           else if (m.type === 'off') this.core.noteOff(m.id);
           else if (m.type === 'sustain') this.core.sustain(m.on);
           else if (m.type === 'expr') this.core.setExpr(m);
+          else if (m.type === 'choke') this.core.choke();
         }
         if (pos < n) {
           if (this.core.activeVoices() === 0) { L.fill(0, pos); if (R !== L) R.fill(0, pos); }

@@ -131,6 +131,8 @@
           if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(SPACES[sp].fx), 0); }
           if (lab.on && !wasOn) presetOn = false;
         }
+        // CHOKE from the PADS view: a counter, so the plugin (which reads this state) chokes too
+        if (!fresh && lab.choke !== undefined && lab.choke !== S.choke && node) post({ type: 'choke' });
         // the SEQ gesture lane writes gesture (0..5), the page writes excite: whichever changed wins
         const g = Math.round(+lab.gesture);
         if (lab.gesture !== undefined && g !== S.gesture && DSP.EXCITES[g] && lab.excite === S.excite) lab.excite = DSP.EXCITES[g];

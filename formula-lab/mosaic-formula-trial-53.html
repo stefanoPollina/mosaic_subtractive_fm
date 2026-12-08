@@ -3202,6 +3202,42 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .re-status{display:inline-block;min-width:204px;text-align:center;white-space:nowrap}
 .re-body .knob{white-space:nowrap}.re-body .knob *{white-space:nowrap}
 .re-meter b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* PERFORM views */
+.re-views{margin:0 0 8px}.re-view{display:none}.re-view.on{display:grid}
+.re-v-surface,.re-v-pads{grid-template-columns:minmax(0,1fr) 240px;gap:10px}
+.re-surf-card,.re-pads-card,.re-scenes-card,.re-expr{display:flex;flex-direction:column;gap:8px;min-width:0}
+.re-tag{margin-left:auto;font-size:9px;letter-spacing:.14em;color:var(--accent,#e2a84a);border:1px solid var(--accent,#e2a84a);border-radius:10px;padding:1px 8px;min-width:58px;text-align:center}
+.re-surf{position:relative;height:360px;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17191c 0%,#0e0f11 70%);touch-action:none;cursor:crosshair}
+.re-surf canvas{position:absolute;inset:0;width:100%;height:100%}
+.re-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-2,#2b2d30);border-radius:6px;overflow:hidden}
+.re-legend div{background:var(--panel,#111214);padding:6px 9px;font-size:10.5px;color:var(--dim,#a0a5af)}.re-legend b{display:block;color:var(--text,#e6ebf4);font-size:10.5px;letter-spacing:.12em}
+.re-dials{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;gap:8px 6px}
+.re-big{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.re-big button,.re-go button{height:42px;border-radius:7px;border:1px solid var(--line-2,#3a3d42);background:rgba(0,0,0,.3);color:var(--text,#e6ebf4);font-size:11px;letter-spacing:.16em;cursor:pointer}
+.re-big button.on{border-color:var(--accent,#e2a84a);color:var(--accent,#e2a84a)}
+.re-big .re-choke{border-color:#e07a7a;color:#e07a7a}
+.re-mode{margin-left:auto}
+.re-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:118px;gap:8px}
+.re-pad{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;border:1px solid var(--line-2,#3a3d42);background:rgba(0,0,0,.3);color:var(--text,#e6ebf4);cursor:pointer;touch-action:none}
+.re-pad small{font-size:9px;letter-spacing:.14em;opacity:.8;min-height:11px}.re-pad b{font-size:16px;letter-spacing:.14em}.re-pad span{font-size:10.5px;opacity:.85;line-height:1.35}
+.re-pad.on{background:var(--accent,#e2a84a);color:#141414;border-color:var(--accent,#e2a84a)}
+.re-pad-choke{border-color:#e07a7a;color:#e07a7a}.re-pad-choke:active{background:#e07a7a;color:#141414}
+.re-v-scenes{grid-template-columns:1fr;gap:10px}
+.re-save{margin-left:auto;height:24px;padding:0 9px;border:1px solid var(--line-2,#3a3d42);border-radius:5px;background:rgba(0,0,0,.3);color:var(--text,#e6ebf4);font-size:9.5px;letter-spacing:.12em;cursor:pointer}
+.re-scenes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.re-scene{height:78px;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;background:rgba(0,0,0,.3);color:var(--text,#e6ebf4);border:1px solid var(--line-2,#2b2d30);cursor:pointer;overflow:hidden}
+.re-scene small{font-size:9px;letter-spacing:.16em;color:var(--dim,#a0a5af)}.re-scene b{font-size:13px;white-space:nowrap}.re-scene span{font-size:10.5px;color:var(--dim,#a0a5af);white-space:nowrap}
+.re-scene.a{border-color:var(--accent,#e2a84a)}.re-scene.a small{color:var(--accent,#e2a84a)}.re-scene.b{border-style:dashed;border-color:#6ee0d2}.re-scene.b small{color:#6ee0d2}
+.re-morph{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.4fr) minmax(0,1fr);gap:10px;align-items:start}
+.re-side{display:flex;flex-direction:column;gap:4px;min-height:120px}.re-side b{font-size:20px;white-space:nowrap}.re-side span:last-child{font-size:12px;color:var(--dim,#a0a5af)}
+.re-side.a{border-color:var(--accent,#e2a84a)}.re-side.b{border-style:dashed;border-color:#6ee0d2}
+.re-mcard{display:flex;flex-direction:column;gap:8px}
+.re-mf{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;color:var(--dim,#a0a5af)}
+.re-mslider{width:100%;accent-color:var(--accent,#e2a84a)}
+.re-phase{position:relative;height:20px;border:1px solid var(--line-2,#2b2d30);border-radius:5px;overflow:hidden;font-size:9.5px;letter-spacing:.14em;color:var(--dim,#a0a5af);display:flex;align-items:center;padding:0 8px;white-space:nowrap}
+.re-phase i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(110,224,210,.18)}.re-phase span{position:relative}
+.re-go{display:grid;grid-template-columns:1fr 1fr;gap:6px}.re-go .primary{border:0;background:var(--accent,#e2a84a);color:#141414;font-weight:700}.re-go button.on{border-color:#6ee0d2;color:#6ee0d2}
+.re-expr .re-dials{flex:0 0 auto;margin:6px 0}
 </style><script id="elements-dsp">
 /* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
    One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
@@ -3580,6 +3616,8 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     if (!on) for (const v of this.voices) if (v.active && v.sustained) this.release(v);
   };
   RECore.prototype.panic = function () { for (const v of this.voices) v.active = false; };
+  // CHOKE: a hand on the instrument: everything sounding fades out over about 40 ms
+  RECore.prototype.choke = function () { for (const v of this.voices) if (v.active) { v.fade = 1 - Math.exp(-1 / (0.04 * this.sr)); v.held = false; v.holdLeft = 0; } };
   RECore.prototype.activeVoices = function () { let n = 0; for (const v of this.voices) if (v.active) n++; return n; };
 
   // soft ceiling: untouched below 0.7, then a smooth knee towards 1
@@ -3738,6 +3776,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
           else if (m.type === 'off') this.core.noteOff(m.id);
           else if (m.type === 'sustain') this.core.sustain(m.on);
           else if (m.type === 'expr') this.core.setExpr(m);
+          else if (m.type === 'choke') this.core.choke();
         }
         if (pos < n) {
           if (this.core.activeVoices() === 0) { L.fill(0, pos); if (R !== L) R.fill(0, pos); }
@@ -3886,6 +3925,8 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
           if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(SPACES[sp].fx), 0); }
           if (lab.on && !wasOn) presetOn = false;
         }
+        // CHOKE from the PADS view: a counter, so the plugin (which reads this state) chokes too
+        if (!fresh && lab.choke !== undefined && lab.choke !== S.choke && node) post({ type: 'choke' });
         // the SEQ gesture lane writes gesture (0..5), the page writes excite: whichever changed wins
         const g = Math.round(+lab.gesture);
         if (lab.gesture !== undefined && g !== S.gesture && DSP.EXCITES[g] && lab.excite === S.excite) lab.excite = DSP.EXCITES[g];
@@ -10478,6 +10519,169 @@ function mount(stage, engine) {
       }
       drawModes(I);
     } });
+
+    // ================= PERFORM views: SURFACE, PADS, SCENES (SETUP is the panel above) =================
+    const L0 = () => state.elementsLab || E.S;
+    const put = (o) => { if (!state.elementsLab) state.elementsLab = Object.assign({}, E.S); Object.assign(state.elementsLab, o); schedule(); paintAll(); };
+    let putT = 0, putQ = null;   // knob-rate writes (surface position, morph): at most ~20 a second
+    const putSoon = (o) => { putQ = Object.assign(putQ || {}, o); if (putT) return; putT = setTimeout(() => { putT = 0; const q = putQ; putQ = null; put(q); }, 50); };
+    const layers = () => ['A', 'B'].filter((id) => state.layers && state.layers[id] && state.layers[id].enabled);
+    let rid = 0;
+    const pOn = (note, vel) => { if (!engine || !engine.ready) return null; const tag = 're-pf-' + (++rid) + '-'; layers().forEach((id) => engine.noteOn(tag + id, note, vel, { layer: id })); return tag; };
+    const pOff = (tag) => { if (tag && engine) ['A', 'B'].forEach((id) => engine.noteOff(tag + id)); };
+    const press = (v) => { try { engine.mod(v); } catch (e) { /* no engine yet */ } };
+    const choke = () => put({ choke: (L0().choke || 0) + 1 });
+    const segBtns = (row, items, isOn, pick) => { const bs = items.map(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => pick(k)); row.append(b); return [k, b]; });
+      widgets.push({ path: 'elementsLab', paint: () => bs.forEach(([k, b]) => b.classList.toggle('on', isOn(k))) }); return row; };
+    const viewBar = el('div', 're-views segs'); let view = 'setup';
+    try { view = sessionStorage.getItem('re-view') || 'setup'; } catch (e) { /* none */ }
+    const views = {};
+    const showView = (k) => { view = k; try { sessionStorage.setItem('re-view', k); } catch (e) { /* none */ } grid.style.display = k === 'setup' ? '' : 'none'; Object.entries(views).forEach(([n, d]) => d.classList.toggle('on', n === k)); paintAll(); };
+    segBtns(viewBar, [['setup', 'SETUP'], ['surface', 'SURFACE'], ['pads', 'PADS'], ['scenes', 'SCENES']], (k) => k === view, showView);
+    pageNode.insertBefore(viewBar, grid);
+    const card = (cls, title) => { const c = el('section', 'panel ' + cls); const h = el('h3', '', title); c.append(h); return [c, h]; };
+    const dials = (box, list) => { const k = el('div', 'knobs re-dials'); list.forEach((sp) => addKnob(k, sp)); box.append(k); return k; };
+    const exprCard = (title) => {
+      const [c] = card('re-expr', title);
+      dials(c, [{ path: 'elementsLab.force', label: 'FORCE', min: 0, max: 1, def: 0.5, format: pct }, { path: 'elementsLab.damp', label: 'DAMP', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'FREE' : pct(v)) },
+        { path: 'elementsLab.water', label: 'WATER', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'DRY' : pct(v)) }, { path: 'elementsLab.level', label: 'LEVEL', min: 0, max: 1.5, def: 0.8, format: pct }]);
+      const bb = el('div', 're-big'); const sus = el('button', '', 'SUSTAIN'); sus.type = 'button'; let susOn = false;
+      sus.addEventListener('click', () => { susOn = !susOn; sus.classList.toggle('on', susOn); try { engine.sustain(susOn); } catch (e) { /* none */ } });
+      const ch = el('button', 're-choke', 'CHOKE'); ch.type = 'button'; ch.addEventListener('click', choke); bb.append(sus, ch); c.append(bb); return c;
+    };
+    const meterSet = () => {
+      const box = el('div', 're-meters'); const m = {};
+      [['vel', 'VELOCITY'], ['held', 'HELD'], ['press', 'PRESSURE'], ['bend', 'BEND → POSITION']].forEach(([k, n]) => { const d = el('div', 're-meter'), b = el('b', '', '–'), i = el('i', ''); d.append(el('span', 're-lab', n), b, i); box.append(d); m[k] = { b, i }; });
+      setInterval(() => {
+        if (!box.offsetParent) return; const lv = E.live, L = L0(), hg = E.holdGesture();
+        m.vel.b.textContent = lv.vel ? String(lv.vel) : '–'; m.vel.i.style.width = lv.vel / 1.27 + '%';
+        const t = lv.down ? (performance.now() - lv.down) / 1000 : 0;
+        m.held.b.textContent = !t ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at 0.5 s') : t.toFixed(1) + ' s' + (t >= 0.5 ? ' → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase()) : '');
+        m.held.i.style.width = (t ? Math.min(100, t * 200) : 0) + '%';
+        const p = E.press(); m.press.b.textContent = pct(p); m.press.i.style.width = p * 100 + '%';
+        const pos = Math.max(0, Math.min(1, (+L.position || 0) + 0.5 * lv.bend)); m.bend.b.textContent = (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID') + ' ' + pct(pos); m.bend.i.style.width = pos * 100 + '%';
+      }, 100);
+      return box;
+    };
+
+    // ---- SURFACE: where you touch is POSITION, circling is pressure, two fingers roll
+    {
+      const v = el('div', 're-view re-v-surface'); views.surface = v;
+      const [c, h] = card('re-surf-card', 'PLAYING SURFACE'); const sub = lab(''); const tag = el('span', 're-tag', 'TAP'); h.append(sub, tag);
+      const surf = el('div', 're-surf'); const cv = el('canvas', ''); surf.append(cv);
+      surf.setAttribute('role', 'application'); surf.setAttribute('aria-label', 'Playing surface: tap to strike, hold for its held gesture, circle for pressure, two fingers roll');
+      const legend = el('div', 're-legend');
+      [['TAP', 'strike (the last key played)'], ['HOLD', 'goes on into its HOLD gesture'], ['CIRCLE', 'faster = more pressure'], ['TWO FINGERS', 'roll']].forEach(([a, b]) => { const d = el('div', ''); d.append(el('b', '', a), document.createTextNode(b)); legend.append(d); });
+      c.append(surf, legend); v.append(c, exprCard('EXPRESSION')); pageNode.append(v);
+      let lastNote = 48; const touches = new Map(); let ripples = [], lastA = null, speed = 0, surfP = 0;
+      setInterval(() => { if (E.live.note >= 0) lastNote = E.live.note; }, 150);
+      widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); sub.textContent = ((E.INSTRUMENTS[L.inst] || {}).name || '').toUpperCase() + ' · KEY ' + ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][lastNote % 12] + (Math.floor(lastNote / 12) - 2); } });
+      const geom = () => { const r = surf.getBoundingClientRect(); return { r, R: Math.min(r.width, r.height) * 0.46, cx: r.width / 2, cy: r.height / 2 }; };
+      const radial = (e) => { const g = geom(); const x = e.clientX - g.r.left - g.cx, y = e.clientY - g.r.top - g.cy; return { x, y, d: Math.min(1, Math.hypot(x, y) / g.R), a: Math.atan2(y, x) }; };
+      surf.addEventListener('pointerdown', (e) => {
+        surf.setPointerCapture(e.pointerId); const p = radial(e); put({ position: +p.d.toFixed(3) });
+        const vel = Math.max(1, Math.min(127, Math.round(70 + 50 * (1 - Math.abs(p.d - 0.6)))));
+        const t = { tag: pOn(lastNote, vel), p }; if (touches.size >= 1) { t.tag2 = pOn(lastNote, vel - 10); tag.textContent = 'ROLL'; } else tag.textContent = 'STRIKE';
+        touches.set(e.pointerId, t); ripples.push({ x: p.x, y: p.y, t: performance.now(), s: vel / 127 }); lastA = p.a; speed = 0;
+      });
+      surf.addEventListener('pointermove', (e) => {
+        const t = touches.get(e.pointerId); if (!t) return; const p = radial(e);
+        if (lastA != null) { let da = p.a - lastA; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; speed = speed * 0.85 + Math.abs(da) * 9; }
+        surfP = Math.min(1, speed / 6); press(surfP); putSoon({ position: +p.d.toFixed(3) }); lastA = p.a; t.p = p;
+      });
+      const up = (e) => { const t = touches.get(e.pointerId); if (!t) return; pOff(t.tag); pOff(t.tag2); touches.delete(e.pointerId); if (!touches.size) { surfP = 0; press(0); tag.textContent = 'TAP'; } };
+      surf.addEventListener('pointerup', up); surf.addEventListener('pointercancel', up);
+      (function draw() {
+        requestAnimationFrame(draw); if (!v.classList.contains('on') || !pageNode.classList.contains('on')) return;
+        const g = geom(), dpr = window.devicePixelRatio || 1; if (cv.width !== Math.round(g.r.width * dpr) || cv.height !== Math.round(g.r.height * dpr)) { cv.width = Math.round(g.r.width * dpr); cv.height = Math.round(g.r.height * dpr); }
+        const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, g.r.width, g.r.height);
+        x.strokeStyle = 'rgba(226,168,74,.55)'; x.lineWidth = 2; x.beginPath(); x.arc(g.cx, g.cy, g.R, 0, 7); x.stroke();
+        x.strokeStyle = '#3a3d42'; x.lineWidth = 1; [0.75, 0.5, 0.25].forEach((k) => { x.beginPath(); x.arc(g.cx, g.cy, g.R * k, 0, 7); x.stroke(); });
+        x.fillStyle = 'rgba(160,165,175,.75)'; x.font = '10px sans-serif'; x.textAlign = 'center'; x.fillText('CENTRE', g.cx, g.cy + 4); x.fillText('EDGE', g.cx, g.cy - g.R - 6);
+        const now = performance.now(); ripples = ripples.filter((r) => now - r.t < 1600);
+        ripples.forEach((r) => { const k = (now - r.t) / 1600; x.strokeStyle = `rgba(226,168,74,${((1 - k) * 0.8 * (0.4 + r.s)).toFixed(3)})`; x.lineWidth = 2; x.beginPath(); x.arc(g.cx + r.x, g.cy + r.y, 8 + k * 90, 0, 7); x.stroke(); });
+        touches.forEach((t) => { x.fillStyle = '#e2a84a'; x.shadowColor = 'rgba(226,168,74,.7)'; x.shadowBlur = 18; x.beginPath(); x.arc(g.cx + t.p.x, g.cy + t.p.y, 12 + surfP * 10, 0, 7); x.fill(); x.shadowBlur = 0; });
+        const pos = Math.max(0, Math.min(1, (+L0().position || 0) + 0.5 * E.live.bend)); x.strokeStyle = 'rgba(110,224,210,.5)'; x.setLineDash([4, 5]); x.beginPath(); x.arc(g.cx, g.cy, Math.max(2, g.R * pos), 0, 7); x.stroke(); x.setLineDash([]);
+      })();
+    }
+
+    // ---- PADS: keys play pitch, the pads choose how (LATCH or while HELD); recorded into the GESTURE lane with ARM
+    {
+      const v = el('div', 're-view re-v-pads'); views.pads = v;
+      const [c, h] = card('re-pads-card', 'GESTURE'); h.append(lab('keys play pitch · pads choose how'));
+      let latch = true; const mr = el('div', 'segs re-mode'); segBtns(mr, [['latch', 'LATCH'], ['hold', 'HOLD']], (k) => (k === 'latch') === latch, (k) => { latch = k === 'latch'; paintAll(); }); h.append(mr);
+      const pads = el('div', 're-pads'); const padEls = [];
+      const EXC = [['strike', 'STRIKE', 'one hit at key velocity'], ['flam', 'FLAM', 'a grace hit before each note'], ['roll', 'ROLL', 'held notes: a soft tremolo'], ['rub', 'RUB', 'held notes circle the rim'],
+        ['scrape', 'SCRAPE', 'held notes drag across it'], ['breathe', 'BREATHE', 'air over the body while held']];
+      let before = null, wBefore = null;
+      const mk = (cls, small, big, what) => { const b = el('button', 're-pad ' + cls); b.type = 'button'; b.append(el('small', '', small), el('b', '', big), el('span', '', what)); pads.append(b); return b; };
+      EXC.forEach(([k, n, w], i) => {
+        const b = mk('', 'GESTURE', n, w); b.dataset.k = k; padEls.push(b);
+        b.addEventListener('pointerdown', () => { if (!latch) before = L0().excite; put({ excite: k }); recordAuto('elementsLab.gesture', i); });
+        const rel = () => { if (!latch && before) { put({ excite: before }); before = null; } }; b.addEventListener('pointerup', rel); b.addEventListener('pointerleave', rel);
+      });
+      const sw = mk('', 'WATER', 'SWIRL', 'water moves inside it');
+      sw.addEventListener('pointerdown', () => { if (latch) put({ water: (+L0().water || 0) > 0.05 ? 0 : 0.6 }); else { wBefore = +L0().water || 0; put({ water: 0.75 }); } });
+      const swr = () => { if (!latch && wBefore != null) { put({ water: wBefore }); wBefore = null; } }; sw.addEventListener('pointerup', swr); sw.addEventListener('pointerleave', swr);
+      const ch = mk('re-pad-choke', 'ACTION', 'CHOKE', 'a hand stops everything ringing'); ch.addEventListener('pointerdown', choke);
+      widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); padEls.forEach((b) => { const on = b.dataset.k === L.excite; b.classList.toggle('on', on); b.querySelector('small').textContent = on ? (latch ? 'LATCHED' : 'WHILE HELD') : 'GESTURE'; }); sw.classList.toggle('on', (+L.water || 0) > 0.05); } });
+      c.append(pads, meterSet()); v.append(c, exprCard('MACROS')); pageNode.append(v);
+    }
+
+    // ---- SCENES: six snapshots (instrument, how it is played, body, SPACE) kept in the patch; MORPH, GO, AUTO-ADVANCE in bars at the SEQ tempo
+    {
+      const v = el('div', 're-view re-v-scenes'); views.scenes = v;
+      const NUM = ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level'];
+      const KEEP = ['inst', 'excite', 'mallet', 'octave', 'space', 'hold'].concat(NUM);
+      const snap = (L) => { const o = {}; KEEP.forEach((k) => { o[k] = L[k]; }); return o; };
+      const defaults = () => [['bowl', 'rub', 'temple'], ['gong', 'breathe', 'cave'], ['framedrum', 'strike', 'room'], ['oceandrum', 'breathe', 'open'], ['handpan', 'strike', 'room'], ['tingsha', 'strike', 'temple']]
+        .map(([inst, excite, space]) => snap(Object.assign({}, E.S, E.INSTRUMENTS[inst].defaults, { inst, excite, space, mallet: 'auto', octave: 0 })));
+      const scenes = () => { const L = L0(); if (!Array.isArray(L.scenes) || L.scenes.length !== 6) { const s = defaults(); if (state.elementsLab) state.elementsLab.scenes = s; return s; } return L.scenes; };
+      let A = 0, Bn = 1, morphV = 0, morphBars = 1, stayBars = 4, auto = false, run = null;
+      const [top, th] = card('re-scenes-card', 'SCENES'); th.append(lab('an instrument, how it is played and its space · pick the next, then MORPH or GO'));
+      const saveB = el('button', 're-save', '+ SAVE CURRENT AS B'); saveB.type = 'button'; saveB.addEventListener('click', () => { const s = scenes().slice(); s[Bn] = snap(L0()); put({ scenes: s }); }); th.append(saveB);
+      const row = el('div', 're-scenes'); top.append(row);
+      const sEls = [0, 1, 2, 3, 4, 5].map((i) => { const b = el('button', 're-scene'); b.type = 'button'; b.append(el('small', ''), el('b', ''), el('span', '')); b.addEventListener('click', () => { if (i !== A) { Bn = i; morphV = 0; run = null; paintAll(); } }); row.append(b); return b; });
+      const mid = el('div', 're-morph');
+      const side = (cls, t) => { const d = el('div', 'panel re-side ' + cls); d.append(lab(t), el('b', ''), el('span', '')); return d; };
+      const SA = side('a', 'NOW · A'), SB = side('b', 'NEXT · B');
+      const M = el('div', 'panel re-mcard');
+      const mf = el('div', 're-mf'); const mv = el('span', ''); mf.append(el('span', '', 'A'), mv, el('span', '', 'B'));
+      const morph = el('input', ''); morph.type = 'range'; morph.min = 0; morph.max = 1; morph.step = 0.001; morph.className = 're-mslider'; morph.setAttribute('aria-label', 'Morph from A to B');
+      morph.addEventListener('input', () => { run = null; morphTo(+morph.value); });
+      const t1 = el('div', 'segs'); t1.append(lab('MORPH')); segBtns(t1, [[0, 'NOW'], [1, '1 BAR'], [4, '4'], [16, '16 BARS']], (k) => k === morphBars, (k) => { morphBars = k; paintAll(); });
+      const t2 = el('div', 'segs'); t2.append(lab('AUTO: STAY')); segBtns(t2, [[1, '1 BAR'], [4, '4'], [8, '8'], [16, '16 BARS']], (k) => k === stayBars, (k) => { stayBars = k; paintAll(); });
+      const phase = el('div', 're-phase'); const phI = el('i', ''), phT = el('span', '', 'READY'); phase.append(phI, phT);
+      const go = el('div', 're-go'); const goB = el('button', 'primary', 'GO ▸ B'); goB.type = 'button'; const autoB = el('button', '', 'AUTO-ADVANCE'); autoB.type = 'button'; go.append(goB, autoB);
+      M.append(mf, morph, t1, t2, phase, go); mid.append(SA, M, SB); v.append(top, mid); pageNode.append(v);
+      const ease = (k) => k * k * (3 - 2 * k);
+      const bpm = () => Math.max(30, Math.min(300, +(state.seq && state.seq.bpm) || 120));
+      const barSecs = (b) => b * 4 * 60 / bpm();
+      function morphTo(k) {
+        morphV = k; const s = scenes(), a = s[A], b = s[Bn]; const o = Object.assign({}, k < 0.5 ? a : b), e = ease(k);
+        NUM.forEach((n) => { o[n] = a.inst === b.inst ? a[n] + (b[n] - a[n]) * e : (k < 0.5 ? a[n] : b[n]); });
+        const L = L0(); if (o.inst !== L.inst || o.space !== L.space || o.excite !== L.excite) put(Object.assign({ on: true }, o)); else putSoon(o);
+      }
+      const arrive = () => { A = Bn; Bn = (Bn + 1) % 6; if (Bn === A) Bn = (Bn + 1) % 6; morphV = 0; paintAll(); };
+      const stop = () => { run = null; phI.style.width = '0'; phT.textContent = 'READY'; };
+      const runGo = (now) => { if (run && run.kind === 'morph' && now) { morphTo(1); arrive(); } run = { kind: 'morph', t0: performance.now(), secs: morphBars ? barSecs(morphBars) : 0.08, from: morphV }; };
+      goB.addEventListener('click', () => runGo(true));
+      autoB.addEventListener('click', () => { auto = !auto; if (auto && !run) run = { kind: 'stay', t0: performance.now(), secs: barSecs(stayBars) }; if (!auto && run && run.kind === 'stay') stop(); paintAll(); });
+      (function tick() {
+        requestAnimationFrame(tick); if (!run) return; const k = Math.min(1, (performance.now() - run.t0) / 1000 / run.secs), nb = ((E.INSTRUMENTS[scenes()[Bn].inst] || {}).name || '').toUpperCase();
+        phI.style.width = k * 100 + '%';
+        if (run.kind === 'morph') { morphTo(run.from + (1 - run.from) * k); mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%'; morph.value = morphV; phT.textContent = 'MORPHING → ' + nb + ' · ' + Math.round(k * 100) + '%'; if (k >= 1) { arrive(); if (auto) run = { kind: 'stay', t0: performance.now(), secs: barSecs(stayBars) }; else stop(); } }
+        else { const left = run.secs * (1 - k); phT.textContent = 'STAYING · NEXT ' + nb + ' IN ' + left.toFixed(left < 10 ? 1 : 0) + ' s'; if (k >= 1) { if (auto) runGo(false); else stop(); } }
+      })();
+      const desc = (sc) => sc.excite.toUpperCase() + ' · ' + ((E.SPACES[sc.space] || {}).label || '').toUpperCase();
+      widgets.push({ path: 'elementsLab', paint: () => {
+        if (!v.classList.contains('on')) return; const s = scenes(), nm = (sc) => (E.INSTRUMENTS[sc.inst] || {}).name || sc.inst;
+        sEls.forEach((b, i) => { b.className = 're-scene' + (i === A ? ' a' : i === Bn ? ' b' : ''); b.children[0].textContent = i === A ? 'NOW · A' : i === Bn ? 'NEXT · B' : 'SCENE ' + (i + 1); b.children[1].textContent = nm(s[i]); b.children[2].textContent = desc(s[i]); });
+        [[SA, s[A]], [SB, s[Bn]]].forEach(([d, sc]) => { d.children[1].textContent = nm(sc); d.children[2].textContent = desc(sc); });
+        morph.value = morphV; mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%'; autoB.classList.toggle('on', auto);
+      } });
+    }
+    showView(view);
     return pageNode;
   }
 /*}F*/  /*F{*/function pageIcon(id) { const svg = document.querySelector('.brand svg'); if (!svg) return; const wave = svg.querySelector(':scope > path'); let g = svg.querySelector('.pg-ico'); if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'pg-ico'); g.setAttribute('fill', 'none'); g.setAttribute('stroke', '#e2a84a'); g.setAttribute('stroke-width', '1.4'); g.setAttribute('stroke-linecap', 'round'); g.setAttribute('stroke-linejoin', 'round'); svg.appendChild(g); } const icons = {"mod": "<circle cx=\"10\" cy=\"10\" r=\"1.7\"/><circle cx=\"18\" cy=\"10\" r=\"1.7\"/><circle cx=\"26\" cy=\"10\" r=\"1.7\"/><circle cx=\"10\" cy=\"18\" r=\"1.7\"/><circle cx=\"26\" cy=\"18\" r=\"1.7\"/><circle cx=\"10\" cy=\"26\" r=\"1.7\"/><circle cx=\"18\" cy=\"26\" r=\"1.7\"/><circle cx=\"26\" cy=\"26\" r=\"1.7\"/><path d=\"M11.4 11.4 L24.6 24.6 M18 11.7 V24.3\"/>", "lfo": "<path d=\"M6 18 C8.5 8 12 8 14 18 S19.5 28 22 18 S27.5 8 30 18\"/>", "fx": "<circle cx=\"18\" cy=\"19\" r=\"8\"/><path d=\"M18 19 L23 14\"/><path d=\"M8.5 27.5 L7 29 M27.5 27.5 L29 29 M18 8 V6\"/>", "seq": "<path d=\"M8 28 V16 M13 28 V20 M18 28 V10 M23 28 V22 M28 28 V14\"/>", "wt": "<path d=\"M6 25 C8 20 10 20 12 25 S16 30 18 25\"/><path d=\"M11 19 C13 14 15 14 17 19 S21 24 23 19\"/><path d=\"M16 13 C18 8 20 8 22 13 S26 18 28 13\"/>", "formula": "<text x=\"18\" y=\"25.5\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-style=\"italic\" font-size=\"21\" fill=\"#e2a84a\" stroke=\"none\">f</text>", "bank": "<rect x=\"9\" y=\"8\" width=\"18\" height=\"20\" rx=\"2\"/><path d=\"M13 14 H23 M13 18.5 H23 M13 23 H19\"/>", "perf": "<rect x=\"8\" y=\"8\" width=\"20\" height=\"20\" rx=\"2\"/><path d=\"M18 8 V28 M8 18 H28\" stroke-dasharray=\"1.5 2\"/><circle cx=\"23\" cy=\"13\" r=\"2.2\"/>", "rec": "<circle cx=\"18\" cy=\"18\" r=\"9\"/><circle cx=\"18\" cy=\"18\" r=\"3.6\"/>"}; const icon = icons[id]; if (wave) wave.style.display = icon ? 'none' : ''; g.innerHTML = icon || ''; }
