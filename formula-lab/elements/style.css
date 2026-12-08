@@ -76,3 +76,4 @@
 .page-elements .re-grid{align-items:stretch}
 .re-morph{align-items:stretch}.re-side,.re-mcard{padding:10px 12px;box-sizing:border-box}.re-scene-play{padding:8px 10px}
 .page-elements .re-body{display:flex;flex-direction:column;justify-content:flex-start}
+.re-playpanel{align-self:start}.re-v-scenes{align-content:start}

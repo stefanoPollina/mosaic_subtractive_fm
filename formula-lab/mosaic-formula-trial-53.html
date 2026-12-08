@@ -3251,6 +3251,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 .page-elements .re-grid{align-items:stretch}
 .re-morph{align-items:stretch}.re-side,.re-mcard{padding:10px 12px;box-sizing:border-box}.re-scene-play{padding:8px 10px}
 .page-elements .re-body{display:flex;flex-direction:column;justify-content:flex-start}
+.re-playpanel{align-self:start}.re-v-scenes{align-content:start}
 </style><script id="elements-dsp">
 /* RESONANT ELEMENTS: Mosaic's dry physical-modelling engine.
    One file, three users: the page's AudioWorklet (registered as 'resonant-elements' when loaded in an AudioWorkletGlobalScope),
@@ -10557,24 +10558,7 @@ function mount(stage, engine) {
     // ---- playing: keys stay pitch; how a key is played picks the gesture
     const play = el('section', 'panel re-play');
     play.append(el('h3', '', 'PLAYING'));
-    const pr = el('div', 're-row');
-    pr.append(lab('HOLD →')); addSegments(pr, { path: 'elementsLab.hold', options: [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
-    addSwitch(pr, { path: 'elementsLab.repeat', label: 'REPEAT ROLLS' });
-    const meters = el('div', 're-meters');
-    const meter = (name) => { const m = el('div', 're-meter'); const n = el('span', 're-lab', name), v = el('b', '', '–'), bar = el('i', ''); m.append(n, v, bar); meters.append(m); return { v, bar }; };
-    const mVel = meter('VELOCITY'), mHeld = meter('HELD'), mPress = meter('PRESSURE'), mBend = meter('BEND → POSITION');
-    play.append(pr, meters); play.title = 'Keys play pitch; how you play picks the gesture. Velocity sets the force. A strike held past half a second goes on into the HOLD gesture (AUTO: rub for bowls, roll for drums, gong and handpan). The same key again within 0.2 s rolls while held. Mod wheel or aftertouch: pressure on rubs, rolls and scrapes. Pitch bend moves POSITION.';
-    setInterval(() => {
-      if (!pageNode.classList.contains('on')) return;
-      const lv = E.live, L = state.elementsLab || E.S, hg = E.holdGesture();
-      mVel.v.textContent = lv.vel ? String(lv.vel) : '–'; mVel.bar.style.width = (lv.vel / 1.27) + '%';
-      const t = lv.down ? (performance.now() - lv.down) / 1000 : 0, held = t > 0;
-      mHeld.v.textContent = !held ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at 0.5 s') : t < 0.5 ? t.toFixed(1) + ' s' : t.toFixed(1) + ' s → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase());
-      mHeld.bar.style.width = Math.min(100, t / 0.5 * 100) * (held ? 1 : 0) + '%';
-      const p = E.press(); mPress.v.textContent = Math.round(p * 100) + '%'; mPress.bar.style.width = p * 100 + '%';
-      const pos = Math.max(0, Math.min(1, (+L.position || 0.5) + 0.5 * lv.bend));
-      mBend.v.textContent = (lv.bend >= 0 ? '+' : '') + lv.bend.toFixed(2) + ' · ' + (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID'); mBend.bar.style.width = pos * 100 + '%';
-    }, 100);
+    // its controls and meters are added with the views below (the same PLAYING panel on SETUP, PADS and SCENES)
 
     grid.append(eng, ins, sp, exc, body, play);
     pageNode.append(grid);
@@ -10651,10 +10635,11 @@ function mount(stage, engine) {
         if (!box.offsetParent) return; const lv = E.live, L = L0(), hg = E.holdGesture();
         m.vel.b.textContent = lv.vel ? String(lv.vel) : '–'; m.vel.i.style.width = lv.vel / 1.27 + '%';
         const t = lv.down ? (performance.now() - lv.down) / 1000 : 0;
-        m.held.b.textContent = !t ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at 0.5 s') : t.toFixed(1) + ' s' + (t >= 0.5 ? ' → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase()) : '');
-        m.held.i.style.width = (t ? Math.min(100, t * 200) : 0) + '%';
+        const ht = +L.holdT || 0.5;
+        m.held.b.textContent = !t ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at ' + ht.toFixed(2) + ' s') : t.toFixed(1) + ' s' + (t >= ht ? ' → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase()) : '');
+        m.held.i.style.width = (t ? Math.min(100, t / ht * 100) : 0) + '%';
         const p = E.press(); m.press.b.textContent = pct(p); m.press.i.style.width = p * 100 + '%';
-        const pos = Math.max(0, Math.min(1, (+L.position || 0) + 0.5 * lv.bend)); m.bend.b.textContent = (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID') + ' ' + pct(pos); m.bend.i.style.width = pos * 100 + '%';
+        const pos = Math.max(0, Math.min(1, (+L.position || 0) + 0.5 * (L.bendDepth == null ? 1 : +L.bendDepth) * lv.bend)); m.bend.b.textContent = (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID') + ' ' + pct(pos); m.bend.i.style.width = pos * 100 + '%';
       }, 100);
       return box;
     };
@@ -10664,7 +10649,11 @@ function mount(stage, engine) {
       addSegments(pr, { path: 'elementsLab.hold', options: [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
       addSwitch(pr, { path: 'elementsLab.repeat', label: 'REPEAT ROLLS' });
       box.append(pr, meterSet());
+      box.title = 'Keys play pitch; how you play picks the gesture. Velocity sets the force. A strike held past HOLD TIME goes on into the HOLD gesture (AUTO: the instrument\'s own). The same key again within the ROLL GAP rolls while held. Mod wheel or aftertouch: pressure. Pitch bend: POSITION.';
     };
+    // one PLAYING panel, the same everywhere it appears
+    const playPanel = () => { const p = el('section', 'panel re-playpanel'); p.append(el('h3', '', 'PLAYING')); playStrip(p); return p; };
+    playStrip(play);
 
     // ---- SURFACE: where you touch is POSITION, circling is pressure, two fingers roll
     {
@@ -10728,11 +10717,10 @@ function mount(stage, engine) {
       const swr = () => { if (!latch && wBefore != null) { put({ water: wBefore }); wBefore = null; } }; sw.addEventListener('pointerup', swr); sw.addEventListener('pointerleave', swr);
       const ch = mk('re-pad-choke', 'ACTION', 'CHOKE', 'a hand stops everything ringing'); ch.addEventListener('pointerdown', choke);
       widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); padEls.forEach((b) => { const on = b.dataset.k === L.excite; b.classList.toggle('on', on); b.querySelector('small').textContent = on ? (latch ? 'LATCHED' : 'WHILE HELD') : 'GESTURE'; }); sw.classList.toggle('on', (+L.water || 0) > 0.05); } });
-      playStrip(c);
       const mh = el('div', 're-machead'); mh.append(lab('MACROS'));
       const sus = el('button', 're-mini', 'SUSTAIN'); sus.type = 'button'; let susOn = false; sus.addEventListener('click', () => { susOn = !susOn; sus.classList.toggle('on', susOn); try { engine.sustain(susOn); } catch (e) { /* none */ } }); mh.append(sus);
       const mk2 = el('div', 'knobs re-macros'); MAC().forEach((sp) => addKnob(mk2, sp));
-      c.append(mh, mk2, pads); v.append(c); pageNode.append(v);
+      c.append(mh, mk2, pads); v.append(c, playPanel()); pageNode.append(v);
     }
 
     // ---- SCENES: six snapshots (instrument, how it is played, body, SPACE) kept in the patch; MORPH, GO, AUTO-ADVANCE in bars at the SEQ tempo
@@ -10760,7 +10748,7 @@ function mount(stage, engine) {
       const t2 = el('div', 'segs'); t2.append(lab('AUTO: STAY')); segBtns(t2, [[1, '1 BAR'], [4, '4'], [8, '8'], [16, '16 BARS']], (k) => k === stayBars, (k) => { stayBars = k; paintAll(); });
       const phase = el('div', 're-phase'); const phI = el('i', ''), phT = el('span', '', 'READY'); phase.append(phI, phT);
       const go = el('div', 're-go'); const goB = el('button', 'primary', 'GO ▸ B'); goB.type = 'button'; const autoB = el('button', '', 'AUTO-ADVANCE'); autoB.type = 'button'; go.append(goB, autoB);
-      M.append(mf, morph, t1, t2, phase, go); mid.append(SA, M, SB); const pb = el('section', 'panel re-scene-play'); playStrip(pb); v.append(top, mid, pb); pageNode.append(v);
+      M.append(mf, morph, t1, t2, phase, go); mid.append(SA, M, SB); v.append(top, mid, playPanel()); pageNode.append(v);
       const ease = (k) => k * k * (3 - 2 * k);
       const bpm = () => Math.max(30, Math.min(300, +(state.seq && state.seq.bpm) || 120));
       const barSecs = (b) => b * 4 * 60 / bpm();
