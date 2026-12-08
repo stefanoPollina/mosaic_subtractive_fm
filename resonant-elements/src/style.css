@@ -3,7 +3,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
 button,select,input{font-family:inherit}
 button{cursor:pointer}
-#app{height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;background:var(--chassis);max-width:1600px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#app{height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--chassis);max-width:1600px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .top{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:36px;height:36px;fill:none;stroke:var(--amber);stroke-width:1.6;border:1.5px solid var(--amber);border-radius:9px;padding:2px}
@@ -111,3 +111,5 @@ main{min-height:0;overflow:auto;padding:12px 18px}
 .dial b{font-size:11px;font-weight:600;color:var(--amber);white-space:nowrap}.dial .lab{font-size:9px}
 .dial:focus-visible svg{filter:drop-shadow(0 0 4px var(--amber))}
 .dials.hdr .dial{width:62px}.dials.hdr .dial svg{width:34px;height:34px}
+.playing{gap:8px}.v-surface .surf{min-height:420px}
+#space{min-width:180px}

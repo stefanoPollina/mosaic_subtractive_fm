@@ -108,10 +108,11 @@
   const instSel = $('#inst');
   D.ORDER.forEach((k) => { const o = el('option', '', D.NAMES[k]); o.value = k; instSel.append(o); });
   instSel.addEventListener('change', () => { S.preset = ''; setInst(instSel.value); });
-  paints.push(() => { instSel.value = S.lab.inst; $('#about').textContent = D.ABOUT[S.lab.inst] || ''; });
-  const spaceRow = $('#space');
-  Object.keys(D.SPACES).forEach((k) => { const b = btn('', D.SPACES[k].label, () => set('space', k)); b.dataset.k = k; spaceRow.append(b); });
-  paints.push(() => spaceRow.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.lab.space)));
+  paints.push(() => { instSel.value = S.lab.inst; instSel.title = D.ABOUT[S.lab.inst] || ''; });
+  const spaceSel = $('#space');
+  Object.keys(D.SPACES).forEach((k) => { const o = el('option', '', D.SPACES[k].label); o.value = k; spaceSel.append(o); });
+  spaceSel.addEventListener('change', () => set('space', spaceSel.value));
+  paints.push(() => { spaceSel.value = S.lab.space; });
   const hdr = $('#hdials');
   hdr.append(dial('LEVEL', () => S.lab.level, (x) => set('level', x, true), (x) => Math.round(x * 100) + '%', { max: 1.5, def: 0.8 }));
   [['hp', 'LOW CUT', (x) => Math.round(hpHz(x)) + ' Hz', 0], ['cut', 'CUTOFF', (x) => (cutHz(x) >= 1000 ? (cutHz(x) / 1000).toFixed(1) + ' kHz' : Math.round(cutHz(x)) + ' Hz'), 1], ['res', 'RESO', (x) => Math.round(x * 100) + '%', 0]]
@@ -166,11 +167,24 @@
     }, 90);
     return box;
   }
+  // PLAYING, on every view: the held gesture, quick repeats, and what the playing is doing
+  function playStrip() {
+    const box = el('div', 'card playing'); box.append(el('h3', '', 'PLAYING'));
+    const opts = el('div', 'segs'); const holdBtns = [];
+    opts.append(el('span', 'lab', 'HOLD →'));
+    ['auto', 'none', 'roll', 'rub', 'scrape', 'breathe'].forEach((k) => { const b = btn('', k.toUpperCase(), () => set('hold', k)); b.dataset.k = k; holdBtns.push(b); opts.append(b); });
+    const rep = btn('', 'REPEAT ROLLS', () => set('repeat', S.lab.repeat === false)); opts.append(rep);
+    paints.push(() => { holdBtns.forEach((b) => b.classList.toggle('on', b.dataset.k === S.lab.hold)); rep.classList.toggle('on', S.lab.repeat !== false); });
+    box.title = 'A struck note held past HOLD TIME goes on into the HOLD gesture (AUTO: the instrument\'s own). The same key again within the ROLL GAP rolls while held.';
+    box.append(opts, meters()); return box;
+  }
   function expression() {
     const c = el('div', 'card'); c.append(el('h3', '', 'EXPRESSION'));
     const fs = el('div', 'dials');
     fs.append(fader('FORCE', () => S.lab.force, (x) => set('force', x, true), pct), fader('DAMP', () => S.lab.damp, (x) => set('damp', x, true), (x) => (x < 0.02 ? 'FREE' : pct(x))),
-      fader('WATER', () => S.lab.water, (x) => set('water', x, true), (x) => (x < 0.02 ? 'DRY' : pct(x))), fader('SPACE', () => S.spaceAmt / 1.5, (x) => { S.spaceAmt = x * 1.5; applySpace(); saveSoon(); }, (x) => pct(x * 1.5), 1 / 1.5));
+      fader('WATER', () => S.lab.water, (x) => set('water', x, true), (x) => (x < 0.02 ? 'DRY' : pct(x))),
+      fader('POSITION', () => S.lab.position, (x) => set('position', x, true), (x) => (x < 0.34 ? 'CENTRE' : x > 0.66 ? 'EDGE' : 'MID'), 0.5),
+      fader('DECAY', () => S.lab.decay, (x) => set('decay', x, true), (x) => '×' + Math.pow(2, (x - 0.5) * 4).toFixed(2), 0.5), fader('SPACE', () => S.spaceAmt / 1.5, (x) => { S.spaceAmt = x * 1.5; applySpace(); saveSoon(); }, (x) => pct(x * 1.5), 1 / 1.5));
     const bb = el('div', 'bigbtns');
     const sus = btn('', 'SUSTAIN'); let susOn = false;
     sus.addEventListener('click', () => { susOn = !susOn; sus.classList.toggle('on', susOn); post({ type: 'sustain', on: susOn, time: 0 }); });
@@ -187,7 +201,8 @@
     surf.setAttribute('role', 'application'); surf.setAttribute('aria-label', 'Playing surface: tap to strike, hold to let it go on into its held gesture, circle to press harder, two fingers to roll');
     const legend = el('div', 'legend');
     [['TAP', 'strike (the key: last note played)'], ['HOLD', 'goes on into its HOLD gesture'], ['CIRCLE', 'faster = more pressure'], ['TWO FINGERS', 'roll']].forEach(([a, b]) => { const d = el('div'); d.append(el('b', '', a), document.createTextNode(b)); legend.append(d); });
-    card.append(surf, legend); v.append(card, expression()); main.append(v);
+    surf.title = [...legend.children].map((d) => d.textContent.replace(/^([A-Z ]+)/, '$1: ')).join(' · ');
+    card.append(surf); v.append(card, expression()); main.append(v);
     paints.push(() => { sub.textContent = (D.NAMES[S.lab.inst] || '').toUpperCase() + ' · ' + noteName(lastNote); });
     const touches = new Map(); let ripples = [], lastPos = null, speed = 0;
     function geom() { const r = surf.getBoundingClientRect(); const R = Math.min(r.width, r.height) * 0.46; return { r, R, cx: r.width / 2, cy: r.height / 2 }; }
@@ -227,31 +242,26 @@
     const v = el('section', 'view v-pads'); viewNodes.pads = v;
     const card = el('div', 'card'); const h = el('h3', '', 'GESTURE'); card.append(h);
     const modes = el('div', 'segs'); const lb = btn('', 'LATCH', () => { S.latch = true; paintAll(); saveSoon(); }), hb = btn('', 'HOLD', () => { S.latch = false; paintAll(); saveSoon(); });
-    modes.append(lb, hb); modes.style.marginLeft = 'auto'; h.append(el('span', 'lab', 'keys play pitch · pads choose how'), modes);
+    modes.append(lb, hb); modes.style.marginLeft = 'auto'; h.title = 'Keys play pitch; the pads choose how each note is played.'; h.append(modes);
     paints.push(() => { lb.classList.toggle('on', S.latch); hb.classList.toggle('on', !S.latch); });
     const pads = el('div', 'pads'); const padEls = [];
     let before = null, swirlBefore = null;
     EXC.forEach(([k, name, what]) => {
-      const p = btn('pad'); p.append(el('small', '', 'GESTURE'), el('b', '', name), el('span', '', what)); p.dataset.k = k;
+      const p = btn('pad'); p.append(el('small', '', 'GESTURE'), el('b', '', name)); p.title = what; p.dataset.k = k;
       p.addEventListener('pointerdown', () => { if (!S.latch) before = S.lab.excite; set('excite', k); });
       p.addEventListener('pointerup', () => { if (!S.latch && before) { set('excite', before); before = null; } });
       p.addEventListener('pointerleave', () => { if (!S.latch && before) { set('excite', before); before = null; } });
       pads.append(p); padEls.push(p);
     });
-    const sw = btn('pad'); sw.append(el('small', '', 'WATER'), el('b', '', 'SWIRL'), el('span', '', 'water moves inside it'));
+    const sw = btn('pad'); sw.append(el('small', '', 'WATER'), el('b', '', 'SWIRL')); sw.title = 'water moves inside it';
     sw.addEventListener('pointerdown', () => { if (S.latch) set('water', S.lab.water > 0.05 ? 0 : 0.6); else { swirlBefore = S.lab.water; set('water', 0.75); } });
     const swUp = () => { if (!S.latch && swirlBefore != null) { set('water', swirlBefore); swirlBefore = null; } };
     sw.addEventListener('pointerup', swUp); sw.addEventListener('pointerleave', swUp);
-    const ch = btn('pad choke'); ch.append(el('small', '', 'ACTION'), el('b', '', 'CHOKE'), el('span', '', 'a hand stops everything ringing'));
+    const ch = btn('pad choke'); ch.append(el('small', '', 'ACTION'), el('b', '', 'CHOKE')); ch.title = 'a hand stops everything ringing';
     ch.addEventListener('pointerdown', () => { choke(); ch.classList.add('on'); }); ch.addEventListener('pointerup', () => ch.classList.remove('on')); ch.addEventListener('pointerleave', () => ch.classList.remove('on'));
     pads.append(sw, ch);
     paints.push(() => { padEls.forEach((p) => { const on = p.dataset.k === S.lab.excite; p.classList.toggle('on', on); p.querySelector('small').textContent = on ? (S.latch ? 'LATCHED' : 'WHILE HELD') : 'GESTURE'; }); sw.classList.toggle('on', S.lab.water > 0.05); });
-    const opts = el('div', 'segs'); const holdBtns = [];
-    opts.append(el('span', 'lab', 'HOLD →'));
-    ['auto', 'none', 'roll', 'rub', 'scrape', 'breathe'].forEach((k) => { const b = btn('', k.toUpperCase(), () => set('hold', k)); b.dataset.k = k; holdBtns.push(b); opts.append(b); });
-    const rep = btn('', 'REPEAT ROLLS', () => set('repeat', S.lab.repeat === false)); opts.append(rep);
-    paints.push(() => { holdBtns.forEach((b) => b.classList.toggle('on', b.dataset.k === S.lab.hold)); rep.classList.toggle('on', S.lab.repeat !== false); });
-    card.append(pads, opts, meters());
+    card.append(pads, playStrip());
     const side = expression(); side.querySelector('h3').textContent = 'MACROS';
     v.append(card, side); main.append(v);
   }
@@ -259,7 +269,7 @@
   // ---------------- SCENES ----------------
   {
     const v = el('section', 'view v-scenes'); viewNodes.scenes = v;
-    const top = el('div', 'card'); const h = el('h3', '', 'SCENES'); h.append(el('span', 'lab', 'an instrument, how it is played and its space · pick the next, then MORPH or GO'));
+    const top = el('div', 'card'); const h = el('h3', '', 'SCENES'); h.title = 'Each scene: an instrument, how it is played and its space. Pick the next, then MORPH or GO.';
     const saveB = btn('', '+ SAVE HERE AS B', () => { S.scenes[S.b] = Object.assign({}, S.lab); saveSoon(); paintAll(); }); saveB.style.cssText = 'margin-left:auto;height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:#0e0f11;color:var(--text);font-size:10.5px;letter-spacing:.12em';
     h.append(saveB); top.append(h);
     const row = el('div', 'scenes'); top.append(row);
@@ -284,7 +294,7 @@
     const autoB = btn('', 'AUTO-ADVANCE', () => { S.auto = !S.auto; saveSoon(); if (S.auto) { if (!run) startStay(); } else if (run && run.kind === 'stay') stop(); paintAll(); });
     go.append(goB, autoB);
     M.append(mf, morph, times, stays, phase, go);
-    mid.append(A, M, B); v.append(top, mid); main.append(v);
+    mid.append(A, M, B); v.append(top, mid, playStrip()); main.append(v);
     let morphV = 0, run = null;   // run: { kind: 'morph' | 'stay', t0, secs, from }
     const ease = (k) => k * k * (3 - 2 * k);
     function lerpLab(a, b, k) {
@@ -335,11 +345,12 @@
     v.append(segCard('EXCITE', [segs('excite', EXC.map((x) => [x[0], x[1]])), el('span', 'lab', 'MALLET'), segs('mallet', [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']]),
       row(ctl('FORCE', 'force', 0, 1, 0.005, pct), ctl('HOLD TIME', 'holdT', 0.1, 2, 0.01, (x) => x.toFixed(2) + ' s'), ctl('ROLL GAP', 'repeatT', 0.05, 0.5, 0.005, (x) => Math.round(x * 1000) + ' ms'),
         ctl('PRESSURE', 'pressDepth', 0, 2, 0.01, (x) => '×' + x.toFixed(2)), ctl('BEND', 'bendDepth', 0, 2, 0.01, (x) => '±' + Math.round(x * 50) + '%'), ctl('RATE', 'rate', 0, 1, 0.005, (x) => (3 * Math.pow(2, x * 3)).toFixed(x < 0.5 ? 1 : 0) + '/s')),
-      el('span', 'lab', 'HOLD → (a struck note held past 0.5 s)'), segs('hold', [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']])]));
+]));
     v.append(segCard('BODY', [row(ctl('OCTAVE', 'octave', -3, 2, 1, (x) => (x > 0 ? '+' : '') + x), ctl('SIZE', 'size', 0, 1, 0.005, pct), ctl('MATERIAL', 'material', 0, 1, 0.005, (x) => (x < 0.34 ? 'SOFT ' : x > 0.66 ? 'HARD ' : '') + pct(x)),
       ctl('DECAY', 'decay', 0, 1, 0.005, (x) => '×' + Math.pow(2, (x - 0.5) * 4).toFixed(2)), ctl('POSITION', 'position', 0, 1, 0.005, (x) => (x < 0.34 ? 'CENTRE' : x > 0.66 ? 'EDGE' : 'MID')),
       ctl('DAMP', 'damp', 0, 1, 0.005, (x) => (x < 0.02 ? 'FREE' : pct(x))), ctl('BEAT', 'beat', 0, 1, 0.005, (x) => '×' + (x <= 0.5 ? x * 2 : 1 + (x - 0.5) * 6).toFixed(1)),
       ctl('WATER', 'water', 0, 1, 0.005, (x) => (x < 0.02 ? 'DRY' : pct(x))), ctl('VOICES', 'voices', 1, 8, 1, String))]));
+    const pl = playStrip(); pl.style.gridColumn = '1 / -1'; v.append(pl);
     main.append(v);
   }
 
