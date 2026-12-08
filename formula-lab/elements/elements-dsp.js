@@ -91,12 +91,18 @@
       particle: { rate: 260, grain: 1, body: 0.25, hiss: 0, hissHp: 2000, hissLp: 10000, hissOpen: 0, rumble: 0, cluster: 0.6, strike: { ta: 0.05, td: 2.2 }, flutter: 0.5 },
       rub: { attack: 0.2, release: 0.4, gain: 3.6 }, breathe: { attack: 0.8, release: 1.0, period: 5, gain: 3.5 }, scrape: { gain: 1.02 },
       defaults: { excite: 'strike', force: 0.5, size: 0.5, material: 0.5, decay: 0.5 } },
-    handpan: { name: 'Handpan', core: 'modal', transpose: 24, gain: 6.07, width: 0.3, sizeSemis: 5, sizeDecay: 0.6, mallet: 'finger',
-      t1: 4.5, slope: [1.2, 0.5], stretch: 0, contact: [0.006, 0.0018], strikeNoise: 0.1,
-      groups: [{ base: 'note', modes: M([[1, 1, 1, 0.25], [2, 0.5, 0.7, 0.6], [3, 0.35, 0.55, 0.9], [4.95, 0.08, 0.3], [6.1, 0.05, 0.25]]) }],
-      rub: { attack: 0.5, release: 0.3, rot: 0.8, rotDepth: 0.3, lp: 1500, tilt: 1, gain: 0.0407 },
-      breathe: { attack: 1.2, release: 0.6, period: 5, depth: 0.5, lp: 4000, tilt: 0.5, gain: 0.0632, air: 0.04 },
-      scrape: { gain: 1.54 },
+    handpan: { name: 'Handpan', core: 'modal', transpose: 24, gain: 4.85, width: 0.3, sizeSemis: 5, sizeDecay: 0.6, mallet: 'finger',
+      // a tone field tuned fundamental : octave : compound fifth (1 : 2 : 3), each a slightly split pair that beats; the shell's air
+      // (the Helmholtz 'gu' resonance, 92 Hz) blooms under every note; a short 4.18x ring gives the metallic attack; and the other fields of a D Kurd pan ring along softly (the halo)
+      t1: 5.5, slope: [1.1, 0.45], stretch: 0, contact: [0.006, 0.0018], strikeNoise: 0.07,
+      // the steel's nonlinearity: hard hits start a little sharp and settle (glide); energy moves from the fundamental into the octave, which swells 100-300 ms after the hit (bloom)
+      glide: { amt: 0.007, tau: 0.15, modes: 6 }, bloom: { from: 1, ta: 0.09, td: 0.45, amt: 0.05 },
+      groups: [{ base: 'note', modes: M([[1, 1, 1, 1.6], [2, 0.62, 0.8, 2.4], [3, 0.3, 0.5, 3], [4.18, 0.12, 0.06], [6.1, 0.03, 0.15]]) },
+        { base: 92, follow: 0, t1: 1.4, exc: 0.32, modes: M([[1, 1, 1], [1.97, 0.15, 0.6]]) },
+        { base: 146.8, follow: 0, t1: 6, exc: 0.045, modes: M([[1, 0.7, 1], [1.4983, 0.55, 1], [1.5874, 0.4, 1], [1.7818, 0.45, 1], [2, 0.55, 1], [2.2449, 0.4, 1], [2.3784, 0.35, 1], [2.6697, 0.35, 1], [3, 0.3, 1], [3.5636, 0.22, 1]]) }],
+      rub: { attack: 0.5, release: 0.3, rot: 0.8, rotDepth: 0.3, lp: 1500, tilt: 1, gain: 0.0666 },
+      breathe: { attack: 1.2, release: 0.6, period: 5, depth: 0.5, lp: 4000, tilt: 0.5, gain: 0.0908, air: 0.04 },
+      scrape: { gain: 2.13 },
       defaults: { excite: 'strike', force: 0.45, size: 0.5, material: 0.6, decay: 0.5 } },
     kalimba: { name: 'Kalimba', core: 'modal', transpose: 36, gain: 5.17, width: 0.2, sizeSemis: 5, sizeDecay: 0.5, mallet: 'finger',
       t1: 1.8, slope: [1.5, 0.7], stretch: 0, contact: [0.004, 0.0012], strikeNoise: 0.06,
@@ -125,7 +131,7 @@
   const EXCITES = ['strike', 'flam', 'roll', 'rub', 'scrape', 'breathe'];
   const MALLET_NAMES = ['auto', 'felt', 'rubber', 'wood', 'hand', 'finger'];
   const DEFAULT_PARAMS = { inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5, octave: 0, size: 0.5, material: 0.7, decay: 0.6,
-    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1 };
+    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1, cutoff: 1, reso: 0 };
   /* EXPRESSIVE PLAY: the keys stay pitch; how a key is played picks the gesture.
      HOLD: a struck note still held after HOLD_T turns into this instrument's held gesture (AUTO), or the one chosen.
      REPEAT: the same key struck again within REPEAT_T rolls while it is held.
@@ -156,7 +162,8 @@
     this.p = Object.assign({}, DEFAULT_PARAMS);
     this.voices = []; for (let i = 0; i < 10; i++) this.voices.push(new Voice());
     this.age = 0; this.sustainOn = false; this.ver = 0;
-    this.t = 0; this.pm = 1; this.bendPos = 0;   // the sample clock; pressure's multiplier; pitch bend's POSITION offset
+    this.t = 0; this.pm = 1; this.bendPos = 0;
+    this.fc = 1; this.f1L = 0; this.f2L = 0; this.f1R = 0; this.f2R = 0; this.fOn = false;   // TONE: the resonant low-pass after the voices   // the sample clock; pressure's multiplier; pitch bend's POSITION offset
     // the WATER waver's two phasors (0.7 and 1.9 Hz), stepped every 32 samples
     this.w1c = Math.cos(TAU * 0.7 * 32 / sr); this.w1s = Math.sin(TAU * 0.7 * 32 / sr);
     this.w2c = Math.cos(TAU * 1.9 * 32 / sr); this.w2s = Math.sin(TAU * 1.9 * 32 / sr);
@@ -182,6 +189,7 @@
     q.level = clamp(num(p.level, q.level), 0, 1.5); q.voices = clamp(Math.round(num(p.voices, q.voices)), 1, 8);
     if (HOLDS.indexOf(p.hold) >= 0) q.hold = p.hold;
     if (p.repeat !== undefined) q.repeat = p.repeat ? 1 : 0;
+    q.cutoff = clamp(num(p.cutoff, q.cutoff), 0, 1); q.reso = clamp(num(p.reso, q.reso), 0, 1);
     if (LIVE.map((k) => q[k]).join(',') !== before) this.ver++;
   };
 
@@ -386,6 +394,21 @@
   RECore.prototype.render = function (L, R, off, n) {
     for (let i = 0; i < n; i++) { L[off + i] = 0; R[off + i] = 0; }
     for (const v of this.voices) if (v.active) { if (v.ver !== this.ver) this.tune(v); this.renderVoice(v, L, R, off, n); }
+    // TONE: CUTOFF (40 Hz .. 20 kHz) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
+    // Wide open with no resonance it is skipped entirely, so the sound is exactly as before.
+    const P = this.p, tgt = P.cutoff, sr = this.sr;
+    if (tgt < 0.999 || P.reso > 0 || this.fOn) {
+      this.fOn = true; const gl = 1 - Math.exp(-1 / (0.01 * sr)), k = 2 - 1.94 * P.reso, comp = 1 / (1 + 0.6 * P.reso);
+      let fc = this.fc, a1 = 0, a2 = 0, a3 = 0, last = -1, l1 = this.f1L, l2 = this.f2L, r1 = this.f1R, r2 = this.f2R;
+      for (let i = off; i < off + n; i++) {
+        fc += (tgt - fc) * gl;
+        if (fc !== last) { last = fc; const g2 = Math.tan(Math.PI * Math.min(40 * Math.pow(500, fc), 0.45 * sr) / sr); a1 = 1 / (1 + g2 * (g2 + k)); a2 = g2 * a1; a3 = g2 * a2; }
+        let v3 = L[i] - l2, v1 = a1 * l1 + a2 * v3, v2 = l2 + a2 * l1 + a3 * v3; l1 = 2 * v1 - l1; l2 = 2 * v2 - l2; L[i] = v2 * comp;
+        v3 = R[i] - r2; v1 = a1 * r1 + a2 * v3; v2 = r2 + a2 * r1 + a3 * v3; r1 = 2 * v1 - r1; r2 = 2 * v2 - r2; R[i] = v2 * comp;
+      }
+      this.fc = fc; this.f1L = l1; this.f2L = l2; this.f1R = r1; this.f2R = r2;
+      if (tgt >= 0.999 && P.reso <= 0 && fc > 0.9989 && Math.abs(l1) + Math.abs(r1) < 1e-9) { this.fOn = false; this.fc = 1; this.f1L = this.f2L = this.f1R = this.f2R = 0; }
+    }
     const g = this.p.level;
     for (let i = off; i < off + n; i++) { L[i] = soft(L[i] * g); R[i] = soft(R[i] * g); }
     this.t += n;
