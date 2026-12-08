@@ -3841,6 +3841,8 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   // SPACE: Mosaic FX settings (reverb, its tone, the plain delay). Other FX are left as they are.
   const SPACES = {
     dry: { label: 'DRY', fx: { reverbWet: 0, reverbDecay: 1.2, rvToneOn: false, delaySync: 'free', delayWet: 0, delayFb: 0.2, delayTime: 0.25, ppOn: false, shimmerOn: false } },
+    // earth and hide walls close around you: very short, heavily damped, dark
+    sweat: { label: 'SWEAT LODGE', fx: { reverbWet: 0.2, reverbDecay: 0.55, rvToneOn: true, rvHp: 80, rvLp: 2600, delaySync: 'free', delayWet: 0.04, delayFb: 0.08, delayTime: 0.006, ppOn: false, shimmerOn: false } },
     room: { label: 'ROOM', fx: { reverbWet: 0.16, reverbDecay: 0.9, rvToneOn: true, rvHp: 120, rvLp: 7500, delaySync: 'free', delayWet: 0, delayFb: 0.2, delayTime: 0.25, ppOn: false, shimmerOn: false } },
     temple: { label: 'TEMPLE', fx: { reverbWet: 0.34, reverbDecay: 4.8, rvToneOn: true, rvHp: 150, rvLp: 6500, delaySync: 'free', delayWet: 0.1, delayFb: 0.18, delayTime: 0.07, ppOn: false, shimmerOn: false } },
     cave: { label: 'CAVE', fx: { reverbWet: 0.42, reverbDecay: 6, rvToneOn: true, rvHp: 60, rvLp: 3200, delaySync: 'free', delayWet: 0.16, delayFb: 0.32, delayTime: 0.38, ppOn: false, shimmerOn: false } },
