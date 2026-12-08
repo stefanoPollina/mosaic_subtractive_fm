@@ -1,5 +1,12 @@
   /* RESONANT ELEMENTS page: Mosaic's own knobs, switches and segments on state.elementsLab (see elements-controller.js).
-     Its knobs record into SEQ's knob lanes when ARM is on, and play back live (Elements is in the AUTO list). */
+     Its knobs record into SEQ's knob lanes when ARM is on, and play back live (Elements is in the AUTO list).
+     Layout (one home per control):
+       SETUP    ENGINE · INSTRUMENT · SPACE / EXCITE · BODY · TONE / PLAYING
+       SURFACE  the surface                     | PERFORM
+       PADS     the pads, PLAYING               | PERFORM
+       SCENES   the scenes, the morph, PLAYING  | PERFORM
+     PERFORM (live dials, SUSTAIN, CHOKE) and PLAYING are one component each, identical wherever they appear.
+     Explanations are hover text (title), never text on the panels. */
   function elementsBridge() {
     return { write: (o) => { state.elementsLab = o; schedule(); paintAll(); }, paint: () => paintAll(),
       setFx: (fx) => { Object.assign(state.fx, fx); schedule(); paintAll(); },
@@ -15,88 +22,118 @@
     const E = window.MosaicElements;
     const pageNode = el('div', 'page page-elements');
     pageNode.dataset.page = 'elements';
-    if (!E) { pageNode.append(el('p', 're-note', 'Resonant Elements did not load.')); return pageNode; }
+    if (!E) { pageNode.append(el('p', '', 'Resonant Elements did not load.')); return pageNode; }
     const B = elementsBridge(); E.attach(B);
+    const L0 = () => state.elementsLab || E.S;
+
+    // ================= shared parts =================
     const pct = (v) => Math.round(v * 100) + '%';
     const lab = (t) => el('span', 're-lab', t);
-    const cutHz = (v) => 40 * Math.pow(500, v);
-    const CUT = { path: 'elementsLab.cutoff', label: 'CUTOFF', min: 0, max: 1, def: 1, format: (v) => (v >= 0.999 ? 'OPEN' : cutHz(v) >= 1000 ? (cutHz(v) / 1000).toFixed(1) + 'k' : Math.round(cutHz(v)) + ' Hz') };
-    const RES = { path: 'elementsLab.reso', label: 'RESO', min: 0, max: 1, def: 0, format: pct };
-    const MAC = () => [{ path: 'elementsLab.force', label: 'FORCE', min: 0, max: 1, def: 0.5, format: pct }, { path: 'elementsLab.rate', label: 'RATE', min: 0, max: 1, def: 0.5, format: (v) => (3 * Math.pow(2, v * 3)).toFixed(v < 0.5 ? 1 : 0) + '/s' },
-      { path: 'elementsLab.size', label: 'SIZE', min: 0, max: 1, def: 0.5, format: pct }, { path: 'elementsLab.material', label: 'MATERIAL', min: 0, max: 1, def: 0.6, format: pct },
-      { path: 'elementsLab.decay', label: 'DECAY', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 4).toFixed(v < 0.25 ? 2 : 1) }, { path: 'elementsLab.position', label: 'POSITION', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.34 ? 'CENTRE' : v > 0.66 ? 'EDGE' : 'MID') },
-      { path: 'elementsLab.damp', label: 'DAMP', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'FREE' : pct(v)) }, { path: 'elementsLab.beat', label: 'BEAT', min: 0, max: 1, def: 0.5, format: (v) => '×' + (v <= 0.5 ? v * 2 : 1 + (v - 0.5) * 6).toFixed(1) },
-      { path: 'elementsLab.water', label: 'WATER', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'DRY' : pct(v)) }, CUT, RES, { path: 'elementsLab.level', label: 'LEVEL', min: 0, max: 1.5, def: 0.8, format: pct }];
-    const grid = el('div', 're-grid');
+    const tip = (node, t) => { node.title = t; return node; };
+    const panel = (cls, title, hint) => { const c = el('section', 'panel re-panel ' + cls); const h = el('h3', '', title); if (hint) h.title = hint; c.append(h); return [c, h]; };
+    const row = (cls) => el('div', 're-row' + (cls ? ' ' + cls : ''));
+    const segs = (parent, path, options, cls) => { addSegments(parent, { path, options }); const s = parent.lastElementChild; if (cls) s.classList.add(cls); return s; };
+    const cutHz = (v) => 60 * Math.pow(200, v);
+    // every dial, once: its range, read-out and hover text
+    const D = {
+      force: { label: 'FORCE', min: 0, max: 1, def: 0.5, format: pct, tip: 'How hard each note is played (key velocity scales it).' },
+      holdT: { label: 'HOLD TIME', min: 0.1, max: 2, def: 0.5, format: (v) => v.toFixed(2) + ' s', tip: 'A key held this long goes on into the HOLD gesture.' },
+      repeatT: { label: 'ROLL GAP', min: 0.05, max: 0.5, def: 0.2, format: (v) => Math.round(v * 1000) + ' ms', tip: 'The same key again within this gap rolls while held.' },
+      pressDepth: { label: 'PRESSURE', min: 0, max: 2, def: 1, format: (v) => '×' + v.toFixed(2), tip: 'How much the mod wheel, aftertouch or circling on the SURFACE press into the sound.' },
+      bendDepth: { label: 'BEND', min: 0, max: 2, def: 1, format: (v) => '±' + Math.round(v * 50) + '%', tip: 'How far pitch bend moves POSITION.' },
+      rate: { label: 'RATE', min: 0, max: 1, def: 0.5, format: (v) => (3 * Math.pow(2, v * 3)).toFixed(v < 0.5 ? 1 : 0) + '/s', tip: 'Speed of rolls and of RUB and SCRAPE strokes.' },
+      octave: { label: 'OCTAVE', min: -3, max: 2, def: 0, format: (v) => { const o = Math.round(v); return o > 0 ? '+' + o : String(o); }, tip: 'Pitch in octaves.' },
+      size: { label: 'SIZE', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.45 ? 'SMALL' : v > 0.55 ? 'LARGE' : 'KEY'), tip: 'A smaller or larger body: higher and shorter, or lower and longer (centre = the key).' },
+      material: { label: 'MATERIAL', min: 0, max: 1, def: 0.6, format: (v) => (v < 0.34 ? 'SOFT' : v > 0.66 ? 'HARD' : 'MID'), tip: 'Soft materials lose their highs quickly; hard ones ring bright.' },
+      decay: { label: 'DECAY', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 4).toFixed(v < 0.25 ? 2 : 1), tip: 'How long it rings.' },
+      position: { label: 'POSITION', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.34 ? 'CENTRE' : v > 0.66 ? 'EDGE' : 'MID'), tip: 'Where it is struck: the centre is deep, the edge bright.' },
+      damp: { label: 'DAMP', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'FREE' : pct(v)), tip: 'A hand muting it when the key is released.' },
+      beat: { label: 'BEAT', min: 0, max: 1, def: 0.5, format: (v) => '×' + (v <= 0.5 ? v * 2 : 1 + (v - 0.5) * 6).toFixed(1), tip: 'The slow wobble of paired tones.' },
+      water: { label: 'WATER', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'DRY' : pct(v)), tip: 'Water moving inside it (the pitch sways).' },
+      cutoff: { label: 'CUTOFF', min: 0, max: 1, def: 1, format: (v) => (v >= 0.999 ? 'OPEN' : cutHz(v) >= 1000 ? (cutHz(v) / 1000).toFixed(1) + 'k' : Math.round(cutHz(v)) + ' Hz'), tip: 'A low-pass on everything Elements plays: 60 Hz to 12 kHz, then OPEN.' },
+      reso: { label: 'RESO', min: 0, max: 1, def: 0, format: pct, tip: 'Resonance at the CUTOFF: a ringing peak.' },
+      level: { label: 'LEVEL', min: 0, max: 1.5, def: 0.8, format: pct, tip: 'Elements\' output level.' }
+    };
+    const dials = (parent, keys, cols) => {
+      const box = el('div', 're-dials'); box.style.setProperty('--cols', cols || keys.length);
+      keys.forEach((k) => { const s = D[k]; const n = addKnob(box, Object.assign({ path: 'elementsLab.' + k }, s)); if (n && s.tip) n.title = s.tip; });
+      parent.append(box); return box;
+    };
 
-    // ---- the engine: on, follow, blend / solo, bus, voices, level
-    const eng = el('section', 'panel re-engine');
-    const head = el('h3', '', 'RESONANT ELEMENTS'); const status = el('span', 're-status', ''); head.append(status); eng.append(head);
-    const r1 = el('div', 're-row');
+    // ================= SETUP =================
+    const grid = el('div', 're-setup');
+    const col = () => el('div', 're-col');
+    const c1 = col(), c2 = col(), c3 = col();
+
+    // ---- ENGINE: on, follow, blend / solo, bus, voices, the engines row
+    const [eng, engH] = panel('re-engine', 'RESONANT ELEMENTS');
+    const status = el('span', 're-status', ''); engH.append(status);
+    const r1 = row();
     addSwitch(r1, { path: 'elementsLab.on', label: 'ON' });
-    r1.append(lab('FOLLOW')); addSegments(r1, { path: 'elementsLab.follow', options: [['A', 'A'], ['B', 'B'], ['AB', 'A+B']] });
-    r1.append(lab('MODE')); addSegments(r1, { path: 'elementsLab.mode', options: [['blend', 'BLEND'], ['solo', 'SOLO']] });
-    const r1b = el('div', 're-row');
-    addSwitch(r1b, { path: 'elementsLab.bus', label: 'BUS' });
-    r1b.append(lab('VOICES')); addSelect(r1b, { path: 'elementsLab.voices', numeric: true, options: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n, String(n)]) });
-    const lk = el('div', 'knobs re-level'); addKnob(lk, { path: 'elementsLab.level', label: 'LEVEL', min: 0, max: 1.5, def: 0.8, format: pct }); r1b.append(lk);
-    const eng2 = el('div', 're-row re-engrow');   // the ENGINES row is built after the pages: added once it exists
-    eng.append(r1, r1b, eng2);
+    r1.append(lab('FOLLOW')); tip(segs(r1, 'elementsLab.follow', [['A', 'A'], ['B', 'B'], ['AB', 'A+B']]), 'Which of Mosaic\'s layers\' keys play Elements.');
+    const r2 = row();
+    r2.append(lab('MODE')); tip(segs(r2, 'elementsLab.mode', [['blend', 'BLEND'], ['solo', 'SOLO']]), 'BLEND: with Mosaic\'s own sound. SOLO: Mosaic silent.');
+    addSwitch(r2, { path: 'elementsLab.bus', label: 'BUS' }); tip(r2.lastElementChild, 'On: through Mosaic\'s FX (the SPACE). Off: straight to the master.');
+    r2.append(lab('VOICES')); addSelect(r2, { path: 'elementsLab.voices', numeric: true, options: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n, String(n)]) });
+    const eng2 = row('re-engrow');   // the ENGINES row is built after the pages: added once it exists
+    eng.append(r1, r2, eng2);
 
-    // ---- the instrument: choice, its presets, a strip of its modes
-    const ins = el('section', 'panel re-inst');
-    ins.append(el('h3', '', 'INSTRUMENT'));
-    const r2 = el('div', 're-row');
-    addSelect(r2, { path: 'elementsLab.inst', options: E.ORDER.map((k) => [k, E.INSTRUMENTS[k].name]) });
-    const chips = el('div', 're-chips'); r2.append(chips);
-    const canvas = el('canvas', 're-modes'); canvas.width = 640; canvas.height = 56;
-    const about = el('p', 're-note', '');
-    ins.append(r2, canvas, about);
-
-    // ---- space
-    const sp = el('section', 'panel re-space');
-    sp.append(el('h3', '', 'SPACE'));
-    addSegments(sp, { path: 'elementsLab.space', options: Object.keys(E.SPACES).map((k) => [k, E.SPACES[k].label]) });
-    sp.append(el('p', 're-note', 'Sets Mosaic\'s reverb and delay (FX page). The instrument is dry; with BUS off it skips them.'));
-
-    // ---- excite: how it is played
-    const exc = el('section', 'panel re-excite');
-    exc.append(el('h3', '', 'EXCITE'));
-    addSegments(exc, { path: 'elementsLab.excite', options: [['strike', 'STRIKE'], ['flam', 'FLAM'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
+    // ---- EXCITE: how it is played
+    const [exc] = panel('re-excite', 'EXCITE', 'How it is played. FLAM: a grace hit first. ROLL: hits while held, at RATE. RUB, SCRAPE and BREATHE sound while held.');
+    const er = row('re-stack'); er.append(lab('GESTURE'));
+    const gs = segs(er, 'elementsLab.excite', [['strike', 'STRIKE'], ['flam', 'FLAM'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']], 're-even');
     // with ARM on, a gesture change records into SEQ's GESTURE lane (0..5), like a knob
-    exc.querySelectorAll('.segs')[0].querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => recordAuto('elementsLab.gesture', i)));
-    const mr = el('div', 're-row'); mr.append(lab('MALLET'));
-    addSegments(mr, { path: 'elementsLab.mallet', options: [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']] });
-    const ek = el('div', 'knobs');
-    addKnob(ek, { path: 'elementsLab.force', label: 'FORCE', min: 0, max: 1, def: 0.5, format: pct });
-    addKnob(ek, { path: 'elementsLab.holdT', label: 'HOLD TIME', min: 0.1, max: 2, def: 0.5, format: (v) => v.toFixed(2) + ' s' });
-    addKnob(ek, { path: 'elementsLab.repeatT', label: 'ROLL GAP', min: 0.05, max: 0.5, def: 0.2, format: (v) => Math.round(v * 1000) + ' ms' });
-    addKnob(ek, { path: 'elementsLab.pressDepth', label: 'PRESSURE', min: 0, max: 2, def: 1, format: (v) => '×' + v.toFixed(2) });
-    addKnob(ek, { path: 'elementsLab.bendDepth', label: 'BEND', min: 0, max: 2, def: 1, format: (v) => '±' + Math.round(v * 50) + '%' });
-    addKnob(ek, { path: 'elementsLab.rate', label: 'RATE', min: 0, max: 1, def: 0.5, format: (v) => (3 * Math.pow(2, v * 3)).toFixed(v < 0.5 ? 1 : 0) + '/s' });
-    exc.append(mr, ek, el('p', 're-note', 'FLAM: a grace hit first. ROLL: hits while held, at RATE. RUB, SCRAPE (strokes at RATE) and BREATHE sound while held. AUTO: the instrument\'s own mallet.'));
+    gs.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => recordAuto('elementsLab.gesture', i)));
+    const mr = row('re-stack'); mr.append(lab('MALLET'));
+    tip(segs(mr, 'elementsLab.mallet', [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']], 're-even'), 'What strikes it. AUTO: the instrument\'s own.');
+    exc.append(er, mr); dials(exc, ['force', 'rate', 'holdT', 'repeatT', 'pressDepth', 'bendDepth'], 3);
 
-    // ---- body: what it is and how it is held
-    const body = el('section', 'panel re-body');
-    body.append(el('h3', '', 'BODY'));
-    const bk = el('div', 'knobs');
-    addKnob(bk, { path: 'elementsLab.octave', label: 'OCTAVE', min: -3, max: 2, def: 0, format: (v) => { const o = Math.round(v); return o > 0 ? '+' + o : String(o); } });
-    addKnob(bk, { path: 'elementsLab.size', label: 'SIZE', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.45 ? 'SMALL ' : v > 0.55 ? 'LARGE ' : '') + pct(v) });
-    addKnob(bk, { path: 'elementsLab.material', label: 'MATERIAL', min: 0, max: 1, def: 0.6, format: (v) => (v < 0.34 ? 'SOFT ' : v > 0.66 ? 'HARD ' : '') + pct(v) });
-    addKnob(bk, { path: 'elementsLab.decay', label: 'DECAY', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 4).toFixed(v < 0.25 ? 2 : 1) });
-    addKnob(bk, { path: 'elementsLab.position', label: 'POSITION', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.34 ? 'CENTRE' : v > 0.66 ? 'EDGE' : 'MID') });
-    addKnob(bk, { path: 'elementsLab.damp', label: 'DAMP', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'FREE' : pct(v)) });
-    addKnob(bk, { path: 'elementsLab.beat', label: 'BEAT', min: 0, max: 1, def: 0.5, format: (v) => '×' + (v <= 0.5 ? v * 2 : 1 + (v - 0.5) * 6).toFixed(1) });
-    addKnob(bk, { path: 'elementsLab.water', label: 'WATER', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'DRY' : pct(v)) });
-    addKnob(bk, CUT); addKnob(bk, RES);
-    body.append(bk, el('p', 're-note', 'OCTAVE and SIZE: pitch (SIZE also longer, centre = the key). POSITION: where it is struck. DAMP: a hand muting it on release. BEAT: the paired tones\' wobble. WATER: water inside it. Every knob moves sounding notes too, and records into SEQ lanes with ARM.'));
+    // ---- INSTRUMENT: choice, its presets, a strip of its modes
+    const [ins, insH] = panel('re-inst', 'INSTRUMENT');
+    const ir = row(); addSelect(ir, { path: 'elementsLab.inst', options: E.ORDER.map((k) => [k, E.INSTRUMENTS[k].name]) });
+    const canvas = el('canvas', 're-modes'); canvas.width = 640; canvas.height = 56;
+    const chips = el('div', 're-chips');
+    ins.append(ir, canvas, chips);
 
-    // ---- playing: keys stay pitch; how a key is played picks the gesture
-    const play = el('section', 'panel re-play');
-    play.append(el('h3', '', 'PLAYING'));
-    // its controls and meters are added with the views below (the same PLAYING panel on SETUP, PADS and SCENES)
+    // ---- BODY: what it is and how it rings
+    const [body] = panel('re-body', 'BODY', 'Every dial moves sounding notes too, and records into SEQ lanes with ARM.');
+    dials(body, ['octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water'], 4);
 
-    grid.append(eng, ins, sp, exc, body, play);
+    // ---- SPACE: sets Mosaic's reverb and delay
+    const [sp] = panel('re-space', 'SPACE', 'Sets Mosaic\'s reverb and delay (FX page). The instrument is dry; with BUS off it skips them.');
+    segs(sp, 'elementsLab.space', Object.keys(E.SPACES).map((k) => [k, E.SPACES[k].label]), 're-grid3');
+
+    // ---- TONE: the filter and the level
+    const [tone] = panel('re-tone', 'TONE');
+    dials(tone, ['cutoff', 'reso', 'level'], 3);
+
+    c1.append(eng, exc); c2.append(ins, body); c3.append(sp, tone);
+    grid.append(c1, c2, c3);
+
+    // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
+    const meterSet = () => {
+      const box = el('div', 're-meters'); const m = {};
+      [['vel', 'VELOCITY'], ['held', 'HELD'], ['press', 'PRESSURE'], ['bend', 'BEND → POSITION']].forEach(([k, n]) => { const d = el('div', 're-meter'), b = el('b', '', '–'), i = el('i', ''); d.append(el('span', 're-lab', n), b, i); box.append(d); m[k] = { b, i }; });
+      setInterval(() => {
+        if (!box.offsetParent) return; const lv = E.live, L = L0(), hg = E.holdGesture();
+        m.vel.b.textContent = lv.vel ? String(lv.vel) : '–'; m.vel.i.style.width = lv.vel / 1.27 + '%';
+        const t = lv.down ? (performance.now() - lv.down) / 1000 : 0, ht = +L.holdT || 0.5;
+        m.held.b.textContent = !t ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at ' + ht.toFixed(2) + ' s') : t.toFixed(1) + ' s' + (t >= ht ? ' → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase()) : '');
+        m.held.i.style.width = (t ? Math.min(100, t / ht * 100) : 0) + '%';
+        const p = E.press(); m.press.b.textContent = pct(p); m.press.i.style.width = p * 100 + '%';
+        const pos = Math.max(0, Math.min(1, (+L.position || 0) + 0.5 * (L.bendDepth == null ? 1 : +L.bendDepth) * lv.bend)); m.bend.b.textContent = (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID') + ' ' + pct(pos); m.bend.i.style.width = pos * 100 + '%';
+      }, 100);
+      return box;
+    };
+    const playPanel = () => {
+      const [p] = panel('re-playpanel', 'PLAYING', 'Keys play pitch; how you play picks the gesture. Velocity sets the force. A strike held past HOLD TIME goes on into the HOLD gesture (AUTO: the instrument\'s own). The same key again within the ROLL GAP rolls while held. Mod wheel or aftertouch: pressure. Pitch bend: POSITION.');
+      const pr = row(); pr.append(lab('HOLD →'));
+      segs(pr, 'elementsLab.hold', [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']], 're-even');
+      addSwitch(pr, { path: 'elementsLab.repeat', label: 'REPEAT ROLLS' });
+      p.append(pr, meterSet()); return p;
+    };
+    const setupPlay = playPanel(); setupPlay.classList.add('re-span');
+    grid.append(setupPlay);
     pageNode.append(grid);
     const engIv = setInterval(() => { if (eng2.firstChild) { clearInterval(engIv); return; } if (window.__engRow) { try { eng2.append(window.__engRow()); E.paintRows(); } catch (e) { /* not yet */ } } }, 400);
 
@@ -107,7 +144,7 @@
       const x = (f) => 8 + (Math.log2(f / 30) / Math.log2(16000 / 30)) * (W - 16);
       g.fillStyle = 'rgba(160,165,175,.45)'; g.font = '9px sans-serif';
       [100, 1000, 10000].forEach((f) => g.fillText(f >= 1000 ? f / 1000 + 'k' : String(f), x(f) - 6, H - 2));
-      const L = state.elementsLab || E.S, f0 = 440 * Math.pow(2, (36 + I.transpose + 12 * Math.round(L.octave || 0) - 69) / 12 + (1 - 2 * L.size) * I.sizeSemis / 12);
+      const L = L0(), f0 = 440 * Math.pow(2, (36 + I.transpose + 12 * Math.round(L.octave || 0) - 69) / 12 + (1 - 2 * L.size) * I.sizeSemis / 12);
       I.groups.forEach((grp) => {
         const base = grp.base === 'note' ? f0 * (grp.mul || 1) : grp.base;
         grp.modes.forEach((m) => {
@@ -119,11 +156,11 @@
       });
     }
     widgets.push({ path: 'elementsLab', paint: () => {
-      const L = state.elementsLab || E.S, I = E.INSTRUMENTS[L.inst] || E.INSTRUMENTS.bowl;
+      const L = L0(), I = E.INSTRUMENTS[L.inst] || E.INSTRUMENTS.bowl;
       if (!eng2.firstChild && window.__engRow) { try { eng2.append(window.__engRow()); E.paintRows(); } catch (e) { /* no row yet */ } }
       status.textContent = !L.on ? 'OFF' : (L.mode === 'solo' ? 'SOLO · Mosaic silent' : 'BLEND with Mosaic') + (L.bus === false ? ' · to master' : ' · through FX');
       status.classList.toggle('on', !!L.on);
-      about.textContent = E.ABOUT[L.inst] || '';
+      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';
@@ -135,8 +172,7 @@
       drawModes(I);
     } });
 
-    // ================= PERFORM views: SURFACE, PADS, SCENES (SETUP is the panel above) =================
-    const L0 = () => state.elementsLab || E.S;
+    // ================= PERFORM views: SURFACE, PADS, SCENES =================
     const put = (o) => { if (!state.elementsLab) state.elementsLab = Object.assign({}, E.S); Object.assign(state.elementsLab, o); schedule(); paintAll(); };
     let putT = 0, putQ = null;   // knob-rate writes (surface position, morph): at most ~20 a second
     const putSoon = (o) => { putQ = Object.assign(putQ || {}, o); if (putT) return; putT = setTimeout(() => { putT = 0; const q = putQ; putQ = null; put(q); }, 50); };
@@ -146,61 +182,40 @@
     const pOff = (tag) => { if (tag && engine) ['A', 'B'].forEach((id) => engine.noteOff(tag + id)); };
     const press = (v) => { try { engine.mod(v); } catch (e) { /* no engine yet */ } };
     const choke = () => put({ choke: (L0().choke || 0) + 1 });
-    const segBtns = (row, items, isOn, pick) => { const bs = items.map(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => pick(k)); row.append(b); return [k, b]; });
-      widgets.push({ path: 'elementsLab', paint: () => bs.forEach(([k, b]) => b.classList.toggle('on', isOn(k))) }); return row; };
+    const btn = (cls, text, hint) => { const b = el('button', cls, text); b.type = 'button'; if (hint) b.title = hint; return b; };
+    const segBtns = (host, items, isOn, pick) => { const bs = items.map(([k, n]) => { const b = btn('', n); b.addEventListener('click', () => pick(k)); host.append(b); return [k, b]; });
+      widgets.push({ path: 'elementsLab', paint: () => bs.forEach(([k, b]) => b.classList.toggle('on', isOn(k))) }); return host; };
+
+    // one SUSTAIN state, shown on every PERFORM column
+    let susOn = false; const susBtns = [];
+    const setSus = (on) => { susOn = on; susBtns.forEach((b) => b.classList.toggle('on', on)); try { engine.sustain(on); } catch (e) { /* none */ } };
+    // PERFORM: the dials you play live, SUSTAIN and CHOKE (identical on SURFACE, PADS and SCENES)
+    const performCol = () => {
+      const [c] = panel('re-perform', 'PERFORM', 'The dials worth playing live. They are the same settings as on SETUP.');
+      dials(c, ['force', 'position', 'damp', 'water', 'cutoff', 'reso'], 2);
+      const bb = el('div', 're-big');
+      const sus = btn('', 'SUSTAIN', 'Notes ring on after release (like the sustain pedal).'); sus.addEventListener('click', () => setSus(!susOn)); susBtns.push(sus);
+      const ch = btn('re-choke', 'CHOKE', 'A hand stops everything ringing.'); ch.addEventListener('click', choke);
+      bb.append(sus, ch); c.append(bb); return c;
+    };
+
     const viewBar = el('div', 're-views segs'); let view = 'setup';
     try { view = sessionStorage.getItem('re-view') || 'setup'; } catch (e) { /* none */ }
     const views = {};
     const showView = (k) => { view = k; try { sessionStorage.setItem('re-view', k); } catch (e) { /* none */ } grid.style.display = k === 'setup' ? '' : 'none'; Object.entries(views).forEach(([n, d]) => d.classList.toggle('on', n === k)); paintAll(); };
     segBtns(viewBar, [['setup', 'SETUP'], ['surface', 'SURFACE'], ['pads', 'PADS'], ['scenes', 'SCENES']], (k) => k === view, showView);
     pageNode.insertBefore(viewBar, grid);
-    const card = (cls, title) => { const c = el('section', 'panel ' + cls); const h = el('h3', '', title); c.append(h); return [c, h]; };
-    const dials = (box, list) => { const k = el('div', 'knobs re-dials'); list.forEach((sp) => addKnob(k, sp)); box.append(k); return k; };
-    const exprCard = (title) => {
-      const [c] = card('re-expr', title);
-      dials(c, [{ path: 'elementsLab.force', label: 'FORCE', min: 0, max: 1, def: 0.5, format: pct }, { path: 'elementsLab.damp', label: 'DAMP', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'FREE' : pct(v)) },
-        { path: 'elementsLab.water', label: 'WATER', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'DRY' : pct(v)) }, { path: 'elementsLab.level', label: 'LEVEL', min: 0, max: 1.5, def: 0.8, format: pct }, CUT, RES]);
-      const bb = el('div', 're-big'); const sus = el('button', '', 'SUSTAIN'); sus.type = 'button'; let susOn = false;
-      sus.addEventListener('click', () => { susOn = !susOn; sus.classList.toggle('on', susOn); try { engine.sustain(susOn); } catch (e) { /* none */ } });
-      const ch = el('button', 're-choke', 'CHOKE'); ch.type = 'button'; ch.addEventListener('click', choke); bb.append(sus, ch); c.append(bb); return c;
-    };
-    const meterSet = () => {
-      const box = el('div', 're-meters'); const m = {};
-      [['vel', 'VELOCITY'], ['held', 'HELD'], ['press', 'PRESSURE'], ['bend', 'BEND → POSITION']].forEach(([k, n]) => { const d = el('div', 're-meter'), b = el('b', '', '–'), i = el('i', ''); d.append(el('span', 're-lab', n), b, i); box.append(d); m[k] = { b, i }; });
-      setInterval(() => {
-        if (!box.offsetParent) return; const lv = E.live, L = L0(), hg = E.holdGesture();
-        m.vel.b.textContent = lv.vel ? String(lv.vel) : '–'; m.vel.i.style.width = lv.vel / 1.27 + '%';
-        const t = lv.down ? (performance.now() - lv.down) / 1000 : 0;
-        const ht = +L.holdT || 0.5;
-        m.held.b.textContent = !t ? (hg === 'none' ? 'strike only' : '→ ' + hg.toUpperCase() + ' at ' + ht.toFixed(2) + ' s') : t.toFixed(1) + ' s' + (t >= ht ? ' → ' + (hg === 'none' ? 'ringing' : hg.toUpperCase()) : '');
-        m.held.i.style.width = (t ? Math.min(100, t / ht * 100) : 0) + '%';
-        const p = E.press(); m.press.b.textContent = pct(p); m.press.i.style.width = p * 100 + '%';
-        const pos = Math.max(0, Math.min(1, (+L.position || 0) + 0.5 * (L.bendDepth == null ? 1 : +L.bendDepth) * lv.bend)); m.bend.b.textContent = (pos < 0.34 ? 'CENTRE' : pos > 0.66 ? 'EDGE' : 'MID') + ' ' + pct(pos); m.bend.i.style.width = pos * 100 + '%';
-      }, 100);
-      return box;
-    };
-
-    const playStrip = (box) => {
-      const pr = el('div', 're-row re-surf-play'); pr.append(lab('HOLD →'));
-      addSegments(pr, { path: 'elementsLab.hold', options: [['auto', 'AUTO'], ['none', 'NONE'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']] });
-      addSwitch(pr, { path: 'elementsLab.repeat', label: 'REPEAT ROLLS' });
-      box.append(pr, meterSet());
-      box.title = 'Keys play pitch; how you play picks the gesture. Velocity sets the force. A strike held past HOLD TIME goes on into the HOLD gesture (AUTO: the instrument\'s own). The same key again within the ROLL GAP rolls while held. Mod wheel or aftertouch: pressure. Pitch bend: POSITION.';
-    };
-    // one PLAYING panel, the same everywhere it appears
-    const playPanel = () => { const p = el('section', 'panel re-playpanel'); p.append(el('h3', '', 'PLAYING')); playStrip(p); return p; };
-    playStrip(play);
+    // a PERFORM view: its main area on the left, PERFORM on the right
+    const makeView = (k) => { const v = el('div', 're-view re-v-' + k); const main = el('div', 're-main'); v.append(main, performCol()); views[k] = v; pageNode.append(v); return [v, main]; };
 
     // ---- SURFACE: where you touch is POSITION, circling is pressure, two fingers roll
     {
-      const v = el('div', 're-view re-v-surface'); views.surface = v;
-      const [c, h] = card('re-surf-card', 'PLAYING SURFACE'); const sub = lab(''); const tag = el('span', 're-tag', 'TAP'); h.append(sub, tag);
-      const surf = el('div', 're-surf'); const cv = el('canvas', ''); surf.append(cv);
+      const [v, main] = makeView('surface');
+      const [c, h] = panel('re-surf-card', 'PLAYING SURFACE'); const sub = lab(''); const tag = el('span', 're-tag', 'TAP'); h.append(sub, tag);
+      const surf = tip(el('div', 're-surf'), 'TAP: strike (the last key played) · HOLD: goes on into its HOLD gesture · CIRCLE: faster = more pressure · TWO FINGERS: roll');
+      const cv = el('canvas', ''); surf.append(cv);
       surf.setAttribute('role', 'application'); surf.setAttribute('aria-label', 'Playing surface: tap to strike, hold for its held gesture, circle for pressure, two fingers roll');
-      const legend = el('div', 're-legend');
-      [['TAP', 'strike (the last key played)'], ['HOLD', 'goes on into its HOLD gesture'], ['CIRCLE', 'faster = more pressure'], ['TWO FINGERS', 'roll']].forEach(([a, b]) => { const d = el('div', ''); d.append(el('b', '', a), document.createTextNode(b)); legend.append(d); });
-      // PLAYING, here too: the held gesture, quick repeats, and what the playing is doing
-      c.append(surf, legend); v.append(c, exprCard('EXPRESSION')); pageNode.append(v);
+      c.append(surf); main.append(c);
       let lastNote = 48; const touches = new Map(); let ripples = [], lastA = null, speed = 0, surfP = 0;
       setInterval(() => { if (E.live.note >= 0) lastNote = E.live.note; }, 150);
       widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); sub.textContent = ((E.INSTRUMENTS[L.inst] || {}).name || '').toUpperCase() + ' · KEY ' + ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][lastNote % 12] + (Math.floor(lastNote / 12) - 2); } });
@@ -235,33 +250,33 @@
 
     // ---- PADS: keys play pitch, the pads choose how (LATCH or while HELD); recorded into the GESTURE lane with ARM
     {
-      const v = el('div', 're-view re-v-pads'); views.pads = v;
-      const [c, h] = card('re-pads-card', 'GESTURE'); h.title = 'Keys play pitch; the pads choose how each note is played (LATCH: stays on; HOLD: only while held).';
-      let latch = true; const mr = el('div', 'segs re-mode'); segBtns(mr, [['latch', 'LATCH'], ['hold', 'HOLD']], (k) => (k === 'latch') === latch, (k) => { latch = k === 'latch'; paintAll(); }); h.append(mr);
+      const [, main] = makeView('pads');
+      const [c, h] = panel('re-pads-card', 'GESTURE PADS', 'Keys play pitch; the pads choose how each note is played. LATCH: stays on. HOLD: only while the pad is held.');
+      let latch = true; const mr2 = el('div', 'segs re-head-right'); segBtns(mr2, [['latch', 'LATCH'], ['hold', 'HOLD']], (k) => (k === 'latch') === latch, (k) => { latch = k === 'latch'; paintAll(); }); h.append(mr2);
       const pads = el('div', 're-pads'); const padEls = [];
-      const EXC = [['strike', 'STRIKE', 'one hit at key velocity'], ['flam', 'FLAM', 'a grace hit before each note'], ['roll', 'ROLL', 'held notes: a soft tremolo'], ['rub', 'RUB', 'held notes circle the rim'],
-        ['scrape', 'SCRAPE', 'held notes drag across it'], ['breathe', 'BREATHE', 'air over the body while held']];
-      let before = null, wBefore = null;
-      const mk = (cls, small, big, what) => { const b = el('button', 're-pad ' + cls); b.type = 'button'; b.append(el('small', '', small), el('b', '', big), el('span', '', what)); pads.append(b); return b; };
-      EXC.forEach(([k, n, w], i) => {
+      const mk = (cls, small, big, what) => { const b = btn('re-pad ' + cls, '', what); b.append(el('small', '', small), el('b', '', big)); pads.append(b); return b; };
+      [['strike', 'STRIKE', 'One hit at key velocity.'], ['flam', 'FLAM', 'A grace hit before each note.'], ['roll', 'ROLL', 'Held notes: a soft tremolo.'], ['rub', 'RUB', 'Held notes circle the rim.'],
+        ['scrape', 'SCRAPE', 'Held notes drag across it.'], ['breathe', 'BREATHE', 'Air over the body while held.']].forEach(([k, n, w], i) => {
+        let before = null;
         const b = mk('', 'GESTURE', n, w); b.dataset.k = k; padEls.push(b);
         b.addEventListener('pointerdown', () => { if (!latch) before = L0().excite; put({ excite: k }); recordAuto('elementsLab.gesture', i); });
         const rel = () => { if (!latch && before) { put({ excite: before }); before = null; } }; b.addEventListener('pointerup', rel); b.addEventListener('pointerleave', rel);
       });
-      const sw = mk('', 'WATER', 'SWIRL', 'water moves inside it');
+      let wBefore = null, dBefore = null;
+      const sw = mk('re-pad-alt', 'WATER', 'SWIRL', 'Water moves inside it.');
       sw.addEventListener('pointerdown', () => { if (latch) put({ water: (+L0().water || 0) > 0.05 ? 0 : 0.6 }); else { wBefore = +L0().water || 0; put({ water: 0.75 }); } });
       const swr = () => { if (!latch && wBefore != null) { put({ water: wBefore }); wBefore = null; } }; sw.addEventListener('pointerup', swr); sw.addEventListener('pointerleave', swr);
-      const ch = mk('re-pad-choke', 'ACTION', 'CHOKE', 'a hand stops everything ringing'); ch.addEventListener('pointerdown', choke);
-      widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); padEls.forEach((b) => { const on = b.dataset.k === L.excite; b.classList.toggle('on', on); b.querySelector('small').textContent = on ? (latch ? 'LATCHED' : 'WHILE HELD') : 'GESTURE'; }); sw.classList.toggle('on', (+L.water || 0) > 0.05); } });
-      const mh = el('div', 're-machead'); mh.append(lab('MACROS'));
-      const sus = el('button', 're-mini', 'SUSTAIN'); sus.type = 'button'; let susOn = false; sus.addEventListener('click', () => { susOn = !susOn; sus.classList.toggle('on', susOn); try { engine.sustain(susOn); } catch (e) { /* none */ } }); mh.append(sus);
-      const mk2 = el('div', 'knobs re-macros'); MAC().forEach((sp) => addKnob(mk2, sp));
-      c.append(mh, mk2, pads); v.append(c, playPanel()); pageNode.append(v);
+      const mu = mk('re-pad-alt', 'HAND', 'MUTE', 'A hand resting on it: notes stop on release.');
+      mu.addEventListener('pointerdown', () => { if (latch) put({ damp: (+L0().damp || 0) > 0.5 ? 0 : 0.85 }); else { dBefore = +L0().damp || 0; put({ damp: 0.85 }); } });
+      const mur = () => { if (!latch && dBefore != null) { put({ damp: dBefore }); dBefore = null; } }; mu.addEventListener('pointerup', mur); mu.addEventListener('pointerleave', mur);
+      widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); padEls.forEach((b) => { const on = b.dataset.k === L.excite; b.classList.toggle('on', on); b.querySelector('small').textContent = on ? (latch ? 'LATCHED' : 'WHILE HELD') : 'GESTURE'; });
+        sw.classList.toggle('on', (+L.water || 0) > 0.05); mu.classList.toggle('on', (+L.damp || 0) > 0.5); } });
+      c.append(pads); main.append(c, playPanel());
     }
 
     // ---- SCENES: six snapshots (instrument, how it is played, body, SPACE) kept in the patch; MORPH, GO, AUTO-ADVANCE in bars at the SEQ tempo
     {
-      const v = el('div', 're-view re-v-scenes'); views.scenes = v;
+      const [v, main] = makeView('scenes');
       const NUM = ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level'];
       const KEEP = ['inst', 'excite', 'mallet', 'octave', 'space', 'hold'].concat(NUM);
       const snap = (L) => { const o = {}; KEEP.forEach((k) => { o[k] = L[k]; }); return o; };
@@ -269,22 +284,23 @@
         .map(([inst, excite, space]) => snap(Object.assign({}, E.S, E.INSTRUMENTS[inst].defaults, { inst, excite, space, mallet: 'auto', octave: 0 })));
       const scenes = () => { const L = L0(); if (!Array.isArray(L.scenes) || L.scenes.length !== 6) { const s = defaults(); if (state.elementsLab) state.elementsLab.scenes = s; return s; } return L.scenes; };
       let A = 0, Bn = 1, morphV = 0, morphBars = 1, stayBars = 4, auto = false, run = null;
-      const [top, th] = card('re-scenes-card', 'SCENES'); th.title = 'Pick the next scene, then MORPH or GO. With ARM on, GO records into the SEQ SCENE lane.';
-      const saveB = el('button', 're-save', '+ SAVE CURRENT AS B'); saveB.type = 'button'; saveB.addEventListener('click', () => { const s = scenes().slice(); s[Bn] = snap(L0()); put({ scenes: s }); }); th.append(saveB);
-      const row = el('div', 're-scenes'); top.append(row);
-      const sEls = [0, 1, 2, 3, 4, 5].map((i) => { const b = el('button', 're-scene'); b.type = 'button'; b.append(el('small', ''), el('b', ''), el('span', '')); b.addEventListener('click', () => { if (i !== A) { Bn = i; morphV = 0; run = null; paintAll(); } }); row.append(b); return b; });
-      const mid = el('div', 're-morph');
-      const side = (cls, t) => { const d = el('div', 'panel re-side ' + cls); d.append(lab(t), el('b', ''), el('span', '')); return d; };
-      const SA = side('a', 'NOW · A'), SB = side('b', 'NEXT · B');
-      const M = el('div', 'panel re-mcard');
-      const mf = el('div', 're-mf'); const mv = el('span', ''); mf.append(el('span', '', 'A'), mv, el('span', '', 'B'));
-      const morph = el('input', ''); morph.type = 'range'; morph.min = 0; morph.max = 1; morph.step = 0.001; morph.className = 're-mslider'; morph.setAttribute('aria-label', 'Morph from A to B');
+      const [top, th] = panel('re-scenes-card', 'SCENES', 'Pick the next scene, then MORPH or GO. With ARM on, GO records into the SEQ SCENE lane.');
+      const saveB = btn('re-small re-head-right', 'SAVE CURRENT AS B', 'Store the current settings as the next scene (B).'); saveB.addEventListener('click', () => { const s = scenes().slice(); s[Bn] = snap(L0()); put({ scenes: s }); }); th.append(saveB);
+      const srow = el('div', 're-scenes'); top.append(srow);
+      const sEls = [0, 1, 2, 3, 4, 5].map((i) => { const b = btn('re-scene', ''); b.append(el('small', ''), el('b', ''), el('span', '')); b.addEventListener('click', () => { if (i !== A) { Bn = i; morphV = 0; run = null; paintAll(); } }); srow.append(b); return b; });
+      // the morph from A (NOW) to B (NEXT): the slider, its timings, the phase, GO and AUTO-ADVANCE
+      const M = el('div', 're-mcard');
+      const mf = el('div', 're-mf'); const mv = el('span', ''), mA = el('span', ''), mB = el('span', ''); mf.append(mA, mv, mB);
+      const morph = el('input', 're-mslider'); morph.type = 'range'; morph.min = 0; morph.max = 1; morph.step = 0.001; morph.setAttribute('aria-label', 'Morph from A to B');
       morph.addEventListener('input', () => { run = null; morphTo(+morph.value); });
-      const t1 = el('div', 'segs'); t1.append(lab('MORPH')); segBtns(t1, [[0, 'NOW'], [1, '1 BAR'], [4, '4'], [16, '16 BARS']], (k) => k === morphBars, (k) => { morphBars = k; paintAll(); });
-      const t2 = el('div', 'segs'); t2.append(lab('AUTO: STAY')); segBtns(t2, [[1, '1 BAR'], [4, '4'], [8, '8'], [16, '16 BARS']], (k) => k === stayBars, (k) => { stayBars = k; paintAll(); });
+      const t1 = row(); const t1s = el('div', 'segs re-even'); segBtns(t1s, [[0, 'NOW'], [1, '1 BAR'], [4, '4 BARS'], [16, '16 BARS']], (k) => k === morphBars, (k) => { morphBars = k; paintAll(); }); t1.append(lab('MORPH'), t1s);
+      tip(t1, 'How long GO takes to morph from A to B.');
+      const t2 = row(); const t2s = el('div', 'segs re-even'); segBtns(t2s, [[1, '1 BAR'], [4, '4 BARS'], [8, '8 BARS'], [16, '16 BARS']], (k) => k === stayBars, (k) => { stayBars = k; paintAll(); }); t2.append(lab('STAY'), t2s);
+      tip(t2, 'With AUTO-ADVANCE: how long each scene stays before morphing on.');
       const phase = el('div', 're-phase'); const phI = el('i', ''), phT = el('span', '', 'READY'); phase.append(phI, phT);
-      const go = el('div', 're-go'); const goB = el('button', 'primary', 'GO ▸ B'); goB.type = 'button'; const autoB = el('button', '', 'AUTO-ADVANCE'); autoB.type = 'button'; go.append(goB, autoB);
-      M.append(mf, morph, t1, t2, phase, go); mid.append(SA, M, SB); v.append(top, mid, playPanel()); pageNode.append(v);
+      const go = el('div', 're-big re-gocell'); const goB = btn('re-primary', 'GO ▸ B'); const autoB = btn('', 'AUTO-ADVANCE', 'Stay, morph on to the next scene, and repeat.'); go.append(goB, autoB);
+      M.append(mf, morph, t1, t2, phase, go); top.append(M);
+      main.append(top, playPanel());
       const ease = (k) => k * k * (3 - 2 * k);
       const bpm = () => Math.max(30, Math.min(300, +(state.seq && state.seq.bpm) || 120));
       const barSecs = (b) => b * 4 * 60 / bpm();
@@ -312,17 +328,10 @@
       widgets.push({ path: 'elementsLab', paint: () => {
         if (!v.classList.contains('on')) return; const s = scenes(), nm = (sc) => (E.INSTRUMENTS[sc.inst] || {}).name || sc.inst;
         sEls.forEach((b, i) => { b.className = 're-scene' + (i === A ? ' a' : i === Bn ? ' b' : ''); b.children[0].textContent = i === A ? 'NOW · A' : i === Bn ? 'NEXT · B' : 'SCENE ' + (i + 1); b.children[1].textContent = nm(s[i]); b.children[2].textContent = desc(s[i]); });
-        [[SA, s[A]], [SB, s[Bn]]].forEach(([d, sc]) => { d.children[1].textContent = nm(sc); d.children[2].textContent = desc(sc); });
+        mA.textContent = 'A · ' + nm(s[A]).toUpperCase(); mB.textContent = nm(s[Bn]).toUpperCase() + ' · B';
         morph.value = morphV; mv.textContent = 'MORPH ' + Math.round(morphV * 100) + '%'; autoB.classList.toggle('on', auto);
       } });
     }
-    // explanations live in tooltips, not on the panels: each note becomes its panel's hover text, pad and legend lines their element's
-    const tips = () => {
-      pageNode.querySelectorAll('.re-note').forEach((p) => { if (p.parentElement && p.textContent) p.parentElement.title = p.textContent; });
-      pageNode.querySelectorAll('.re-pad').forEach((b) => { const s = b.querySelector('span'); if (s && s.textContent) b.title = s.textContent; });
-      pageNode.querySelectorAll('.re-legend').forEach((lg) => { const t = [...lg.children].map((d) => d.textContent.replace(/^([A-Z ]+)/, '$1: ')).join(' · '); const s = lg.previousElementSibling; if (s) s.title = t; });
-    };
-    widgets.push({ path: 'elementsLab', paint: tips }); tips();
     showView(view);
     return pageNode;
   }

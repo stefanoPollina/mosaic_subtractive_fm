@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.click('.page-seq .transport button.switch:has-text("ARM")'); time.sleep(0.3)
     pg.click('nav.tabs>button[data-page="elements"]'); time.sleep(0.3)
     ons0 = pg.evaluate('() => window.__re.ons')
-    knob = pg.locator('.page-elements .knob:has(.kl:text-is("FORCE"))'); knob.focus()
+    knob = pg.locator('.page-elements .re-excite .knob:has(.kl:text-is("FORCE"))'); knob.focus()
     for k in range(24): pg.keyboard.press('ArrowUp' if k < 12 else 'ArrowDown'); time.sleep(0.12)
     pg.click('nav.tabs>button[data-page="seq"]'); time.sleep(0.2); pg.click('.page-seq .transport button.switch:has-text("ARM")'); time.sleep(0.3)
     print('debug', pg.evaluate('() => window.__re'), 'play button:', pg.evaluate("() => document.querySelector('.page-seq button.play').className + ' ' + document.querySelector('.page-seq button.play').textContent"), 'steps on:', pg.evaluate("() => JSON.parse(localStorage.getItem('continuum-mosaic-last-state-v2')).seq.steps.filter(s => s.on).length"))
