@@ -100,3 +100,14 @@ main{min-height:0;overflow:auto;padding:12px 18px}
 .start p{color:var(--dim);font-size:13px}.start p.tag{color:var(--text);font-size:14px;letter-spacing:.04em}
 .start.gone{display:none}
 @media (max-width:900px){.v-surface,.v-pads{grid-template-columns:1fr}.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}.morph{grid-template-columns:1fr}.v-setup{grid-template-columns:1fr}.meters,.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* dials */
+.dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px;justify-items:center;align-content:start}
+.dials.wide{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+.dials.hdr{display:flex;gap:4px}
+.dial{display:flex;flex-direction:column;align-items:center;gap:1px;width:70px;cursor:ns-resize;touch-action:none;outline:none;user-select:none}
+.dial svg{width:44px;height:44px}.dial .tr{fill:none;stroke:#2b2d30;stroke-width:3.2;stroke-linecap:round}.dial .ar{fill:none;stroke:var(--amber);stroke-width:3.2;stroke-linecap:round}
+.dial .pt{stroke:var(--text);stroke-width:2.4;stroke-linecap:round}
+.dial b{font-size:11px;font-weight:600;color:var(--amber);white-space:nowrap}.dial .lab{font-size:9px}
+.dial:focus-visible svg{filter:drop-shadow(0 0 4px var(--amber))}
+.dials.hdr .dial{width:62px}.dials.hdr .dial svg{width:34px;height:34px}
