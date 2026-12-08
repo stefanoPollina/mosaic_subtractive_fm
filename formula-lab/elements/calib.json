@@ -12,9 +12,9 @@
   "scrape": 1.001
  },
  "framedrum": {
-  "strike": 0.999,
+  "strike": 1,
   "rub": 1.001,
-  "breathe": 0.999,
+  "breathe": 1,
   "scrape": 1
  },
  "oceandrum": {
