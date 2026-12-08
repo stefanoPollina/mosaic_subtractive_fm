@@ -69,13 +69,17 @@
       breathe: { attack: 2.5, release: 1.0, period: 9, depth: 0.6, lp: 2500, tilt: 0.2, gain: 0.101, air: 0.02 },
       scrape: { gain: 1.24 },
       defaults: { excite: 'strike', force: 0.5, size: 0.55, material: 0.65, decay: 0.6 } },
-    framedrum: { name: 'Frame / Shamanic Drum', core: 'membrane', transpose: 12, gain: 1.92, width: 0.3, sizeSemis: 9, sizeDecay: 0.7, mallet: 'hand',
-      t1: 0.9, slope: [1.6, 0.8], stretch: 0, contact: [0.012, 0.0025], strikeNoise: 0.08,
-      groups: [{ base: 'note', modes: BESSEL }],
-      glide: { amt: 0.06, tau: 0.09, modes: 4 }, slap: { level: 0.25, hp: 900, decay: 0.025 },
-      rub: { attack: 0.08, release: 0.15, rot: 0, rotDepth: 0, lp: 2500, tilt: 0, gain: 0.0727 },
-      breathe: { attack: 0.4, release: 0.3, period: 2.5, depth: 0.7, lp: 6000, tilt: 0, gain: 0.0946, air: 0.2 },
-      scrape: { gain: 2.9 },
+    // a large rawhide head on a wooden hoop: Bessel modes (centre hits favour (0,1) and (0,2), the edge the radial ones), rawhide eating the highs fast,
+    // a big pitch drop after the beater lands (the skin is stretched, then relaxes), the hoop's own knock at ~185 Hz (more towards the edge),
+    // and the beater brushing the skin: a short 200-800 Hz rustle, not a bright slap
+    framedrum: { name: 'Frame / Shamanic Drum', core: 'membrane', transpose: 0, gain: 3.32, width: 0.3, sizeSemis: 9, sizeDecay: 0.7, mallet: 'felt',
+      t1: 1.4, slope: [0.4, 0.2], stretch: 0, contact: [0.02, 0.006], strikeNoise: 0.03,
+      groups: [{ base: 'note', modes: M([[1, 1, 1, 0, 1], [1.593, 0.5, 0.6], [2.135, 0.36, 0.4], [2.295, 0.45, 0.32, 0, 1], [2.653, 0.24, 0.22], [2.917, 0.2, 0.16], [3.155, 0.1, 0.11], [3.5, 0.07, 0.09, 0, 1]]) },
+        { base: 185, follow: 0, t1: 0.18, exc: 0.14, modes: M([[1, 1, 1], [2.6, 0.35, 0.6]]) }],
+      glide: { amt: 0.25, tau: 0.055, modes: 8 }, slap: { level: 0.1, hp: 200, lp: 800, decay: 0.045 },
+      rub: { attack: 0.08, release: 0.15, rot: 0, rotDepth: 0, lp: 2500, tilt: 0, gain: 0.0467 },
+      breathe: { attack: 0.4, release: 0.3, period: 2.5, depth: 0.7, lp: 6000, tilt: 0, gain: 0.0487, air: 0.2 },
+      scrape: { gain: 2.56 },
       defaults: { excite: 'strike', force: 0.6, size: 0.55, material: 0.4, decay: 0.5 } },
     oceandrum: { name: 'Ocean Drum', core: 'particles', transpose: 24, gain: 0.153, width: 0.7, sizeSemis: 7, sizeDecay: 0.5, mallet: 'hand',
       t1: 0.5, slope: [1.4, 0.8], stretch: 0, contact: [0.004, 0.001], strikeNoise: 0,
@@ -311,6 +315,7 @@
     v.glDec = I.glide ? Math.exp(-32 / (I.glide.tau * sr)) : 0;
     v.slap0 = I.slap && struck ? I.slap.level * amp * (0.3 + 0.7 * hard) * 4 * (1 + mal[1] * 3) : 0;
     v.slap = v.slap0; v.slapDec = I.slap ? Math.exp(-1 / (I.slap.decay * sr)) : 0; v.slapA = I.slap ? 1 - Math.exp(-TAU * I.slap.hp / sr) : 0;
+    v.slapB = I.slap && I.slap.lp ? 1 - Math.exp(-TAU * I.slap.lp / sr) : 0; if (fresh) v.slq = 0;
     // water: every hit sloshes it
     if (struck) v.slosh = 1;
     v.sloshDec = Math.exp(-32 / (0.5 * sr));
@@ -521,7 +526,7 @@
         l += y * pl[k]; r += y * pr[k];
       }
       // ---- skin slap
-      if (v.slap > 1e-6) { v.slp += (nz - v.slp) * v.slapA; const sl = v.slap * (nz - v.slp); l += sl; r += sl; v.slap *= v.slapDec; }
+      if (v.slap > 1e-6) { v.slp += (nz - v.slp) * v.slapA; let sl = v.slap * (nz - v.slp); if (v.slapB > 0) { v.slq += (sl - v.slq) * v.slapB; sl = v.slq; } l += sl; r += sl; v.slap *= v.slapDec; }
       l += air + hiss; r += air + hiss * 0.8;
       if (v.fade > 0) { v.gainNow -= v.gainNow * v.fade; l *= v.gainNow; r *= v.gainNow; }
       L[off + i] += l * 0.25; R[off + i] += r * 0.25;
