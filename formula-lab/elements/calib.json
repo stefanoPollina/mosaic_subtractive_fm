@@ -32,8 +32,8 @@
  "handpan": {
   "strike": 1.001,
   "rub": 1,
-  "breathe": 0.999,
-  "scrape": 1.003
+  "breathe": 1,
+  "scrape": 1.001
  },
  "kalimba": {
   "strike": 1,
