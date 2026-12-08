@@ -69,6 +69,10 @@
     addSegments(mr, { path: 'elementsLab.mallet', options: [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']] });
     const ek = el('div', 'knobs');
     addKnob(ek, { path: 'elementsLab.force', label: 'FORCE', min: 0, max: 1, def: 0.5, format: pct });
+    addKnob(ek, { path: 'elementsLab.holdT', label: 'HOLD TIME', min: 0.1, max: 2, def: 0.5, format: (v) => v.toFixed(2) + ' s' });
+    addKnob(ek, { path: 'elementsLab.repeatT', label: 'ROLL GAP', min: 0.05, max: 0.5, def: 0.2, format: (v) => Math.round(v * 1000) + ' ms' });
+    addKnob(ek, { path: 'elementsLab.pressDepth', label: 'PRESSURE', min: 0, max: 2, def: 1, format: (v) => '×' + v.toFixed(2) });
+    addKnob(ek, { path: 'elementsLab.bendDepth', label: 'BEND', min: 0, max: 2, def: 1, format: (v) => '±' + Math.round(v * 50) + '%' });
     addKnob(ek, { path: 'elementsLab.rate', label: 'RATE', min: 0, max: 1, def: 0.5, format: (v) => (3 * Math.pow(2, v * 3)).toFixed(v < 0.5 ? 1 : 0) + '/s' });
     exc.append(mr, ek, el('p', 're-note', 'FLAM: a grace hit first. ROLL: hits while held, at RATE. RUB, SCRAPE (strokes at RATE) and BREATHE sound while held. AUTO: the instrument\'s own mallet.'));
 

@@ -3382,7 +3382,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
   const EXCITES = ['strike', 'flam', 'roll', 'rub', 'scrape', 'breathe'];
   const MALLET_NAMES = ['auto', 'felt', 'rubber', 'wood', 'hand', 'finger'];
   const DEFAULT_PARAMS = { inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5, octave: 0, size: 0.5, material: 0.7, decay: 0.6,
-    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1, cutoff: 1, reso: 0 };
+    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1, cutoff: 1, reso: 0, holdT: 0.5, repeatT: 0.2, pressDepth: 1, bendDepth: 1 };
   /* EXPRESSIVE PLAY: the keys stay pitch; how a key is played picks the gesture.
      HOLD: a struck note still held after HOLD_T turns into this instrument's held gesture (AUTO), or the one chosen.
      REPEAT: the same key struck again within REPEAT_T rolls while it is held.
@@ -3390,7 +3390,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
   const HOLDS = ['auto', 'none', 'roll', 'rub', 'scrape', 'breathe'];
   const HOLD_AUTO = { bowl: 'rub', gong: 'roll', framedrum: 'roll', oceandrum: 'rub', rainstick: 'rub', handpan: 'roll', kalimba: 'none', chimes: 'rub', tingsha: 'none' };
   const HOLD_T = 0.5, REPEAT_T = 0.2;
-  const LIVE = ['force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat'];
+  const LIVE = ['force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'bendDepth'];
 
   /* ---------------- the noise generator (32-bit integer, identical in C++) ---------------- */
   function rngStep(s) { return (Math.imul(s, 1664525) + 1013904223) >>> 0; }
@@ -3413,7 +3413,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     this.p = Object.assign({}, DEFAULT_PARAMS);
     this.voices = []; for (let i = 0; i < 10; i++) this.voices.push(new Voice());
     this.age = 0; this.sustainOn = false; this.ver = 0;
-    this.t = 0; this.pm = 1; this.bendPos = 0;
+    this.t = 0; this.pm = 1; this.press = 0; this.bendPos = 0;
     this.fc = 1; this.f1L = 0; this.f2L = 0; this.f1R = 0; this.f2R = 0; this.fOn = false;   // TONE: the resonant low-pass after the voices   // the sample clock; pressure's multiplier; pitch bend's POSITION offset
     // the WATER waver's two phasors (0.7 and 1.9 Hz), stepped every 32 samples
     this.w1c = Math.cos(TAU * 0.7 * 32 / sr); this.w1s = Math.sin(TAU * 0.7 * 32 / sr);
@@ -3423,7 +3423,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 
   // pressure 0..1 and pitch bend -1..1, from the mod wheel / aftertouch and the bend wheel
   RECore.prototype.setExpr = function (m) {
-    if (m.press !== undefined) this.pm = 1 + 1.5 * clamp(num(m.press, 0), 0, 1);
+    if (m.press !== undefined) { this.press = clamp(num(m.press, 0), 0, 1); this.pm = 1 + 1.5 * this.press * this.p.pressDepth; }
     if (m.bend !== undefined) { const b = clamp(num(m.bend, 0), -1, 1); if (b !== this.bendPos) { this.bendPos = b; this.ver++; } }
   };
 
@@ -3441,6 +3441,9 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     if (HOLDS.indexOf(p.hold) >= 0) q.hold = p.hold;
     if (p.repeat !== undefined) q.repeat = p.repeat ? 1 : 0;
     q.cutoff = clamp(num(p.cutoff, q.cutoff), 0, 1); q.reso = clamp(num(p.reso, q.reso), 0, 1);
+    q.holdT = clamp(num(p.holdT, q.holdT), 0.1, 2); q.repeatT = clamp(num(p.repeatT, q.repeatT), 0.05, 0.5);
+    q.pressDepth = clamp(num(p.pressDepth, q.pressDepth), 0, 2); q.bendDepth = clamp(num(p.bendDepth, q.bendDepth), 0, 2);
+    this.pm = 1 + 1.5 * this.press * q.pressDepth;
     if (LIVE.map((k) => q[k]).join(',') !== before) this.ver++;
   };
 
@@ -3470,7 +3473,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     const split = P.beat <= 0.5 ? P.beat * 2 : 1 + (P.beat - 0.5) * 6;
     const damp = v.held || v.sustained ? 1 : 1 - 0.97 * P.damp;
     const ex = v.excite, X = ex === 'rub' || ex === 'scrape' ? I.rub : ex === 'breathe' ? I.breathe : null;
-    const pos = clamp(P.position + 0.5 * this.bendPos, 0, 1), membrane = I.core === 'membrane';
+    const pos = clamp(P.position + 0.5 * P.bendDepth * this.bendPos, 0, 1), membrane = I.core === 'membrane';
     for (let n = 0; n < v.n; n++) {
       const g = I.groups[v.grp[n]], k = v.mk[n], m = g.modes[k], d = v.md[n];
       const f0 = g.base === 'note' ? fNote * (g.mul || 1) : g.base * Math.pow(tune, g.follow || 0);
@@ -3591,8 +3594,8 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     // expressive play: a quick repeat of the key rolls; a strike held long enough turns into the held gesture
     v.holdLeft = 0; v.holdG = P.hold === 'auto' ? HOLD_AUTO[P.inst] : P.hold;
     if (struck && ex !== 'roll') {
-      if (P.repeat && since < REPEAT_T * sr) this.beginGesture(v, 'roll');
-      else if (v.holdG !== 'none') v.holdLeft = Math.round(HOLD_T * sr);
+      if (P.repeat && since < P.repeatT * sr) this.beginGesture(v, 'roll');
+      else if (v.holdG !== 'none') v.holdLeft = Math.round(P.holdT * sr);
     }
   };
 
@@ -3893,7 +3896,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   };
   const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
     octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room',
-    hold: 'auto', repeat: true, gesture: 0, cutoff: 1, reso: 0 };
+    hold: 'auto', repeat: true, gesture: 0, cutoff: 1, reso: 0, holdT: 0.5, repeatT: 0.2, pressDepth: 1, bendDepth: 1 };
   const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
@@ -3901,6 +3904,8 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
     if (!INST[q.inst]) q.inst = 'bowl'; if (DSP.EXCITES.indexOf(q.excite) < 0) q.excite = 'strike'; if (DSP.MALLETS.indexOf(q.mallet) < 0) q.mallet = 'auto'; if (!SPACES[q.space]) q.space = 'room';
     for (const k of ['force', 'rate', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'reso']) q[k] = clamp(+q[k] || 0, 0, 1);
     q.cutoff = clamp(q.cutoff == null ? 1 : +q.cutoff, 0, 1);
+    const d = (k, def, lo, hi) => { q[k] = clamp(q[k] == null || isNaN(+q[k]) ? def : +q[k], lo, hi); };
+    d('holdT', 0.5, 0.1, 2); d('repeatT', 0.2, 0.05, 0.5); d('pressDepth', 1, 0, 2); d('bendDepth', 1, 0, 2);
     q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -3912,7 +3917,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   let node = null, out = null, ctxRef = null, dest = null, starting = null, bridge = null, lastObj = null, presetOn = false;
   const recent = new Map();   // note -> { id, t } : A+B sends each key twice (one per layer); the instrument plays it once
   const alias = new Map();    // the second layer's id -> the id that plays
-  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold', 'cutoff', 'reso'];
+  const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold', 'cutoff', 'reso', 'holdT', 'repeatT', 'pressDepth', 'bendDepth'];
   const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
@@ -10520,6 +10525,10 @@ function mount(stage, engine) {
     addSegments(mr, { path: 'elementsLab.mallet', options: [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']] });
     const ek = el('div', 'knobs');
     addKnob(ek, { path: 'elementsLab.force', label: 'FORCE', min: 0, max: 1, def: 0.5, format: pct });
+    addKnob(ek, { path: 'elementsLab.holdT', label: 'HOLD TIME', min: 0.1, max: 2, def: 0.5, format: (v) => v.toFixed(2) + ' s' });
+    addKnob(ek, { path: 'elementsLab.repeatT', label: 'ROLL GAP', min: 0.05, max: 0.5, def: 0.2, format: (v) => Math.round(v * 1000) + ' ms' });
+    addKnob(ek, { path: 'elementsLab.pressDepth', label: 'PRESSURE', min: 0, max: 2, def: 1, format: (v) => '×' + v.toFixed(2) });
+    addKnob(ek, { path: 'elementsLab.bendDepth', label: 'BEND', min: 0, max: 2, def: 1, format: (v) => '±' + Math.round(v * 50) + '%' });
     addKnob(ek, { path: 'elementsLab.rate', label: 'RATE', min: 0, max: 1, def: 0.5, format: (v) => (3 * Math.pow(2, v * 3)).toFixed(v < 0.5 ? 1 : 0) + '/s' });
     exc.append(mr, ek, el('p', 're-note', 'FLAM: a grace hit first. ROLL: hits while held, at RATE. RUB, SCRAPE (strokes at RATE) and BREATHE sound while held. AUTO: the instrument\'s own mallet.'));
 

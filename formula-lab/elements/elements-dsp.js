@@ -135,7 +135,7 @@
   const EXCITES = ['strike', 'flam', 'roll', 'rub', 'scrape', 'breathe'];
   const MALLET_NAMES = ['auto', 'felt', 'rubber', 'wood', 'hand', 'finger'];
   const DEFAULT_PARAMS = { inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5, octave: 0, size: 0.5, material: 0.7, decay: 0.6,
-    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1, cutoff: 1, reso: 0 };
+    position: 0.5, damp: 0, beat: 0.5, water: 0, level: 0.8, voices: 6, hold: 'auto', repeat: 1, cutoff: 1, reso: 0, holdT: 0.5, repeatT: 0.2, pressDepth: 1, bendDepth: 1 };
   /* EXPRESSIVE PLAY: the keys stay pitch; how a key is played picks the gesture.
      HOLD: a struck note still held after HOLD_T turns into this instrument's held gesture (AUTO), or the one chosen.
      REPEAT: the same key struck again within REPEAT_T rolls while it is held.
@@ -143,7 +143,7 @@
   const HOLDS = ['auto', 'none', 'roll', 'rub', 'scrape', 'breathe'];
   const HOLD_AUTO = { bowl: 'rub', gong: 'roll', framedrum: 'roll', oceandrum: 'rub', rainstick: 'rub', handpan: 'roll', kalimba: 'none', chimes: 'rub', tingsha: 'none' };
   const HOLD_T = 0.5, REPEAT_T = 0.2;
-  const LIVE = ['force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat'];
+  const LIVE = ['force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'bendDepth'];
 
   /* ---------------- the noise generator (32-bit integer, identical in C++) ---------------- */
   function rngStep(s) { return (Math.imul(s, 1664525) + 1013904223) >>> 0; }
@@ -166,7 +166,7 @@
     this.p = Object.assign({}, DEFAULT_PARAMS);
     this.voices = []; for (let i = 0; i < 10; i++) this.voices.push(new Voice());
     this.age = 0; this.sustainOn = false; this.ver = 0;
-    this.t = 0; this.pm = 1; this.bendPos = 0;
+    this.t = 0; this.pm = 1; this.press = 0; this.bendPos = 0;
     this.fc = 1; this.f1L = 0; this.f2L = 0; this.f1R = 0; this.f2R = 0; this.fOn = false;   // TONE: the resonant low-pass after the voices   // the sample clock; pressure's multiplier; pitch bend's POSITION offset
     // the WATER waver's two phasors (0.7 and 1.9 Hz), stepped every 32 samples
     this.w1c = Math.cos(TAU * 0.7 * 32 / sr); this.w1s = Math.sin(TAU * 0.7 * 32 / sr);
@@ -176,7 +176,7 @@
 
   // pressure 0..1 and pitch bend -1..1, from the mod wheel / aftertouch and the bend wheel
   RECore.prototype.setExpr = function (m) {
-    if (m.press !== undefined) this.pm = 1 + 1.5 * clamp(num(m.press, 0), 0, 1);
+    if (m.press !== undefined) { this.press = clamp(num(m.press, 0), 0, 1); this.pm = 1 + 1.5 * this.press * this.p.pressDepth; }
     if (m.bend !== undefined) { const b = clamp(num(m.bend, 0), -1, 1); if (b !== this.bendPos) { this.bendPos = b; this.ver++; } }
   };
 
@@ -194,6 +194,9 @@
     if (HOLDS.indexOf(p.hold) >= 0) q.hold = p.hold;
     if (p.repeat !== undefined) q.repeat = p.repeat ? 1 : 0;
     q.cutoff = clamp(num(p.cutoff, q.cutoff), 0, 1); q.reso = clamp(num(p.reso, q.reso), 0, 1);
+    q.holdT = clamp(num(p.holdT, q.holdT), 0.1, 2); q.repeatT = clamp(num(p.repeatT, q.repeatT), 0.05, 0.5);
+    q.pressDepth = clamp(num(p.pressDepth, q.pressDepth), 0, 2); q.bendDepth = clamp(num(p.bendDepth, q.bendDepth), 0, 2);
+    this.pm = 1 + 1.5 * this.press * q.pressDepth;
     if (LIVE.map((k) => q[k]).join(',') !== before) this.ver++;
   };
 
@@ -223,7 +226,7 @@
     const split = P.beat <= 0.5 ? P.beat * 2 : 1 + (P.beat - 0.5) * 6;
     const damp = v.held || v.sustained ? 1 : 1 - 0.97 * P.damp;
     const ex = v.excite, X = ex === 'rub' || ex === 'scrape' ? I.rub : ex === 'breathe' ? I.breathe : null;
-    const pos = clamp(P.position + 0.5 * this.bendPos, 0, 1), membrane = I.core === 'membrane';
+    const pos = clamp(P.position + 0.5 * P.bendDepth * this.bendPos, 0, 1), membrane = I.core === 'membrane';
     for (let n = 0; n < v.n; n++) {
       const g = I.groups[v.grp[n]], k = v.mk[n], m = g.modes[k], d = v.md[n];
       const f0 = g.base === 'note' ? fNote * (g.mul || 1) : g.base * Math.pow(tune, g.follow || 0);
@@ -344,8 +347,8 @@
     // expressive play: a quick repeat of the key rolls; a strike held long enough turns into the held gesture
     v.holdLeft = 0; v.holdG = P.hold === 'auto' ? HOLD_AUTO[P.inst] : P.hold;
     if (struck && ex !== 'roll') {
-      if (P.repeat && since < REPEAT_T * sr) this.beginGesture(v, 'roll');
-      else if (v.holdG !== 'none') v.holdLeft = Math.round(HOLD_T * sr);
+      if (P.repeat && since < P.repeatT * sr) this.beginGesture(v, 'roll');
+      else if (v.holdG !== 'none') v.holdLeft = Math.round(P.holdT * sr);
     }
   };
 
