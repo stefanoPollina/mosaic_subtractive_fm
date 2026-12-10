@@ -80,20 +80,52 @@
 /*F{*//*BA*/
   Object.assign(DEF, { air: 0.5, overblow: 0.5, vibrato: 0.2, vowel: 0.35, growl: 0, snap: false, tonic: -1 });
 /*}F*//*F{*//*BM*/
-  /* RHYTHMIC MOUTH (trial 58): the didgeridoo's mouth on a step pattern at the SEQ's tempo. A step = vowel + 6 x voice + 24 x tongue
-     (vowel 0 hold, 1 oo .. 5 ee; voice 0 -, 1 dah, 2 gah, 3 bark; tongue 0 -, 1 stop, 2 push). */
-  const MC = (v, s, a) => (v || 0) + 6 * (s || 0) + 24 * (a || 0);
-  const PAD16 = (a) => Array.from({ length: 16 }, (_, i) => (i < a.length ? a[i] : 0));
-  const MOUTHS = {
-    'Wah Wah': { div: 2, len: 4, pat: [MC(1), MC(3), MC(1), MC(3)] },
-    'Oo Ee Ah': { div: 4, len: 8, pat: [MC(1), 0, MC(5), 0, MC(3), 0, MC(5), 0] },
-    'Diddly': { div: 4, len: 8, pat: [MC(1, 0, 1), MC(0, 0, 1), 0, MC(0, 0, 1), MC(3, 0, 1), 0, MC(0, 0, 1), 0] },
-    'Dingo Bark': { div: 4, len: 16, pat: [MC(1, 3), 0, 0, 0, 0, 0, MC(0, 0, 1), 0, MC(3), 0, MC(0, 0, 1), 0, MC(1, 0, 2), 0, 0, 0] },
-    'Kookaburra': { div: 4, len: 8, pat: [MC(5, 1), 0, MC(3, 2), 0, MC(5, 1), MC(5, 1), MC(3, 2), 0] },
-    'Gallop': { div: 3, len: 6, pat: [MC(1, 0, 2), MC(0, 0, 1), MC(0, 0, 1), MC(3, 0, 2), MC(0, 0, 1), MC(0, 0, 1)] }
-  };
-  Object.keys(MOUTHS).forEach((k) => { MOUTHS[k].pat = PAD16(MOUTHS[k].pat); });
-  Object.assign(DEF, { mouth: false, mName: 'Wah Wah', mDiv: 2, mLen: 4, mPat: MOUTHS['Wah Wah'].pat.slice() });
+  /* BREATH PHRASES (trial 59): Didj-Speak phrases for every breath instrument (the notation: elements-dsp.js parsePhrase).
+     for: 'lip' (didgeridoo, conch), 'air' (the flutes), 'all'. mode 'beats': each | group is a beat; 'steps': each syllable a step of 1/div beat. */
+  const PH = (name, text, o) => Object.assign({ name, text, mode: 'beats', div: 2, for: 'lip' }, o || {});
+  const PHRASES = [
+    PH('Didj-Speak Groove', 'Tuh - kuh - WEE | Duh - guh - BAH* | Tuh - KAH! - duh | WOO - rrr - GOH*', { div: 3 }),
+    PH('Trance Pump', 'Tuh - kuh - BAH* | Tuh - kuh - WEE | Tuh - kuh - BAH* | Duh - KAH! - guh', { div: 3 }),
+    PH('Meditative Drone', 'WOO ~~~ ooh | WAH ~~~ EE | WOH ~~~ GOH* | rrr ~~~ UUU', { div: 3 }),
+    PH('Yolngu Gallop', 'Dith - dhu - BUK* | Dith - dhu - GAH | Dith - dhu - KAH!', { div: 3 }),
+    PH('Arnhem Gallop', 'Dith - dhu - GOH* | Dith - dhu - WEE | Dith - dhu - KAH! | rrr - WAH - BUH*', { div: 3 }),
+    PH('Psy-Trance Engine', 'duh - kuh - tuh - kuh | BAH* - kuh - tuh - WEE | duh - kuh - tuh - kuh | BAH* - KAH! - tuh - guh', { div: 4 }),
+    PH('Subterranean Dub', 'WOO ~~~ WAH | Duh - KAH! - guh | WEE ~~~ YOH | RRR - BUH*', { div: 3 }),
+    PH('5/4 Hypnosis', 'Tuh - WEE | Duh - GOH* | Tuh - kuh - KAH! | WOO ~~~ | RRR - BAH*', { div: 6 }),
+    PH('Tabla Rupak 7/8', 'Tuh - kuh - WEE | Duh - BAH* | Duh - KAH!', { mode: 'steps', div: 2 }),
+    PH('Machine Gun Toots', 'KAH! - tuh - KAH! - guh | BAH* - KAH! - rrr - WEE!', { div: 4 }),
+    PH('Kookaburra Call', 'KOO - KAH! - KOO - KAH! | KAH! - KAH! - KAH! - GOH*', { div: 4 }),
+    PH('Aksak 9/8', 'Duh - WEE | Duh - BAH* | Tuh - KAH! | Dith - dhu - GOH*', { mode: 'steps', div: 2 }),
+    PH('Prog-Trance 11/8', 'Tuh - kuh - BAH* | Tuh - kuh - WEE | Tuh - kuh - KAH! | RRR - GOH*', { mode: 'steps', div: 2 }),
+    PH('Tabla Jhaptal 10/8', 'Duh - WEE | Duh - guh(50%) - BAH* | Tuh - KAH! | Duh - guh(50%) - GOH*', { mode: 'steps', div: 2 }),
+    PH('Dith-Dhu Rapid Fire', 'Dith - dhu - Dith - dhu | BUK* - dhu - Dith - dhu | Dith - dhu - KAH! - dhu | GOH* - dhu - WEE - dhu', { div: 4 }),
+    PH('Throat-Singing Drone', 'WOO(root) ~~~ WOO(+m3) | WOO(+4th) ~~~ WOO(+5th) | WAH(+m7) ~~~ WEE(+8ve) | RRR(+5th) - GOH*(root)', { div: 3 }),
+    PH('Water-Drop Echo', 'duh - kuh - WEE(hi-Q) - duh | GOH* - kuh - YOH(hi-Q) - kuh | duh - KAH! - WEE(hi-Q) - guh | BAH* - rrr - WOO - kuh', { div: 4 }),
+    PH('Dingo Howl', 'WOO ~~~ WAH ~~~ WEE!(bend up) ~~~ WEE!(hold) | YOH!(bend down) ~~~ RRR ~~~ BUH* ~~~ ~~~', { mode: 'steps', div: 2 }),
+    PH('Breath Accelerando', 'BAH* - BAH* - GOH* - GOH* | BAH* - GOH* - BAH* - GOH* | KAH! - KAH! - KAH! - KAH! | RRR(max) - RRR(max) - BUH* - [Silence]', { div: 4 }),
+    PH('Beatbox Didj', 'PUH* - tuh - kuh - tuh | KAH! - tuh - BUH* - guh | PUH* - tuh - KAH! - tuh | BUK* - GOH* - KAH! - duh', { div: 4 }),
+    PH('Sub-Bass Earthquake', 'WOO(long) ~~~ | BUH* - WOO(long) | GOH* ~~~ | RRR - UUU(long)', { div: 2 }),
+    PH('Tabla Teental', 'Duh - WEE - WEE - Duh | Duh - WEE - WEE - BAH* | Duh - tuh - tuh - KAH! | Tuh - WEE - WEE - GOH*', { div: 4 }),
+    PH('Neuro-Bass Splitter', 'BUH* ~~~ RRR(FM) | KAH! - tuh - WEE(bend up) - guh | WOO ~~~ YOH(FM) | BUK* - KAH! - RRR - [Silence]', { div: 12 }),
+    PH('Micro-Loop Glitch', 'Dith - dhu - KAH! - BUK* - rrr | tuh - WEE! - guh - BAH* - Dith - dhu - KAH!', { mode: 'steps', div: 4 }),
+    PH('Kookaburra & Crow', 'KOO - KAH! - KOO - KAH! - GOH* | WAAAH(vocal)(+m3)(bend -2) ~~~ WAAAH(vocal)(+m3)(bend -2) ~~~ BUH*', { mode: 'steps', div: 2 }),
+    PH('Euclidean 5-in-16', 'BAH* - kuh(40%) - guh(40%) - WEE | kuh(40%) - guh(40%) - GOH* - kuh(40%) | guh(40%) - KAH! - kuh(40%) - guh(40%) | BUK* - kuh(40%) - tuh(45%) - guh(40%)', { div: 4 }),
+    // trial 58's patterns, as phrases
+    PH('Wah Wah', 'woo - wah | woo - wah', { div: 2 }),
+    PH('Oo Ee Ah', 'oo . ee . | ah . ee .', { div: 4 }),
+    PH('Diddly', 'Tuh - duh - . - duh | Tah - . - duh - .', { div: 4 }),
+    PH('Dingo Bark', 'WAH! . . . | . . duh . | ah . duh . | Pah . . .', { div: 4 }),
+    PH('Gallop', 'Poo - tuh - tuh | Pah - tuh - tuh', { div: 3 }),
+    // the flutes: tonguing (T, D, K: single and double), flutter-tongue (R), hummed voice (CAPS), overblown notes (!)
+    PH('Single Tongue', 'Tuh . tuh . | Tuh tuh tuh . | Tuh . tuh tuh | Tuh ~ ~ ~', { div: 4, for: 'air' }),
+    PH('Double Tongue Run', 'Tuh - kuh - tuh - kuh | Tuh - kuh - tuh - kuh | Tuh - kuh - TUH | ~', { div: 4, for: 'air' }),
+    PH('Flutter Call', 'rrr ~ | Tuh tuh | rrr - Tuh | TOO!', { div: 2, for: 'air' }),
+    PH('Breath Bloom', 'hoo ~~~ | ~ | huh* . | Too ~', { div: 2, for: 'air' }),
+    PH('Hummed Phrase', 'Too ~ | HOO ~ | Tuh tuh | HOO(+5th) ~', { div: 2, for: 'air' }),
+    PH('Overtone Steps', 'Too | Too! | Duh ~ | TOO!', { div: 1, for: 'air' })
+  ];
+  const BP_DEF_TEXT = PHRASES[0].text;
+  Object.assign(DEF, { mouth: false, mName: 'Didj-Speak Groove', mText: BP_DEF_TEXT, mMode: 'beats', mDiv: 3, human: 0.4 });
 /*}F*/  const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
@@ -106,9 +138,10 @@
 /*F{*//*BA*/
     d('air', 0.5, 0, 1); d('overblow', 0.5, 0, 1); d('vibrato', 0.2, 0, 1); d('vowel', 0.35, 0, 1); d('growl', 0, 0, 1); d('tonic', -1, -1, 11); q.tonic = Math.round(q.tonic); q.snap = !!q.snap;
 /*}F*//*F{*//*BM*/
-    q.mouth = !!q.mouth; q.mDiv = [2, 3, 4, 6].indexOf(+q.mDiv) >= 0 ? +q.mDiv : 4; d('mLen', 16, 1, 16); q.mLen = Math.round(q.mLen);
-    q.mPat = Array.from({ length: 16 }, (_, i) => { const c = Math.round(+((q.mPat || [])[i]) || 0); return c >= 0 && c < 72 ? c : 0; });
-    if (typeof q.mName !== 'string') q.mName = 'Custom';
+    q.mouth = !!q.mouth; if (typeof q.mText !== 'string') q.mText = BP_DEF_TEXT; q.mText = q.mText.slice(0, 600); if (q.mMode !== 'steps') q.mMode = 'beats';
+    q.mDiv = [1, 2, 3, 4, 6, 8, 12].indexOf(+q.mDiv) >= 0 ? +q.mDiv : 2; d('human', 0.4, 0, 1); if (typeof q.mName !== 'string') q.mName = 'Custom';
+    // the phrase, read: what the engine plays (the plugin reads these from the patch too)
+    { const r = DSP.RECore.parsePhrase(q.mText, q.mMode, q.mDiv); Object.assign(q, { mPos: r.pos, mDur: r.dur, mCode: r.code, mVel: r.vel, mGl: r.gl, mVox: r.vox, mBend: r.bend, mCycle: r.cycle }); }
 /*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -124,7 +157,7 @@
 /*F{*//*BA*/
   PKEYS.push('air', 'overblow', 'vibrato', 'vowel', 'growl', 'snap', 'tonic');
 /*}F*//*F{*//*BM*/
-  PKEYS.push('mouth', 'mDiv', 'mLen', 'mPat', 'bpm');
+  PKEYS.push('mouth', 'human', 'bpm', 'mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle');
 /*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
@@ -195,7 +228,7 @@
 /*F{*//*BA*/
     isBreath: (k) => BA.has(k), BREATH_GESTURES: ['blow', 'swell', 'sigh', 'pulse', 'cascade'],
 /*}F*//*F{*//*BM*/
-    MOUTHS,
+    PHRASES, parsePhrase: DSP.RECore.parsePhrase, BP: DSP.RECore.BP,
     // every SEQ step (the hooks see its gate): at a downbeat, the engine learns which beat it is, at that sample
     seqStep(engine, time) {
       if (!S.on || !S.mouth || !node || time === undefined) return;
@@ -229,11 +262,12 @@
         const g = Math.round(+lab.gesture);
         if (lab.gesture !== undefined && g !== S.gesture && DSP.EXCITES[g] && lab.excite === S.excite) lab.excite = DSP.EXCITES[g];
         Object.assign(S, sane(lab)); lab.gesture = S.gesture;
-        if (fresh) presetOn = S.on;
+/*F{*//*BM*/        if (lab.mText !== undefined || lab.mouth) ['mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle'].forEach((k) => { lab[k] = S[k]; });   // the read phrase travels with the patch (the plugin plays it)
+/*}F*/        if (fresh) presetOn = S.on;
       } else if (fresh && presetOn) { S.on = false; presetOn = false; }
       else if (fresh && S.on) st.elementsLab = clone(S);   // on by hand, kept: this patch (and a project or preset saved from it) carries it
 /*F{*//*BM*/
-      S.bpm = Math.max(20, Math.min(400, +(st.seq && st.seq.bpm) || 120));   // the rhythmic mouth runs at the SEQ's tempo
+      S.bpm = Math.max(20, Math.min(400, +(st.seq && st.seq.bpm) || 120));   // the phrases run at the SEQ's tempo
 /*}F*/      if (S.on) ensureNode(engine);
       if (node) {
         route(engine); post({ type: 'params', p: params() });

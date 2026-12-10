@@ -4,7 +4,9 @@ const INST = ['naf', 'fujara', 'shakuhachi', 'didgeridoo', 'conch'], EX = ['blow
 let bad = 0, worst = 0, cases = 0;
 for (let k = 0; k < 90; k++) {
   const sr = [44100, 48000, 96000][k % 3], inst = INST[k % 5];
-  const p = { inst, excite: EX[Math.floor(r() * EX.length)], force: r(), rate: r(), octave: Math.floor(r() * 6) - 3, material: r(), decay: r(), position: r(), damp: r(), air: r(), overblow: r(), vibrato: r(), vowel: r(), growl: r(), snap: r() < 0.5, tonic: Math.floor(r() * 13) - 1, level: 1.5, pressDepth: 2 * r(), bendDepth: 2 * r(), cutoff: r(), reso: r(), mouth: r() < 0.6, mDiv: [2, 3, 4, 6][Math.floor(r() * 4)], mLen: 1 + Math.floor(r() * 16), mPat: Array.from({ length: 16 }, () => Math.floor(r() * 72)), bpm: 40 + r() * 200 };
+  const p = { inst, excite: EX[Math.floor(r() * EX.length)], force: r(), rate: r(), octave: Math.floor(r() * 6) - 3, material: r(), decay: r(), position: r(), damp: r(), air: r(), overblow: r(), vibrato: r(), vowel: r(), growl: r(), snap: r() < 0.5, tonic: Math.floor(r() * 13) - 1, level: 1.5, pressDepth: 2 * r(), bendDepth: 2 * r(), cutoff: r(), reso: r(), mouth: r() < 0.6, human: r(), bpm: 40 + r() * 200 };
+  { const SY = ['tuh', 'KAH!', 'Duh', 'guh(40%)', 'BAH*', 'woo', 'YEE(+m3)', 'rrr', 'RRR(max)', '.', '~~~', 'pah', 'WEE(hi-Q)', 'goh*', 'Dith', 'dhu', 'aw', '[Silence]', 'YOH!(bend down)', 'WAH(FM)', 'UUU(long)'], beats = []; for (let b = 1 + Math.floor(r() * 6); b > 0; b--) { const w = []; for (let j = 1 + Math.floor(r() * 4); j > 0; j--) w.push(SY[Math.floor(r() * SY.length)]); beats.push(w.join(' ')); }
+    const ph = D.RECore.parsePhrase(beats.join(' | '), r() < 0.5 ? 'steps' : 'beats', [2, 3, 4][Math.floor(r() * 3)]); Object.assign(p, { mPos: ph.pos, mDur: ph.dur, mCode: ph.code, mVel: ph.vel, mGl: ph.gl, mVox: ph.vox, mBend: ph.bend, mCycle: ph.cycle }); }
   const c = new D.RECore(sr, 1 + k); c.setParams(p);
   const N = Math.round(3 * sr), B = 128, L = new Float32Array(B), R = new Float32Array(B); let pk = 0, nan = 0; const notes = [];
   for (let f = 0; f < N; f += B) {

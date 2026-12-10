@@ -61,12 +61,20 @@ Checks (tests/): `breath_tuning.js` (every instrument across its range within ~2
 `breath_fuzz.js` (90 random sessions at 44.1 / 48 / 96 kHz: no NaN, no hung voice), `page_breath.py` (trial 57 in Chrome:
 menu, panels, every preset sounds with its SPACE, SOLO sends Mosaic no notes, GESTURE lane 10, no console errors).
 
-## Rhythmic mouth (trial 58)
-`python3 ../build_trial58.py` builds `mosaic-formula-trial-58.html` from trial 57; removing its 16 BM blocks gives trial 57 byte for byte.
-The didgeridoo's MOUTH panel: a 16-step pattern at the SEQ tempo (8ths, 8th triplets, 16ths, 16th triplets; LEN 1..16), each
-step = vowel (oo oh ah eh ee) + voice syllable (dah gah bark) + tongue (stop, push), stored as one number: vowel + 6 x voice + 24 x tongue.
-Built-in patterns: Wah Wah, Oo Ee Ah, Diddly, Dingo Bark, Kookaburra, Gallop; 3 presets. Clock: the hooks see each SEQ step's gate;
-at a downbeat the engine gets `{ type: 'sync', beat, time }` (the beat from the SEQ's anchor and BPM), so the pattern sits on the SEQ
-grid; without the SEQ the pattern starts on the note. `RECore.idle(n)` keeps the clock running through silence.
-With MOUTH off the didgeridoo renders exactly as in trial 57 (the 91 breath cases, byte for byte). The RESONANT tab also gets the
-on-light (●) that WAVE and FORMULA have. Checks: `tests/mouth_features.js` (7), `page_breath.py` on trial 58.
+## Breath phrases (trial 59)
+
+The PHRASE panel (all five breath instruments) plays a spoken rhythm on the breath, in time with Mosaic's SEQ tempo. Three
+views of one phrase, kept in step: the phrase text in Didj-Speak, the chips (one per syllable, lit as it sounds), and a
+STROKE / VOWEL / EXTRA grid to click.
+
+- Strokes: T/D tongue, K/G throat, P/B lips, W/Y glides, R flutter (28 Hz). Vowels: OO OH AW UH AH EH IH EE (formants on the
+  didgeridoo's mouth filter; breath colour on the air instruments).
+- Modifiers: `*` breath (a sniff, then a push), `!` toot (up one register), ALL CAPS voice, lower case ghost, `~` hold,
+  `.` `_` rest, `[Silence]`; annotations `(40%)` `(+5th)` `(root)` `(bend up)` `(bend down)` `(hold)` `(hi-Q)` `(FM)` `(max)`.
+- RHYTHM: BEATS (`|` = a beat, its syllables shared out) or STEPS (each syllable a step of 1/STEP beat). HUMANIZE adds hashed,
+  repeatable timing and loudness drift (no random numbers: the browser and the plugin play the same take).
+- 33 library phrases (26 for the lip instruments, 7 for the air ones) and 10 phrase presets in the Elements category.
+
+`RECore.parsePhrase` reads the text once on the page; the engine gets arrays (positions, lengths, codes, loudness, glide, voice
+interval, bend) and allocates nothing. Checks: `tests/phrase_features.js`, `tests/breath_fuzz.js` (random phrases),
+`page59.py`. With PHRASE off, trial 59 renders bit-identical to trial 57.

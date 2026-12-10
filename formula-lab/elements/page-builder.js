@@ -153,47 +153,97 @@
     const setupPlay = playPanel(); setupPlay.classList.add('re-span');
     grid.append(setupPlay);
 /*F{*//*BM*/
-    // ---- MOUTH (didgeridoo): a step pattern of vowels, voice syllables and tongue accents at the SEQ's tempo
-    const [mth, mthH] = panel('re-mouth re-span', 'MOUTH', 'The mouth and voice on a step pattern at the SEQ tempo (locked to the SEQ when it plays; from the note when it does not). Click a cell to step through its choices, Shift-click to go back, Alt-click to clear it.');
+    // ---- PHRASE (every breath instrument): Didj-Speak. Type it, pick one, or edit it on the grid; the mChips show what it reads
+    const [mth, mthH] = panel('re-mouth re-span', 'PHRASE', 'Articulate the breath like drum bols, at the SEQ tempo (locked to the SEQ while it plays; from the note when it does not).');
     const mr0 = row('re-mouthrow');
-    addSwitch(mr0, { path: 'elementsLab.mouth', label: 'MOUTH' });
-    mr0.append(lab('PATTERN'));
-    const mSel = el('select', 're-msel'); [...Object.keys(E.MOUTHS), 'Custom'].forEach((k) => { const o = el('option', '', k.toUpperCase()); o.value = k; mSel.append(o); });
-    mSel.addEventListener('change', () => { const m = E.MOUTHS[mSel.value]; put(m ? { mouth: true, mName: mSel.value, mDiv: m.div, mLen: m.len, mPat: m.pat.slice() } : { mName: 'Custom' }); });
-    mr0.append(mSel, lab('STEP')); tip(segs(mr0, 'elementsLab.mDiv', [[2, '8THS'], [3, '8T'], [4, '16THS'], [6, '16T']]), 'How long a step is, at the SEQ tempo.');
-    mr0.append(lab('LEN')); addSelect(mr0, { path: 'elementsLab.mLen', numeric: true, options: Array.from({ length: 16 }, (_, i) => [i + 1, String(i + 1)]) });
-    const ROWS = [['VOWEL', ['·', 'OO', 'OH', 'AH', 'EH', 'EE'], 1, 6], ['VOICE', ['·', 'DAH', 'GAH', 'BARK'], 6, 4], ['TONGUE', ['·', 'STOP', 'PUSH'], 24, 3]];
-    const mGrid = el('div', 're-mgrid'); const cells = [];
-    ROWS.forEach(([name, names, unit, count], r) => {
-      mGrid.append(el('span', 're-lab re-mname', name));
-      for (let i = 0; i < 16; i++) {
-        const b = el('button', 're-mcell', '·'); b.type = 'button'; b.dataset.r = r; b.dataset.i = i;
-        b.addEventListener('click', (e) => {
-          const L = L0(), pat = (L.mPat || E.DEF.mPat).slice(), c = pat[i] || 0, cur = Math.floor(c / unit) % count;
-          const nx = e.altKey ? 0 : (cur + (e.shiftKey ? count - 1 : 1)) % count;
-          pat[i] = c - cur * unit + nx * unit; put({ mPat: pat, mName: 'Custom', mouth: true });
-        });
-        mGrid.append(b); cells.push([b, r, i, names, unit, count]);
-      }
-    });
-    mth.append(mr0, mGrid);
+    addSwitch(mr0, { path: 'elementsLab.mouth', label: 'PHRASE' }); tip(mr0.lastElementChild, 'On: the phrase articulates every note.');
+    const mSel = el('select', 're-msel'); mr0.append(mSel);
+    mSel.addEventListener('change', () => { const f = E.PHRASES.find((x) => x.name === mSel.value); if (f) put({ mouth: true, mName: f.name, mText: f.text, mMode: f.mode, mDiv: f.div }); });
+    mr0.append(lab('RHYTHM')); tip(segs(mr0, 'elementsLab.mMode', [['beats', 'BEATS'], ['steps', 'STEPS']]), 'BEATS: each | group fills a beat (2 = 8ths, 3 = triplets, 4 = 16ths). STEPS: every syllable is one STEP; | only groups them (3 + 2 + 2 = a 7-step cycle that turns against 4/4).');
+    mr0.append(lab('STEP')); tip(segs(mr0, 'elementsLab.mDiv', [[1, '1/4'], [2, '1/8'], [3, '1/8T'], [4, '1/16'], [6, '1/16T'], [8, '1/32']]), 'STEPS: how long a step is. BEATS: the grid below.');
+    const hBox = el('div', 're-hum'); mr0.append(hBox);
+    { const n = addKnob(hBox, { path: 'elementsLab.human', label: 'HUMANIZE', min: 0, max: 1, def: 0.4, format: (v) => Math.round(v * 100) + '%' }); if (n) n.title = 'Each syllable a little late and a little louder or softer, never the same twice (but the same every render).'; }
+    const mIn = el('input', 're-mtext'); mIn.type = 'text'; mIn.spellcheck = false; mIn.setAttribute('aria-label', 'Phrase');
+    let mTimer = 0; const commit = () => { clearTimeout(mTimer); const L = L0(); if (mIn.value !== L.mText) put({ mText: mIn.value, mName: 'Custom', mouth: true }); };
+    mIn.addEventListener('input', () => { clearTimeout(mTimer); mTimer = setTimeout(commit, 450); }); mIn.addEventListener('change', commit); mIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') commit(); });
+    const KEY = el('div', 're-mkey');
+    KEY.innerHTML = '<b>T D</b> tongue · <b>K G</b> throat · <b>P B</b> cheek pop · <b>W Y</b> glide · <b>R</b> roll · vowels <b>oo oh aw uh ah eh ih ee</b> · <b>CAPS</b> voice · <b>!</b> toot · <b>*</b> breath · lower case = ghost · <b>|</b> beat · <b>.</b> rest · <b>~</b> hold · <b>[Silence]</b> · <b>(root) (+m3) (+5th)</b> voice · <b>(bend up) (hi-Q) (FM) (max) (50%)</b>';
+    KEY.title = 'Didj-Speak: a syllable is a stroke, then its vowel. Tuh = T + uh, Dith = D + ih, dhu = D + oo, BUK = B + oo (voiced). ALL CAPITALS are sung (Tuh is just a word). Loudness: lower case 55 % (a ghost note), Title or CAPS 85 %, with * or ! 95 %, or set it: guh(40%). ~~~ holds the last syllable and makes the next one glide in slowly.';
+    const mChips = el('div', 're-mchips');
+    const gNote = el('div', 're-mnote');
+    const ROWS = [['STROKE', ['·', 'T', 'D', 'K', 'G', 'P', 'B', 'W', 'Y', 'R']], ['VOWEL', ['·', 'OO', 'OH', 'AW', 'UH', 'AH', 'EH', 'IH', 'EE']], ['EXTRA', ['·', 'VOICE', 'TOOT', 'BREATH', 'V+!', 'V+*', 'SIL']]];
+    const mGrid = el('div', 're-mgrid');
+    mth.append(mr0, mIn, KEY, mChips, gNote, mGrid);
     grid.insertBefore(mth, setupPlay);
+    // a syllable back to text (its annotations kept); the grid's columns back to a phrase
+    const tokOf = (q) => {
+      if (q.silence) return '[Silence]';
+      let w = ['', 't', 'd', 'k', 'g', 'p', 'b', 'w', 'y', 'rrr'][q.st] + (q.st === 9 && !q.vo ? '' : ['', 'oo', 'oh', 'aw', 'uh', 'ah', 'eh', 'ih', 'ee'][q.vo]);
+      if (!w) w = 'uh';
+      w = q.voice ? w.toUpperCase() : q.vel <= 0.6 ? w : w[0].toUpperCase() + w.slice(1);
+      return w + (q.toot ? '!' : '') + (q.breath ? '*' : '') + (q.ann || []).filter((a) => !/^\d+%$/.test(a) || q.vel !== 0.55).map((a) => '(' + a.replace(/_/g, ' ') + ')').join('');
+    };
+    let gView = null;   // { div, cols, cells: [syllable or null or 'hold'] } of the phrase now
+    const viewOf = (L) => {
+      const r = E.parsePhrase(L.mText, L.mMode, L.mDiv), div = L.mMode === 'steps' ? L.mDiv : L.mDiv, cols = Math.round(r.cycle * div);
+      const cells = Array(Math.max(0, cols)).fill(null); let fits = cols <= 32 && Math.abs(r.cycle * div - cols) < 1e-6;
+      r.syl.forEach((q) => { const c = q.pos * div, ci = Math.round(c); if (Math.abs(c - ci) > 1e-6 || Math.abs(q.dur * div - Math.round(q.dur * div)) > 1e-6) fits = false;
+        if (ci < cells.length) { cells[ci] = q; for (let k = 1; k < Math.round(q.dur * div) && ci + k < cells.length; k++) cells[ci + k] = 'hold'; } });
+      return { r, div, cols, cells, fits };
+    };
+    const toText = (V, L) => {
+      // BEATS: one group per beat of div cells; STEPS: the phrase's own groups (one cell per syllable slot)
+      const tk = V.cells.map((c) => (c === 'hold' ? '~' : c ? tokOf(c) : '.'));
+      if (L.mMode === 'beats') { const g = []; for (let i = 0; i < tk.length; i += V.div) g.push(tk.slice(i, i + V.div).join(' - ')); return g.join(' | '); }
+      const sizes = String(L.mText).split('|').map((b) => b.replace(/\([^)]*\)/g, 'x').replace(/[-,]/g, ' ').trim().split(/\s+/).filter(Boolean).length), g = []; let i = 0;
+      sizes.forEach((n) => { g.push(tk.slice(i, i + n).join(' - ')); i += n; }); if (i < tk.length) g.push(tk.slice(i).join(' - ')); return g.filter(Boolean).join(' | ');
+    };
+    const editCell = (col, row, back, clear) => {
+      const L = L0(), V = viewOf(L); if (!V.cols || V.cols > 32) return;
+      let q = V.cells[col]; if (q === 'hold' || !q) q = { st: 0, vo: 4, voice: false, toot: false, breath: false, silence: false, vel: 0.85, ann: [] }; else q = Object.assign({}, q, { ann: (q.ann || []).slice() });
+      const n = ROWS[row][1].length, step = (x) => (clear ? 0 : (x + (back ? n - 1 : 1)) % n);
+      if (row === 0) q.st = step(q.st);
+      else if (row === 1) q.vo = step(q.vo);
+      else { const cur = q.silence ? 6 : q.voice && q.toot ? 4 : q.voice && q.breath ? 5 : q.voice ? 1 : q.toot ? 2 : q.breath ? 3 : 0, nx = step(cur);
+        q.silence = nx === 6; q.voice = nx === 1 || nx === 4 || nx === 5; q.toot = nx === 2 || nx === 4; q.breath = nx === 3 || nx === 5; }
+      const empty = !q.st && !q.vo && !q.voice && !q.toot && !q.breath && !q.silence;
+      V.cells[col] = empty ? null : q;
+      put({ mText: toText(V, L), mName: 'Custom', mouth: true });
+    };
+    let lastText = null, chipEls = [], cellEls = [];
     widgets.push({ path: 'elementsLab', paint: () => {
-      const L = L0(); mth.style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (L.inst !== 'didgeridoo') return;
-      mSel.value = E.MOUTHS[L.mName] ? L.mName : 'Custom';
-      const pat = L.mPat || E.DEF.mPat, len = L.mLen || 16;
-      cells.forEach(([b, r, i, names, unit, count]) => { const v = Math.floor((pat[i] || 0) / unit) % count; b.textContent = names[v]; b.classList.toggle('on', v > 0); b.classList.toggle('off', i >= len); });
+      const L = L0(); const blown = E.isBreath(L.inst); mth.style.display = blown ? '' : 'none'; if (!blown) return;
+      const fam = L.inst === 'didgeridoo' || L.inst === 'conch' ? 'lip' : 'air';
+      const want = E.PHRASES.filter((f) => f.for === fam || f.for === 'all').map((f) => f.name).join('|');
+      if (mSel.dataset.fam !== want) { mSel.dataset.fam = want; mSel.innerHTML = ''; [...E.PHRASES.filter((f) => f.for === fam || f.for === 'all').map((f) => f.name), 'Custom'].forEach((k) => { const o = el('option', '', k.toUpperCase()); o.value = k; mSel.append(o); }); }
+      mSel.value = E.PHRASES.some((f) => f.name === L.mName) ? L.mName : 'Custom';
+      if (document.activeElement !== mIn && mIn.value !== L.mText) mIn.value = L.mText || '';
       mthH.classList.toggle('on', !!L.mouth);
+      if (lastText === L.mText + L.mMode + L.mDiv) return; lastText = L.mText + L.mMode + L.mDiv;
+      const V = viewOf(L), S = E.BP.STROKES, W = E.BP.VOWELS;
+      mChips.innerHTML = ''; chipEls = V.r.syl.map((q) => { const c = el('span', 're-mchip' + (q.voice ? ' v' : '') + (q.toot ? ' t' : '') + (q.breath ? ' b' : '') + (q.silence ? ' s' : '') + (q.vel <= 0.6 ? ' g' : ''), '');
+        c.append(el('b', '', q.text.replace(/_/g, ' ')), el('small', '', q.silence ? 'SILENCE' : [S[q.st] || '–', W[q.vo] || '–'].join(' ') + (q.voice ? ' · VOICE' : '') + (q.toot ? ' · TOOT' : '') + (q.breath ? ' · BREATH' : '') + ' · ' + Math.round(q.vel * 100) + '%'));
+        c.dataset.pos = q.pos; c.dataset.dur = q.dur; mChips.append(c); return c; });
+      gNote.textContent = !V.cols ? '' : V.cols > 32 ? 'Too long for the grid (' + V.cols + ' steps): edit the text.' : V.fits ? '' : 'This phrase is off the grid at this STEP: editing a cell re-times it to the grid.';
+      mGrid.innerHTML = ''; cellEls = []; mGrid.style.setProperty('--n', Math.max(1, Math.min(32, V.cols)));
+      if (V.cols && V.cols <= 32) ROWS.forEach(([name, names], ri) => {
+        mGrid.append(el('span', 're-lab re-mname', name));
+        for (let i = 0; i < V.cols; i++) {
+          const q = V.cells[i], val = !q || q === 'hold' ? 0 : ri === 0 ? q.st : ri === 1 ? q.vo : q.silence ? 6 : q.voice && q.toot ? 4 : q.voice && q.breath ? 5 : q.voice ? 1 : q.toot ? 2 : q.breath ? 3 : 0;
+          const b = el('button', 're-mcell' + (val ? ' on' : '') + (q === 'hold' ? ' hold' : '') + (i % V.div === 0 && L.mMode === 'beats' ? ' beat' : ''), q === 'hold' ? '~' : names[val]); b.type = 'button';
+          b.title = name + ' · step ' + (i + 1) + ' — click: next, Shift-click: back, Alt-click: clear';
+          b.addEventListener('click', (e) => editCell(i, ri, e.shiftKey, e.altKey)); mGrid.append(b); cellEls.push([b, i]);
+        }
+      });
     } });
-    // the playhead: from the SEQ's last downbeat while it plays, else from the last key
+    // the playhead: the syllable sounding (from the SEQ's last downbeat while it plays, else from the last key)
     (function head() {
-      requestAnimationFrame(head); if (!mth.offsetParent) return; const L = L0(); let at = -1;
-      if (L.mouth && engine && engine.ctx) {
-        const bpm = Math.max(20, +(state.seq && state.seq.bpm) || 120), div = L.mDiv || 4, len = L.mLen || 16;
-        const beat = E.syncAt && performance.now() - E.syncAt < 1500 ? E.syncBeat + (engine.ctx.currentTime - E.syncTime) * bpm / 60 : (E.live.down ? (performance.now() - E.live.down) / 1000 * bpm / 60 : -1);
-        if (beat >= 0) at = ((Math.floor(beat * div) % len) + len) % len;
-      }
-      cells.forEach(([b, , i]) => b.classList.toggle('now', i === at));
+      requestAnimationFrame(head); if (!mth.offsetParent) return; const L = L0(); let beat = -1;
+      if (L.mouth && engine && engine.ctx) { const bpm = Math.max(20, +(state.seq && state.seq.bpm) || 120);
+        beat = E.syncAt && performance.now() - E.syncAt < 1500 ? E.syncBeat + (engine.ctx.currentTime - E.syncTime) * bpm / 60 : (E.live.down ? (performance.now() - E.live.down) / 1000 * bpm / 60 : -1); }
+      const cyc = (L.mCycle || 1), c = beat >= 0 ? beat - Math.floor(beat / cyc) * cyc : -1;
+      chipEls.forEach((x) => { const p = +x.dataset.pos, d = +x.dataset.dur; x.classList.toggle('now', c >= p && c < p + d); });
+      const div = L.mDiv || 2; cellEls.forEach(([b, i]) => b.classList.toggle('now', c >= 0 && Math.floor(c * div) === i));
     })();
 /*}F*/    pageNode.append(grid);
     const engIv = setInterval(() => { if (eng2.firstChild) { clearInterval(engIv); return; } if (window.__engRow) { try { eng2.append(window.__engRow()); E.paintRows(); } catch (e) { /* not yet */ } } }, 400);

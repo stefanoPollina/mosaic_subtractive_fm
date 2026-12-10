@@ -1,4 +1,6 @@
-"""Trial 58 = trial 57 + the didgeridoo's RHYTHMIC MOUTH: its mouth and voice on a step pattern at Mosaic's SEQ tempo.
+"""SUPERSEDED by build_trial59.py (the BM sources now build trial 59; this script built the trial-58 file from them).
+
+Trial 58 = trial 57 + the didgeridoo's RHYTHMIC MOUTH: its mouth and voice on a step pattern at Mosaic's SEQ tempo.
 
 MOUTH (RESONANT page, didgeridoo): ON, a pattern (Wah Wah, Oo Ee Ah, Diddly, Dingo Bark, Kookaburra, Gallop, or your own), STEP
 (8ths, 8th triplets, 16ths, 16th triplets), LEN (1..16) and a 16-step grid with three rows: VOWEL (oo oh ah eh ee), VOICE (dah gah
