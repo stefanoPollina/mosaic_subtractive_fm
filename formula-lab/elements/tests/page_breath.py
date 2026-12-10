@@ -32,11 +32,11 @@ with sync_playwright() as p:
         ok(2 <= len(chips) <= 3, f'{inst}: preset chips {chips}')
         for i, c in enumerate(chips):
             pg.evaluate("(i) => document.querySelectorAll('.re-chip')[i].click()", i); time.sleep(1.0)
-            st = pg.evaluate("() => ({ on: window.MosaicElements.S.on, inst: window.MosaicElements.S.inst, space: window.MosaicElements.S.space, wet: (JSON.parse(localStorage.getItem('continuum-mosaic-last-state-v2') || '{}').fx || {}).reverbWet, sp: window.MosaicElements.SPACES[window.MosaicElements.S.space].fx.reverbWet })")
+            st = pg.evaluate("() => ({ ex: window.MosaicElements.S.excite, on: window.MosaicElements.S.on, inst: window.MosaicElements.S.inst, space: window.MosaicElements.S.space, wet: (JSON.parse(localStorage.getItem('continuum-mosaic-last-state-v2') || '{}').fx || {}).reverbWet, sp: window.MosaicElements.SPACES[window.MosaicElements.S.space].fx.reverbWet })")
             pg.evaluate('() => window.__re.peak = 0'); base = pg.evaluate('() => window.__re.mosaicOn')
             pg.keyboard.down('KeyF'); time.sleep(1.6); pg.keyboard.up('KeyF'); time.sleep(0.4)
             pk = pg.evaluate('() => window.__re.peak'); mo = pg.evaluate('() => window.__re.mosaicOn') - base
-            ok(st['on'] and st['inst'] == inst and st['wet'] == st['sp'] and 0.02 < pk < 1.01 and mo == 0, f'  {c:22s} space {st["space"]:10s} peak {pk:.3f} (Mosaic notes {mo})')
+            ok(st['ex'] in ('blow', 'swell', 'sigh', 'pulse', 'cascade') and st['on'] and st['inst'] == inst and st['wet'] == st['sp'] and 0.02 < pk < 1.01 and mo == 0, f'  {c:22s} {st["ex"]:8s} space {st["space"]:10s} peak {pk:.3f} (Mosaic notes {mo})')
         pg.screenshot(path=f'page57_{inst}.png')
     # back to a struck instrument: struck gestures and MALLET return, BREATH hides, and it still sounds
     pg.select_option('.re-inst select', 'bowl'); time.sleep(0.6)

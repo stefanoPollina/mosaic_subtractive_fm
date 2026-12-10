@@ -4,6 +4,7 @@
   const P = (name, lab, space) => preset(name, (s) => {
     s.category = 'Elements';
     s.elementsLab = Object.assign(JSON.parse(JSON.stringify(E.DEF)), E.INSTRUMENTS[lab.inst].defaults, { mallet: 'auto' }, lab, { on: true, space });
+    s.elementsLab.gesture = window.ResonantElementsDSP.EXCITES.indexOf(s.elementsLab.excite);   // the GESTURE lane's value for its gesture (a stale 0 would turn it into STRIKE)
     Object.assign(s.fx, E.SPACES[space].fx);
   });
   return [
