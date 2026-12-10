@@ -171,7 +171,9 @@
     // the WATER waver's two phasors (0.7 and 1.9 Hz), stepped every 32 samples
     this.w1c = Math.cos(TAU * 0.7 * 32 / sr); this.w1s = Math.sin(TAU * 0.7 * 32 / sr);
     this.w2c = Math.cos(TAU * 1.9 * 32 / sr); this.w2s = Math.sin(TAU * 1.9 * 32 / sr);
-  }
+/*F{*//*BA*/    Object.assign(this.p, BA_DEF); this.baIds = new Array(16).fill(null); this.baNotes = new Int32Array(16); this.baInst = new Array(16).fill(null); this.baN = 0;
+    for (const v of this.voices) { v.ba = false; v.bb = new Float64Array(BA_LEN(sr)); v.jb = new Float64Array(BA_LEN(sr)); }
+/*}F*/  }
   RECore.INSTRUMENTS = INSTRUMENTS; RECore.EXCITES = EXCITES; RECore.HOLDS = HOLDS; RECore.HOLD_AUTO = HOLD_AUTO; RECore.MALLETS = MALLET_NAMES; RECore.DEFAULT_PARAMS = DEFAULT_PARAMS;
 
   // pressure 0..1 and pitch bend -1..1, from the mod wheel / aftertouch and the bend wheel
@@ -541,7 +543,322 @@
     if ((!exciting && energy < 3e-5) || (v.fade > 0 && v.gainNow < 1e-3)) { v.active = false; v.fade = 0; }
   };
 
-  /* ---------------- AudioWorklet ---------------- */
+/*F{*//*BA*/
+  /* ---------------- BREATH & AIR (trial 57): two more cores, inside this engine ----------------
+     air  an air jet over a waveguide bore: Native American flute, fujara, shakuhachi
+          The jet: the returning wave, delayed by the jet's travel time, through a cubic that clamps at +-2/3 (no corner), times
+          the breath. Which register sounds is chosen by the breath with hysteresis (the jet delay is set to that register's
+          half period, so the jet feeds it in phase); the bore stays the fingering's length, so overblown notes are its harmonics.
+     lip  a lip reed (a mass-spring resonator, the Bernoulli flow solved exactly against the bore each sample) into a bore that
+          inverts at the bell: didgeridoo (vocal-tract vowel formants, growl, circular-breath pulse), conch (a few bell resonances)
+     Tuning: the bore delay is the period minus the reflection filter's phase delay at the sounding frequency; what the jet and
+     the lips still pull is taken out slowly by a period tracker (as a player lips a note in tune).
+     Breath: velocity and FORCE set it, mod wheel / aftertouch / CC2 push it (the larger wins), and the gestures shape it:
+     BLOW (steady, tongued), SWELL, SIGH, PULSE (circular breathing on the didgeridoo), CASCADE (the fujara's rozfuk).
+     Pitch bend: half-holing (with SNAP, towards the next hole of the minor pentatonic), meri on the shakuhachi.
+     Arithmetic: only + - * / sqrt floor and comparisons, with this file's own sine, exp and atan, so the C++ matches exactly.
+     All coefficients come from the sample rate; buffers are made once (the constructor); states below 1e-15 are flushed. */
+  const BA_PI = 3.141592653589793, BA_TAU = 6.283185307179586, BA_HPI = 1.5707963267948966, BA_LN2 = 0.6931471805599453;
+  function baSin(x) {
+    const k = Math.floor(x / BA_TAU + 0.5); let r = x - k * BA_TAU;
+    if (r > BA_HPI) r = BA_PI - r; else if (r < -BA_HPI) r = -BA_PI - r;
+    const z = r * r;
+    return r * (1 + z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 + z * (-1 / 39916800 + z * (1 / 6227020800 + z * (-1 / 1307674368000))))))));
+  }
+  const baCos = (x) => baSin(x + BA_HPI);
+  function baExp(x) {
+    if (x < -700) return 0; if (x > 700) x = 700;
+    const k = Math.floor(x / BA_LN2 + 0.5), r = x - k * BA_LN2;
+    let p = 1; for (let i = 14; i >= 1; i--) p = 1 + r * p / i;
+    if (k > 0) for (let i = 0; i < k; i++) p *= 2; else for (let i = 0; i < -k; i++) p *= 0.5;
+    return p;
+  }
+  const baExp2 = (y) => baExp(y * BA_LN2);
+  function baAtan(x) {
+    const neg = x < 0; if (neg) x = -x; const inv = x > 1; if (inv) x = 1 / x;
+    x = x / (1 + Math.sqrt(1 + x * x)); x = x / (1 + Math.sqrt(1 + x * x));
+    const z = x * x; let p = 1 / 23; for (let i = 21; i >= 1; i -= 2) p = 1 / i - z * p;
+    const r = 4 * x * p; const a = inv ? BA_HPI - r : r; return neg ? -a : a;
+  }
+  const baTan = (x) => baSin(x) / baCos(x);
+  // the jet: a cubic that clamps at +-2/3 where its slope reaches zero (continuous, no corner)
+  const baJet = (x) => (x >= 1 ? 2 / 3 : x <= -1 ? -2 / 3 : x - x * x * x / 3);
+  // phase delay in samples of y += a (x - y) at w (radians per sample)
+  const baLpDelay = (a, w) => baAtan((1 - a) * baSin(w) / (1 - (1 - a) * baCos(w))) / w;
+  // 4-point Lagrange read of x[n - d] (w: the index of x[n]; d >= 2)
+  function baRead(buf, L, w, d) {
+    const pos = w - d, i = Math.floor(pos), t = pos - i;
+    let i0 = i - 1; if (i0 < 0) i0 += L; let i1 = i0 + 1; if (i1 >= L) i1 -= L; let i2 = i1 + 1; if (i2 >= L) i2 -= L; let i3 = i2 + 1; if (i3 >= L) i3 -= L;
+    const tm1 = t - 1, tm2 = t - 2, tp1 = t + 1;
+    return -t * tm1 * tm2 / 6 * buf[i0] + tp1 * tm1 * tm2 / 2 * buf[i1] - tp1 * t * tm2 / 2 * buf[i2] + tp1 * t * tm1 / 6 * buf[i3];
+  }
+  const BA_LEN = (sr) => Math.ceil(sr / 12) + 8;   // the longest bore: 12 Hz
+  const BA_PENTA = [0, 3, 5, 7, 10, 12];           // minor pentatonic (the flutes' own holes)
+  const baDeg = (j) => 12 * Math.floor(j / 5) + BA_PENTA[((j % 5) + 5) % 5];   // the j-th hole above the tonic, in semitones
+  const baZ = (x) => (x < 1e-15 && x > -1e-15 ? 0 : x);   // denormal guard
+  // didgeridoo mouth: vowel formants F1, F2 (Hz) for u o a e i (VOWEL 0..1 slides through them)
+  const BA_VOWELS = [[320, 800], [500, 1000], [750, 1250], [500, 1800], [300, 2300]];
+  const BA_EXCITES = ['blow', 'swell', 'sigh', 'pulse', 'cascade'];
+  // the older gestures on a breath instrument, and the breath gestures on a struck one
+  const BA_FROM_OLD = { strike: 'blow', flam: 'blow', roll: 'pulse', rub: 'swell', scrape: 'blow', breathe: 'sigh' };
+  const BA_TO_OLD = { blow: 'strike', swell: 'rub', sigh: 'breathe', pulse: 'roll', cascade: 'roll' };
+  const BA_HARM = (n, odd) => { const m = []; for (let k = 1; k <= n; k++) m.push([odd ? 2 * k - 1 : k, 1 / k, 1, 0, 0]); return m; };
+  const BA_BASE = { gain: 1, width: 0, sizeSemis: 0, sizeDecay: 0, t1: 4, slope: [1, 1], stretch: 0, contact: [0.001, 0.001], strikeNoise: 0, mallet: 'hand',
+    rub: { attack: 0.05, release: 0.2, rot: 0, rotDepth: 0, lp: 3000, tilt: 0, gain: 1 }, breathe: { attack: 0.3, release: 0.3, period: 4, depth: 0.5, lp: 3000, tilt: 0, gain: 1, air: 0 }, scrape: { gain: 1 } };
+  /* ba: kind air / lip; keyReg: the register that sounds the key (the fujara plays on harmonics 2..8 of a long bore: key = 4th);
+     regs [lowest, highest] and up: the breath each register needs to jump to the next (down again at 0.82 x: hysteresis);
+     lp: the open end's reflection low-pass (Hz, at MATERIAL 0.5); g: the round trip's loss (DECAY 0.5); K: jet gain; ke: the end
+     reflection back into the bore; noise: turbulence in the jet; air: breath noise heard; chiff: the tongued onset; out: level */
+  const BA_INST = {
+    naf: Object.assign({}, BA_BASE, { name: 'Native American Flute', core: 'air', transpose: 12, gain: 5.1, groups: [{ base: 'note', modes: BA_HARM(6) }],
+      ba: { kind: 'air', bell: [], mouth: 0, keyReg: 1, regs: [1, 2], up: [0.97], lp: 3400, g: 0.975, K: 3.5, ke: 0.5, noise: 0.05, air: 0.018, airLp: 3500, chiff: 0.35, out: 0.55, tonic: 9, pull: 0.004 },
+      defaults: { excite: 'blow', force: 0.5, size: 0.5, material: 0.45, decay: 0.5, position: 0.6, air: 0.4, overblow: 0.5, vibrato: 0.3, snap: 0 } }),
+    fujara: Object.assign({}, BA_BASE, { name: 'Fujara', core: 'air', transpose: 12, gain: 5.3, groups: [{ base: 'note', mul: 0.25, modes: BA_HARM(8) }],
+      ba: { kind: 'air', bell: [], mouth: 0, keyReg: 4, regs: [2, 8], up: [0.17, 0.3, 0.62, 0.8, 1.0, 1.25], lp: 5200, g: 0.99, K: 3.5, ke: 0.5, noise: 0.07, air: 0.03, airLp: 2500, chiff: 0.25, out: 0.5, tonic: 7, pull: 0 },
+      defaults: { excite: 'cascade', force: 0.45, size: 0.5, material: 0.5, decay: 0.55, position: 0.55, air: 0.5, overblow: 0.5, vibrato: 0.15, snap: 0 } }),
+    shakuhachi: Object.assign({}, BA_BASE, { name: 'Shakuhachi', core: 'air', transpose: 12, gain: 5.3, groups: [{ base: 'note', modes: BA_HARM(6) }],
+      ba: { kind: 'air', bell: [], mouth: 0, keyReg: 1, regs: [1, 3], up: [0.82, 1.18], lp: 2600, g: 0.97, K: 3.2, ke: 0.5, noise: 0.16, air: 0.07, airLp: 4500, chiff: 0.5, out: 0.55, tonic: 2, meri: 1, pull: 0.004 },
+      defaults: { excite: 'blow', force: 0.5, size: 0.5, material: 0.5, decay: 0.5, position: 0.62, air: 0.7, overblow: 0.5, vibrato: 0.2, snap: 0 } }),
+    didgeridoo: Object.assign({}, BA_BASE, { name: 'Didgeridoo', core: 'lip', transpose: 0, gain: 16, groups: [{ base: 'note', modes: BA_HARM(6, true) }],
+      ba: { kind: 'lip', keyReg: 1, regs: [1, 2], up: [0.92], lp: 1500, g: 0.93, lipR: 0.85, Q: 5, k: 0.3, Z: 2.5, h0: 0.05, pmax: 0.7, noise: 0.2, air: 0.01, airLp: 1200, chiff: 0, out: 0.6, mouth: 1, bell: [], pull: 0.07 },
+      defaults: { excite: 'pulse', force: 0.55, size: 0.5, material: 0.5, decay: 0.5, position: 0.5, air: 0.3, overblow: 0.5, vowel: 0.35, growl: 0, rate: 0.35 } }),
+    conch: Object.assign({}, BA_BASE, { name: 'Conch', core: 'lip', transpose: 12, gain: 4.2, groups: [{ base: 'note', modes: M([[1, 1, 1], [1.88, 0.5, 1], [2.79, 0.35, 1], [3.72, 0.2, 1]]) }],
+      ba: { kind: 'lip', keyReg: 1, regs: [1, 2], up: [1.0], lp: 1900, g: 0.92, lipR: 0.88, Q: 6, k: 0.3, Z: 1.2, h0: 0.05, pmax: 0.75, noise: 0.03, air: 0.01, airLp: 2000, chiff: 0, out: 0.6, mouth: 0, pull: 0.09,
+        bell: [[1.88, 0.5, 0.06], [2.79, 0.35, 0.05], [3.72, 0.25, 0.04]] },   // [ratio, level, ring seconds]
+      defaults: { excite: 'swell', force: 0.55, size: 0.5, material: 0.5, decay: 0.5, position: 0.5, air: 0.3, overblow: 0.5, vowel: 0, growl: 0 } })
+  };
+  Object.assign(INSTRUMENTS, BA_INST);
+  EXCITES.push(...BA_EXCITES);
+  Object.keys(BA_INST).forEach((k) => { HOLD_AUTO[k] = 'none'; });
+  const BA_DEF = { air: 0.5, overblow: 0.5, vibrato: 0.2, vowel: 0.35, growl: 0, snap: 0, tonic: -1 };   // tonic -1: the instrument's own
+
+  // ---- the breath cores in RECore (the struck cores' methods are wrapped, never changed: with no breath instrument playing they run as before)
+  RECore.prototype.baParams = function (p) {
+    const q = this.p;
+    q.air = clamp(num(p.air, q.air), 0, 1); q.overblow = clamp(num(p.overblow, q.overblow), 0, 1); q.vibrato = clamp(num(p.vibrato, q.vibrato), 0, 1);
+    q.vowel = clamp(num(p.vowel, q.vowel), 0, 1); q.growl = clamp(num(p.growl, q.growl), 0, 1);
+    if (p.snap !== undefined) q.snap = p.snap ? 1 : 0;
+    q.tonic = clamp(Math.round(num(p.tonic, q.tonic)), -1, 11);
+    // a breath gesture on a struck instrument plays its nearest struck gesture
+    if (!INSTRUMENTS[q.inst].ba && BA_TO_OLD[q.excite]) q.excite = BA_TO_OLD[q.excite];
+  };
+  // the key's pitch in semitones (with SNAP: the nearest hole of the minor pentatonic, ties to the lower)
+  RECore.prototype.baSemi = function (I, note, v) {
+    const P = this.p; let n = note; v.rel = -1;
+    if (P.snap) {
+      const t = P.tonic >= 0 ? P.tonic : I.ba.tonic || 0, rel = ((n - t) % 12 + 12) % 12; let best = 0, bd = 99;
+      for (let i = 0; i < BA_PENTA.length; i++) { const d = BA_PENTA[i] > rel ? BA_PENTA[i] - rel : rel - BA_PENTA[i]; if (d < bd) { bd = d; best = BA_PENTA[i]; } }
+      n = n - rel + best; v.rel = best === 12 ? 0 : best;
+    }
+    return n + I.transpose + 12 * this.p.octave;
+  };
+  RECore.prototype.baInit = function (v, I) {
+    const A = I.ba;
+    v.ba = true; v.n = 0; v.ng = 0; v.part = false; v.bb.fill(0); v.jb.fill(0); v.wi = 0; v.tick = 0; v.gT = 0;
+    v.started = false; v.held = false; v.B = 0; v.Bt = 0; v.lp = 0; v.reg = A.regs[0]; v.D = 0; v.J = 0; v.Dt = 2; v.Jt = 2;
+    v.nl = 0; v.chA = 0; v.y1 = 0; v.y2 = 0; v.pb = 0; v.rx = 0; v.dx = 0; v.dy = 0; v.fa1 = 0; v.fa2 = 0; v.fb1 = 0; v.fb2 = 0;
+    v.c1 = 0; v.c2 = 0; v.cPrev = 0; v.cLast = -1; v.cCnt = 0; v.cN = 0; v.cPer = 0; v.cf = A.pull; v.per0 = 100; v.vph = 0; v.gph = 0; v.pph = 0;
+    for (let k = 0; k < 4; k++) { v.re[k] = 0; v.im[k] = 0; v.c[k] = 0; v.s[k] = 0; }
+    v.vel = 0; v.tongue = 0; v.semi = 0; v.semiT = 0; v.rel = -1; v.fs = 440; v.Ts = 100; v.bias = 0; v.growl = 0; v.vw = 0; v.kick = 0; v.bpe = 0; v.bpd = 0;
+  };
+  RECore.prototype.baOn = function (id, note, vel) {
+    const P = this.p, I = INSTRUMENTS[P.inst], v01 = clamp(num(vel, 100) / 127, 0, 1);
+    // the keys held, newest last (mono: the newest sounds; letting it go falls back to the one under it)
+    let k = 0; for (let i = 0; i < this.baN; i++) if (this.baIds[i] !== id) { this.baIds[k] = this.baIds[i]; this.baNotes[k] = this.baNotes[i]; this.baInst[k] = this.baInst[i]; k++; }
+    this.baN = k;
+    if (this.baN >= 16) { for (let i = 1; i < 16; i++) { this.baIds[i - 1] = this.baIds[i]; this.baNotes[i - 1] = this.baNotes[i]; this.baInst[i - 1] = this.baInst[i]; } this.baN = 15; }
+    this.baIds[this.baN] = id; this.baNotes[this.baN] = note; this.baInst[this.baN] = P.inst; this.baN++;
+    let v = null; for (const x of this.voices) if (x.active && x.ba && !(x.fade > 0) && x.inst === P.inst) { v = x; break; }
+    const legato = !!v && v.held;   // a key while another is held: slurred (the breath goes on, the pitch glides)
+    if (!v) { v = this.alloc(); this.baInit(v, I); }
+    v.id = id; v.note = note; v.age = ++this.age; v.inst = P.inst; v.active = true; v.fade = 0; v.gainNow = 1; v.sustained = false;
+    v.excite = BA_FROM_OLD[P.excite] || P.excite;
+    v.semiT = this.baSemi(I, note, v);
+    if (!v.started) v.semi = v.semiT;
+    if (!legato) { v.vel = v01; v.gT = 0; v.tongue = 1; v.pph = 0; v.started = true; }
+    v.held = true;
+  };
+  RECore.prototype.baOff = function (id) {
+    let at = -1; for (let i = 0; i < this.baN; i++) if (this.baIds[i] === id) { at = i; break; }
+    if (at >= 0) { for (let i = at + 1; i < this.baN; i++) { this.baIds[i - 1] = this.baIds[i]; this.baNotes[i - 1] = this.baNotes[i]; this.baInst[i - 1] = this.baInst[i]; } this.baN--; this.baIds[this.baN] = null; this.baInst[this.baN] = null; }
+    let any = false;
+    for (const v of this.voices) {
+      if (!(v.active && v.ba && v.held && v.id === id)) continue;
+      any = true;
+      // the newest key still held for this instrument takes over (legato back to it); none: the breath stops
+      let j = this.baN - 1; while (j >= 0 && this.baInst[j] !== v.inst) j--;
+      if (j >= 0) { v.id = this.baIds[j]; v.note = this.baNotes[j]; v.semiT = this.baSemi(INSTRUMENTS[v.inst], v.note, v); }
+      else if (this.sustainOn) v.sustained = true; else this.release(v);
+    }
+    return at >= 0 || any;
+  };
+
+  // every 32 samples: the breath and its gesture, the register, the pitch, and every coefficient (from the sample rate)
+  RECore.prototype.baControl = function (v, I) {
+    const P = this.p, A = I.ba, sr = this.sr, dt = 32 / sr, air = A.kind === 'air', Lb = v.bb.length;
+    const t = v.gT / sr, T = 4 * baExp2(-3 * P.rate), ex = v.excite;
+    let g = 1, droop = 0;
+    if (ex === 'swell') { const k = t / T; g = k >= 1 ? 1 : 0.15 + 0.85 * k * k * (3 - 2 * k); }
+    else if (ex === 'sigh') { if (t < 0.06) g = 0.2 + 0.8 * t / 0.06; else { g = 0.3 + 0.7 * baExp(-(t - 0.06) / (0.5 * T)); droop = -0.5 * (1 - g); } }
+    else if (ex === 'pulse') {
+      v.pph += dt * 0.6 * baExp2(3 * P.rate); v.pph -= Math.floor(v.pph);
+      if (air) { const h = 0.5 - 0.5 * baCos(BA_TAU * v.pph); g = 0.45 + 0.55 * h * h; }
+      else g = 0.82 + 0.3 * (v.pph < 0.2 ? baSin(BA_PI * v.pph / 0.2) : 0) - 0.14 * (v.pph > 0.6 ? baSin(BA_PI * (v.pph - 0.6) / 0.4) : 0);   // circular breathing: the cheeks' push, then the quick sniff
+    } else if (ex === 'cascade') g = 1 + 1.4 * baExp(-t / (0.12 + 0.45 * (1 - P.rate)));   // the rozfuk: overblown high, falling down the harmonics
+    const base = (0.15 + 0.85 * P.force) * (0.4 + 0.6 * v.vel);
+    let bt = base * g; const pc = this.press * P.pressDepth; if (pc > bt) bt = pc;
+    v.vph += dt * 5.2; v.vph -= Math.floor(v.vph); const vib = P.vibrato * baSin(BA_TAU * v.vph);
+    bt *= 1 + 0.12 * vib;
+    v.chA = v.tongue * A.chiff * base * baExp(-t / 0.025);
+    if (v.chA < 1e-5) { v.chA = 0; v.tongue = 0; }
+    v.Bt = v.held || v.sustained ? bt : 0;
+    // the register: up when the breath passes its threshold, down only well below it (hysteresis)
+    const ob = baExp2((P.overblow - 0.5) * 1.5), r0 = A.regs[0];
+    let r = v.reg;
+    while (r < A.regs[1] && v.B > A.up[r - r0] * ob) r++;
+    while (r > r0 && v.B < 0.82 * A.up[r - 1 - r0] * ob) r--;
+    v.reg = r;
+    // the pitch: the key (slurs glide), bend (half-holes towards the next hole with SNAP, else +-2 semitones; meri), sigh, vibrato
+    v.semi += (v.semiT - v.semi) * (1 - baExp(-dt / 0.045));
+    const b = this.bendPos * P.bendDepth; let off = 2 * b;
+    if (P.snap && v.rel >= 0) {
+      let at = 0; for (let i = 0; i < 5; i++) if (BA_PENTA[i] === v.rel) at = i;
+      const x = at + b, f = Math.floor(x), fr = x - f;
+      off = baDeg(f) + fr * (baDeg(f + 1) - baDeg(f)) - v.rel;
+    }
+    const meri = A.meri && b < 0 ? (-b > 1 ? 1 : -b) : 0;
+    const semi = v.semi + off + droop + 0.1 * vib;
+    const f1 = 440 * baExp2((semi - 69) / 12) / A.keyReg;
+    const fsd = air ? r * f1 : (2 * r - 1) * f1;
+    const fc = A.lp * baExp2((P.material - 0.5) * 2) * (1 - 0.45 * meri);
+    v.a = 1 - baExp(-BA_TAU * (fc < 0.45 * sr ? fc : 0.45 * sr) / sr);
+    const gl = 1 - (1 - A.g) * baExp2((0.5 - P.decay) * 2); v.g = gl < 0.5 ? 0.5 : gl > 0.9995 ? 0.9995 : gl;
+    const w = BA_TAU * (fsd < 0.45 * sr ? fsd : 0.45 * sr) / sr, per0 = air ? sr / f1 : sr / (2 * f1);
+    if (v.cf > 0.35) v.cf = 0.35; else if (v.cf < -0.35) v.cf = -0.35;
+    v.per0 = per0; let D = per0 * (1 + v.cf) - baLpDelay(v.a, w); if (D < 3) D = 3; else if (D > Lb - 6) D = Lb - 6;
+    v.Dt = D; if (v.D === 0) v.D = D;
+    if (air) { let J = 0.5 * (sr / f1) / r; if (J < 2) J = 2; else if (J > Lb - 6) J = Lb - 6; v.Jt = J; if (v.J === 0) v.J = J; }
+    v.fs = fsd; v.Ts = sr / fsd; v.bias = (P.position - 0.5) * 0.6;
+    // the period tracker's band-pass at the sounding frequency (TPT, Q 5)
+    { const gk = baTan(BA_PI * (fsd < 0.45 * sr ? fsd : 0.45 * sr) / sr); v.ta1 = 1 / (1 + gk * (gk + 0.2)); v.ta2 = gk * v.ta1; v.ta3 = gk * v.ta2; }
+    v.an = 1 - baExp(-BA_TAU * A.airLp / sr);
+    v.airG = A.air * (0.2 + 1.6 * P.air) * (1 + 1.5 * meri);
+    v.turb = A.noise * (0.4 + 1.2 * P.air) * (1 + meri);
+    if (!air) {
+      // lips that will not start buzzing on a slow breath get a nudge every ~25 ms (as a player re-buzzes), until the tracker hears a tone
+      v.bpd = baExp(-1 / (0.02 * sr));
+      if (v.B > 0.2 && v.bpe < 0.03 * v.B) { if (++v.kick >= 36) { v.y1 += 0.15; v.kick = 0; } } else v.kick = 0;
+      // the lips: a resonator a little below the sounding frequency (POSITION: tighter or looser), its DC gain normalised
+      const fl = fsd * A.lipR * baExp2((P.position - 0.5) * 0.4), wl = BA_TAU * fl / sr, Rl = baExp(-BA_PI * fl / (A.Q * sr));
+      v.b1 = 2 * Rl * baCos(wl); v.b2 = Rl * Rl; v.gk = (1 - v.b1 + v.b2) * A.k;
+      v.gw = BA_TAU * f1 * 1.5 / sr; v.growl = P.growl;
+      v.hr = 1 - baExp(-BA_TAU * 150 / sr);   // radiation: the bell passes the highs
+      if (A.mouth) {   // the vocal tract: two formants (TPT band-passes) sliding through u o a e i
+        const x = P.vowel * 4, i0 = Math.floor(x) > 3 ? 3 : Math.floor(x), fr = x - i0, V0 = BA_VOWELS[i0], V1 = BA_VOWELS[i0 + 1];
+        const F1 = V0[0] + fr * (V1[0] - V0[0]), F2 = V0[1] + fr * (V1[1] - V0[1]);
+        const g1 = baTan(BA_PI * F1 / sr), g2 = baTan(BA_PI * F2 / sr), k1 = 1 / 5, k2 = 1 / 8;
+        v.fA1 = 1 / (1 + g1 * (g1 + k1)); v.fA2 = g1 * v.fA1; v.fA3 = g1 * v.fA2; v.fB1 = 1 / (1 + g2 * (g2 + k2)); v.fB2 = g2 * v.fB1; v.fB3 = g2 * v.fB2;
+        v.vw = 0.75;
+      }
+      for (let k = 0; k < A.bell.length; k++) {   // the shell's own resonances, rung by the sound
+        const bf = fsd * A.bell[k][0], R = bf < 0.45 * sr ? baExp(-6.907755278982137 / (A.bell[k][2] * sr)) : 0, wb = BA_TAU * bf / sr;
+        v.c[k] = R * baCos(wb); v.s[k] = R * baSin(wb); v.gi[k] = A.bell[k][1] * (1 - R);
+      }
+    }
+  };
+
+  RECore.prototype.baRender = function (v, L, R, off, n) {
+    const I = INSTRUMENTS[v.inst], A = I.ba, P = this.p, sr = this.sr, air = A.kind === 'air', bb = v.bb, jb = v.jb, Lb = bb.length;
+    const atk = 1 - baExp(-1 / (0.012 * sr)), rel = 1 - baExp(-1 / ((0.03 + 0.3 * (1 - P.damp)) * sr)), sm = 1 - baExp(-1 / (0.004 * sr));
+    const G = I.gain * A.out * 0.25, nb = A.bell.length;
+    let rng = v.vrng, peak = 0;
+    for (let i = 0; i < n; i++) {
+      if (v.tick === 0) this.baControl(v, I);
+      v.tick = (v.tick + 1) & 31; v.gT++;
+      v.B += (v.Bt - v.B) * (v.Bt > v.B ? atk : rel);
+      v.D += (v.Dt - v.D) * sm;
+      rng = rngStep(rng); const nz = rng / 2147483648 - 1;
+      v.nl += (nz - v.nl) * v.an;
+      const B = v.B, wi = v.wi, wp = wi === 0 ? Lb - 1 : wi - 1;
+      let s, o;
+      if (air) {
+        v.J += (v.Jt - v.J) * sm;
+        const b = baRead(bb, Lb, wp, v.D - 1);
+        v.lp += v.a * (b - v.lp); const y = v.g * v.lp;
+        jb[wi] = -y + (v.turb * B + v.chA) * v.nl * 4;
+        const j = baRead(jb, Lb, wi, v.J);
+        bb[wi] = B * baJet(A.K * j + v.bias) + A.ke * y;
+        s = y; o = y + (v.airG * B + v.chA * 0.5) * v.nl * 4;
+      } else {
+        v.gph += v.gw; if (v.gph > BA_PI) v.gph -= BA_TAU;
+        const gm = v.growl > 0 ? v.growl * (0.5 * baSin(v.gph) + 0.6 * v.nl) : 0;
+        const pm = B * A.pmax * (1 + gm) + v.turb * B * v.nl;
+        const pr = baRead(bb, Lb, wp, v.D - 1);
+        const yl = v.b1 * v.y1 - v.b2 * v.y2 + v.gk * (pm - v.pb); v.y2 = v.y1; v.y1 = yl;
+        let h = A.h0 + yl; if (h < 0) h = 0; else if (h > 1) h = 1;   // the lips shut: no flow (they cannot pass each other)
+        // pb = pr + Z U with U = h sqrt|pm - pb| sign(pm - pb), solved exactly
+        const q = pm - pr, zh = A.Z * h, su = (-zh + Math.sqrt(zh * zh + 4 * (q >= 0 ? q : -q))) / 2;
+        v.pb = pr + A.Z * (q >= 0 ? h * su : -h * su);
+        v.lp += v.a * (v.pb - v.lp); bb[wi] = -v.g * v.lp;
+        s = v.pb;
+        v.rx += (s - v.rx) * v.hr; o = (s - v.rx) * 2 + 0.25 * s;   // radiated (the highs) over some of the low body
+        if (A.mouth) {
+          let x3 = o - v.fa2, x1 = v.fA1 * v.fa1 + v.fA2 * x3, x2 = v.fa2 + v.fA2 * v.fa1 + v.fA3 * x3; v.fa1 = 2 * x1 - v.fa1; v.fa2 = 2 * x2 - v.fa2; const f1o = x1;
+          x3 = o - v.fb2; x1 = v.fB1 * v.fb1 + v.fB2 * x3; x2 = v.fb2 + v.fB2 * v.fb1 + v.fB3 * x3; v.fb1 = 2 * x1 - v.fb1; v.fb2 = 2 * x2 - v.fb2;
+          o = o * (1 - 0.6 * v.vw) + v.vw * (1.6 * f1o + 1.1 * x1);
+        }
+        for (let k = 0; k < nb; k++) { const a = v.re[k], bk = v.im[k]; v.re[k] = v.c[k] * a - v.s[k] * bk + o * v.gi[k] * 8; const y = v.s[k] * a + v.c[k] * bk; v.im[k] = y; o += y; }
+        if (v.growl > 0) o += v.growl * 0.12 * B * baSin(v.gph);
+        o += v.airG * B * v.nl * 4;
+      }
+      v.wi = wi + 1 >= Lb ? 0 : wi + 1;
+      // the period tracker: zero crossings of the band-passed sound against the target period; the bore is corrected slowly
+      {
+        const x3 = s - v.c2, x1 = v.ta1 * v.c1 + v.ta2 * x3, x2 = v.c2 + v.ta2 * v.c1 + v.ta3 * x3; v.c1 = 2 * x1 - v.c1; v.c2 = 2 * x2 - v.c2;
+        const ax = x1 < 0 ? -x1 : x1; v.bpe = ax > v.bpe ? ax : v.bpe * v.bpd;   // how much tone there is (the lips' nudge waits for none)
+        v.cCnt++;
+        if (v.cPrev < 0 && x1 >= 0) {
+          const tc = v.cCnt - 1 + v.cPrev / (v.cPrev - x1);
+          if (v.cLast >= 0) {
+            const per = tc - v.cLast;
+            // a tone is there when periods repeat (within 2 %) several times running: noise through the band-pass never does
+            const steady = per > 0.86 * v.Ts && per < 1.16 * v.Ts && B > 0.08 && (per - v.cPer < 0.02 * v.Ts && v.cPer - per < 0.02 * v.Ts);
+            v.cPer = per;
+            if (steady && (!air || v.reg === 1)) { if (++v.cN > 6) v.cf -= 0.35 * (per - v.Ts) / v.per0; }   // the jet's overblown registers are the bore's own harmonics, in tune as they are: tracked only in the first; a gentle step per period
+            else v.cN = 0;
+          }
+          v.cLast = tc;
+        }
+        v.cPrev = x1;
+      }
+      // out: DC blocked (out of the loop), faded when stolen or choked
+      const d = o - v.dx + (1 - 2 * BA_PI * 12 / sr) * v.dy; v.dx = o; v.dy = d;
+      let y = d * G;
+      if (v.fade > 0) { v.gainNow -= v.gainNow * v.fade; y *= v.gainNow; }
+      L[off + i] += y; R[off + i] += y;
+      const ay = d < 0 ? -d : d; if (ay > peak) peak = ay;
+    }
+    v.vrng = rng;
+    // denormal-safe: small states to exact zero
+    const z = baZ;
+    v.B = z(v.B); v.lp = z(v.lp); v.nl = z(v.nl); v.y1 = z(v.y1); v.y2 = z(v.y2); v.pb = z(v.pb); v.rx = z(v.rx); v.dx = z(v.dx); v.dy = z(v.dy);
+    v.fa1 = z(v.fa1); v.fa2 = z(v.fa2); v.fb1 = z(v.fb1); v.fb2 = z(v.fb2); v.c1 = z(v.c1); v.c2 = z(v.c2); v.bpe = z(v.bpe);
+    for (let k = 0; k < nb; k++) { v.re[k] = z(v.re[k]); v.im[k] = z(v.im[k]); }
+    if ((!v.held && !v.sustained && v.B < 2e-3 && peak < 2e-4) || (v.fade > 0 && v.gainNow < 1e-3)) { v.active = false; v.fade = 0; v.started = false; }
+  };
+
+  { // wrap the struck cores' entry points: a breath instrument goes its own way, everything else runs exactly as before
+    const R0 = RECore.prototype, on = R0.noteOn, offk = R0.noteOff, tu = R0.tune, rv = R0.renderVoice, sp = R0.setParams, pan = R0.panic, al = R0.alloc;
+    R0.alloc = function () { const v = al.call(this); v.ba = false; return v; };
+    R0.noteOn = function (id, note, vel) { if (INSTRUMENTS[this.p.inst].ba) return this.baOn(id, note, vel); return on.call(this, id, note, vel); };
+    R0.noteOff = function (id) { if (this.baOff(id)) return; return offk.call(this, id); };
+    R0.tune = function (v) { if (v.ba) return; return tu.call(this, v); };
+    R0.renderVoice = function (v, L, R, off, n) { if (v.ba) return this.baRender(v, L, R, off, n); return rv.call(this, v, L, R, off, n); };
+    R0.setParams = function (p) { sp.call(this, p); this.baParams(p || {}); };
+    R0.panic = function () { this.baN = 0; return pan.call(this); };
+  }
+
+/*}F*/  /* ---------------- AudioWorklet ---------------- */
   if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
     class ResonantElements extends AudioWorkletProcessor {
       constructor() {

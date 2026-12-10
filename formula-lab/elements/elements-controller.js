@@ -63,10 +63,23 @@
     chimes: 'Six tuned tubes around the note and a clapper. STRIKE is a gust, RUB a steady breeze, BREATHE comes in gusts.',
     tingsha: 'Two small cymbals struck together: a bright clash and a long, beating ring.'
   };
-  const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
+/*F{*//*BA*/
+  // BREATH & AIR: five blown instruments (air jet, lip buzz)
+  ORDER.push('naf', 'fujara', 'shakuhachi', 'didgeridoo', 'conch');
+  Object.assign(ABOUT, {
+    naf: 'Cedar flute: a breathy, singing tone. Velocity and FORCE set the breath; mod wheel, aftertouch or a breath controller (CC2) push it, and hard breath overblows an octave. SNAP plays its own minor pentatonic; bend is half-holing.',
+    fujara: 'A long Slovak overtone flute: the breath picks the harmonic of a low bore (the key sounds at the 4th). CASCADE is the rozfuk: overblown high, falling down the harmonics to the note.',
+    shakuhachi: 'Bamboo: strong breath noise and a hard edge. Bend down is meri (lower, darker, breathier); more breath reaches the upper octave.',
+    didgeridoo: 'A long wooden horn played with buzzing lips. VOWEL is the mouth (u o a e i), GROWL a voice sung into it, PULSE circular breathing; full breath toots.',
+    conch: 'A shell trumpet: lip buzz into a short horn with a few shell resonances. SWELL for the long ceremonial call.'
+  });
+  const BA = new Set(['naf', 'fujara', 'shakuhachi', 'didgeridoo', 'conch']);
+/*}F*/  const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
     octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room',
     hold: 'auto', repeat: true, gesture: 0, cutoff: 1, reso: 0, holdT: 0.5, repeatT: 0.2, pressDepth: 1, bendDepth: 1 };
-  const S = clone(DEF);
+/*F{*//*BA*/
+  Object.assign(DEF, { air: 0.5, overblow: 0.5, vibrato: 0.2, vowel: 0.35, growl: 0, snap: false, tonic: -1 });
+/*}F*/  const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
     q.on = !!q.on; q.bus = q.bus !== false; if (['A', 'B', 'AB'].indexOf(q.follow) < 0) q.follow = 'AB'; if (q.mode !== 'blend') q.mode = 'solo';
@@ -75,7 +88,9 @@
     q.cutoff = clamp(q.cutoff == null ? 1 : +q.cutoff, 0, 1);
     const d = (k, def, lo, hi) => { q[k] = clamp(q[k] == null || isNaN(+q[k]) ? def : +q[k], lo, hi); };
     d('holdT', 0.5, 0.1, 2); d('repeatT', 0.2, 0.05, 0.5); d('pressDepth', 1, 0, 2); d('bendDepth', 1, 0, 2);
-    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
+/*F{*//*BA*/
+    d('air', 0.5, 0, 1); d('overblow', 0.5, 0, 1); d('vibrato', 0.2, 0, 1); d('vowel', 0.35, 0, 1); d('growl', 0, 0, 1); d('tonic', -1, -1, 11); q.tonic = Math.round(q.tonic); q.snap = !!q.snap;
+/*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
     q.gesture = DSP.EXCITES.indexOf(q.excite);
@@ -87,10 +102,12 @@
   const recent = new Map();   // note -> { id, t } : A+B sends each key twice (one per layer); the instrument plays it once
   const alias = new Map();    // the second layer's id -> the id that plays
   const PKEYS = ['inst', 'excite', 'mallet', 'force', 'rate', 'octave', 'size', 'material', 'decay', 'position', 'damp', 'beat', 'water', 'level', 'voices', 'hold', 'cutoff', 'reso', 'holdT', 'repeatT', 'pressDepth', 'bendDepth'];
-  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
+/*F{*//*BA*/
+  PKEYS.push('air', 'overblow', 'vibrato', 'vowel', 'growl', 'snap', 'tonic');
+/*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
-  const press = () => Math.max(live.wheel, live.touch);
+  const press = () => Math.max(live.wheel, live.touch/*F{*//*BA*/, live.breath || 0/*}F*/);
   function sendExpr(m) { if (node && ctxRef) post(Object.assign({ type: 'expr', time: ctxRef.currentTime }, m)); }
   // channel pressure and poly aftertouch straight from MIDI inputs (only once the page already has MIDI: never asks for it)
   let midiHooked = false;
@@ -100,7 +117,9 @@
       if (st.state !== 'granted') { midiHooked = false; return; }
       return navigator.requestMIDIAccess().then((acc) => {
         const on = (inp) => { if (inp.__reAT) return; inp.__reAT = true; inp.addEventListener('midimessage', (e) => {
-          const d = e.data, k = d[0] & 0xf0, v = k === 0xd0 ? d[1] : k === 0xa0 ? d[2] : -1;
+          const d = e.data, k = d[0] & 0xf0, v = k === 0xd0 ? d[1] : k === 0xa0 ? d[2] : -1;/*F{*//*BA*/
+          if (k === 0xb0 && d[1] === 2) { live.breath = d[2] / 127; sendExpr({ press: press() }); }   // CC2: a breath controller
+         /*}F*/
           if (v >= 0) { live.touch = v / 127; sendExpr({ press: press() }); } }); };
         acc.inputs.forEach(on); acc.onstatechange = (ev) => { if (ev.port && ev.port.type === 'input') on(ev.port); };
       });
@@ -152,7 +171,9 @@
     mod(v) { live.wheel = clamp(+v || 0, 0, 1); sendExpr({ press: press() }); },
     bend(v) { live.bend = clamp(+v || 0, -1, 1); sendExpr({ bend: live.bend }); },
     live, press,
-    // the gesture a held key turns into now (the page shows it)
+/*F{*//*BA*/
+    isBreath: (k) => BA.has(k), BREATH_GESTURES: ['blow', 'swell', 'sigh', 'pulse', 'cascade'],
+/*}F*/    // the gesture a held key turns into now (the page shows it)
     holdGesture() { return S.hold === 'auto' ? DSP.HOLD_AUTO[S.inst] : S.hold; },
     panic() { recent.clear(); alias.clear(); post({ type: 'panic' }); },
     // every state Mosaic sends its engine passes here first (see the hooks script)

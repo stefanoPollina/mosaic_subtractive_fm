@@ -54,7 +54,15 @@
       reso: { label: 'RESO', min: 0, max: 1, def: 0, format: pct, tip: 'Resonance at the CUTOFF: a ringing peak.' },
       level: { label: 'LEVEL', min: 0, max: 1.5, def: 0.8, format: pct, tip: 'Elements\' output level.' }
     };
-    const dials = (parent, keys, cols) => {
+/*F{*//*BA*/
+    Object.assign(D, {
+      air: { label: 'AIR', min: 0, max: 1, def: 0.5, format: pct, tip: 'Breath noise: in the jet and heard around the tone.' },
+      overblow: { label: 'OVERBLOW', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.34 ? 'EASY' : v > 0.66 ? 'HARD' : 'MID'), tip: 'How much breath it takes to jump to the next register (it drops back only at less: hysteresis).' },
+      vibrato: { label: 'VIBRATO', min: 0, max: 1, def: 0.2, format: pct, tip: 'Breath vibrato (5 Hz), with a touch of pitch.' },
+      vowel: { label: 'VOWEL', min: 0, max: 1, def: 0.35, format: (v) => ['OO', 'OH', 'AH', 'EH', 'EE'][Math.min(4, Math.round(v * 4))], tip: 'The mouth inside the didgeridoo: oo, oh, ah, eh, ee.' },
+      growl: { label: 'GROWL', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'OFF' : pct(v)), tip: 'A voice sung into the horn, a fifth above the drone.' }
+    });
+/*}F*/    const dials = (parent, keys, cols) => {
       const box = el('div', 're-dials'); box.style.setProperty('--cols', cols || keys.length);
       keys.forEach((k) => { const s = D[k]; const n = addKnob(box, Object.assign({ path: 'elementsLab.' + k }, s)); if (n && s.tip) n.title = s.tip; });
       parent.append(box); return box;
@@ -84,7 +92,11 @@
     const gs = segs(er, 'elementsLab.excite', [['strike', 'STRIKE'], ['flam', 'FLAM'], ['roll', 'ROLL'], ['rub', 'RUB'], ['scrape', 'SCRAPE'], ['breathe', 'BREATHE']], 're-even');
     // with ARM on, a gesture change records into SEQ's GESTURE lane (0..5), like a knob
     gs.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => recordAuto('elementsLab.gesture', i)));
-    const mr = row('re-stack'); mr.append(lab('MALLET'));
+/*F{*//*BA*/
+    const bgs = segs(er, 'elementsLab.excite', [['blow', 'BLOW'], ['swell', 'SWELL'], ['sigh', 'SIGH'], ['pulse', 'PULSE'], ['cascade', 'CASCADE']], 're-even');
+    tip(bgs, 'How the breath goes. BLOW: steady (tongued). SWELL: grows over RATE. SIGH: a quick breath that sinks. PULSE: pulses at RATE (circular breathing on the didgeridoo). CASCADE: overblown high, falling down the harmonics (the fujara\'s rozfuk).');
+    bgs.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => recordAuto('elementsLab.gesture', 6 + i)));
+/*}F*/    const mr = row('re-stack'); mr.append(lab('MALLET'));
     tip(segs(mr, 'elementsLab.mallet', [['auto', 'AUTO'], ['felt', 'FELT'], ['rubber', 'RUBBER'], ['wood', 'WOOD'], ['hand', 'HAND'], ['finger', 'FINGER']], 're-even'), 'What strikes it. AUTO: the instrument\'s own.');
     exc.append(er, mr); dials(exc, ['force', 'rate', 'holdT', 'repeatT', 'pressDepth', 'bendDepth'], 3);
 
@@ -106,8 +118,14 @@
     // ---- TONE: the filter and the level
     const [tone] = panel('re-tone', 'TONE');
     dials(tone, ['cutoff', 'reso', 'level'], 3);
-
-    c1.append(eng, exc); c2.append(ins, body); c3.append(sp, tone);
+/*F{*//*BA*/
+    const [brth] = panel('re-breath', 'BREATH', 'Breath: velocity and FORCE, pushed by mod wheel, aftertouch or a breath controller (CC2; PRESSURE scales them). Bend: half-holes (SNAP: towards the next hole; ±2 semitones without), meri on the shakuhachi.');
+    const bDials = dials(brth, ['air', 'overblow', 'vibrato', 'vowel', 'growl'], 5);
+    const sr0 = row(); addSwitch(sr0, { path: 'elementsLab.snap', label: 'SNAP' }); tip(sr0.lastElementChild, 'Keys go to the nearest hole of the flute\'s own scale (minor pentatonic).');
+    sr0.append(lab('TONIC')); addSelect(sr0, { path: 'elementsLab.tonic', numeric: true, options: [[-1, 'OWN']].concat(['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'].map((n, i) => [i, n])) });
+    brth.append(sr0);
+/*}F*/
+    c1.append(eng, exc); c2.append(ins, body); c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*/
     grid.append(c1, c2, c3);
 
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
@@ -160,7 +178,12 @@
       if (!eng2.firstChild && window.__engRow) { try { eng2.append(window.__engRow()); E.paintRows(); } catch (e) { /* no row yet */ } }
       status.textContent = !L.on ? 'OFF' : (L.mode === 'solo' ? 'SOLO · Mosaic silent' : 'BLEND with Mosaic') + (L.bus === false ? ' · to master' : ' · through FX');
       status.classList.toggle('on', !!L.on);
-      insH.title = E.ABOUT[L.inst] || '';
+/*F{*//*BA*/
+      { const blown = E.isBreath(L.inst), lip = blown && (L.inst === 'didgeridoo' || L.inst === 'conch'); gs.style.display = blown ? 'none' : ''; bgs.style.display = blown ? '' : 'none'; mr.style.display = blown ? 'none' : '';
+        brth.style.display = blown ? '' : 'none'; const kn = bDials.children; if (kn[3]) kn[3].style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (kn[4]) kn[4].style.display = lip ? '' : 'none'; sr0.style.display = blown && !lip ? '' : 'none';
+        const bk = body.querySelector('.re-dials'); if (bk) [1, 6, 7].forEach((i) => { const n = bk.children[i]; if (n) n.style.display = blown ? 'none' : ''; });   // SIZE, BEAT, WATER: struck bodies only
+      }
+/*}F*/      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';

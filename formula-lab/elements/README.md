@@ -37,3 +37,26 @@ How a key is played picks the gesture, so notes are never used up as switches:
 - pitch bend: POSITION +-0.5 (centre to edge);
 - SEQ: a GESTURE lane (AUTO menu, group Elements) records the EXCITE choice with ARM, so sequences can change technique.
 With HOLD none and REPEAT off the engine renders exactly as before (bit-identical). `node expressive.js` checks each behaviour.
+
+## Breath & Air (trial 57)
+`python3 ../build_trial57.py` builds `mosaic-formula-trial-57.html` from trial 56 and checks that removing its 16 BA blocks gives
+trial 56 byte for byte. The additions live as BA blocks inside `elements-dsp.js`, `elements-controller.js` and `page-builder.js`
+themselves (the builder swaps each embedded file for its new version), plus `presets-breath.js` (14 presets).
+
+Two cores in the same engine (no new worklet); the struck cores' methods are wrapped, never edited, so the nine earlier instruments
+render bit-identically (the plugin's 229 parity cases, before and after):
+- **air** (Native American flute, fujara, shakuhachi): breath x jet curve (cubic clamped at +-2/3) over a waveguide bore. The breath
+  picks the register with hysteresis; the jet delay is half that register's period. The bore delay is the period minus the reflection
+  low-pass's phase delay at the sounding frequency; a period tracker removes what the jet still pulls (first register only).
+- **lip** (didgeridoo, conch): a mass-spring lip resonator with the Bernoulli flow solved exactly against the bore each sample,
+  a bell that inverts, radiation high-pass; didgeridoo: vowel formants (oo oh ah eh ee), growl, circular-breath PULSE, toot;
+  conch: three shell resonances. Lips that will not start on a slow breath are nudged until a tone is heard.
+- Own sine / exp / atan (only + - * / sqrt floor), coefficients from the sample rate, buffers made in the constructor,
+  states below 1e-15 flushed; the C++ port is bit-exact when built without FMA contraction.
+- Breath = max(velocity x FORCE x gesture, pressure x PRESSURE) where pressure is the mod wheel, aftertouch or CC2.
+  Gestures BLOW SWELL SIGH PULSE CASCADE (GESTURE lane 6..10). Mono with legato (slurs glide; release falls back to the held key).
+  SNAP to the minor pentatonic with half-hole bends; shakuhachi meri on bend down.
+
+Checks (tests/): `breath_tuning.js` (every instrument across its range within ~2 cents), `breath_features.js` (13 behaviours),
+`breath_fuzz.js` (90 random sessions at 44.1 / 48 / 96 kHz: no NaN, no hung voice), `page_breath.py` (trial 57 in Chrome:
+menu, panels, every preset sounds with its SPACE, SOLO sends Mosaic no notes, GESTURE lane 10, no console errors).
