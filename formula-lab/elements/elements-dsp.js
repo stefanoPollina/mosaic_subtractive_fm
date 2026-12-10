@@ -173,6 +173,8 @@
     this.w2c = Math.cos(TAU * 1.9 * 32 / sr); this.w2s = Math.sin(TAU * 1.9 * 32 / sr);
 /*F{*//*BA*/    Object.assign(this.p, BA_DEF); this.baIds = new Array(16).fill(null); this.baNotes = new Int32Array(16); this.baInst = new Array(16).fill(null); this.baN = 0;
     for (const v of this.voices) { v.ba = false; v.bb = new Float64Array(BA_LEN(sr)); v.jb = new Float64Array(BA_LEN(sr)); }
+/*}F*//*F{*//*BM*/
+    Object.assign(this.p, { mouth: 0, mDiv: 4, mLen: 16, bpm: 120 }); this.mPat = new Int32Array(16); this.mBeat = 0; this.mInc = 120 / 60 / sr; this.mSyncT = -1e12; this.mG0 = 0;
 /*}F*/  }
   RECore.INSTRUMENTS = INSTRUMENTS; RECore.EXCITES = EXCITES; RECore.HOLDS = HOLDS; RECore.HOLD_AUTO = HOLD_AUTO; RECore.MALLETS = MALLET_NAMES; RECore.DEFAULT_PARAMS = DEFAULT_PARAMS;
 
@@ -660,7 +662,8 @@
     v.nl = 0; v.chA = 0; v.y1 = 0; v.y2 = 0; v.pb = 0; v.rx = 0; v.dx = 0; v.dy = 0; v.fa1 = 0; v.fa2 = 0; v.fb1 = 0; v.fb2 = 0;
     v.c1 = 0; v.c2 = 0; v.cPrev = 0; v.cLast = -1; v.cCnt = 0; v.cN = 0; v.cPer = 0; v.cf = A.pull; v.per0 = 100; v.vph = 0; v.gph = 0; v.pph = 0;
     for (let k = 0; k < 4; k++) { v.re[k] = 0; v.im[k] = 0; v.c[k] = 0; v.s[k] = 0; }
-    v.vel = 0; v.tongue = 0; v.semi = 0; v.semiT = 0; v.rel = -1; v.fs = 440; v.Ts = 100; v.bias = 0; v.growl = 0; v.vw = 0; v.kick = 0; v.bpe = 0; v.bpd = 0;
+/*F{*//*BM*/    v.Bm = 1;
+/*}F*/    v.vel = 0; v.tongue = 0; v.semi = 0; v.semiT = 0; v.rel = -1; v.fs = 440; v.Ts = 100; v.bias = 0; v.growl = 0; v.vw = 0; v.kick = 0; v.bpe = 0; v.bpd = 0;
   };
   RECore.prototype.baOn = function (id, note, vel) {
     const P = this.p, I = INSTRUMENTS[P.inst], v01 = clamp(num(vel, 100) / 127, 0, 1);
@@ -780,7 +783,7 @@
       v.D += (v.Dt - v.D) * sm;
       rng = rngStep(rng); const nz = rng / 2147483648 - 1;
       v.nl += (nz - v.nl) * v.an;
-      const B = v.B, wi = v.wi, wp = wi === 0 ? Lb - 1 : wi - 1;
+      const B = v.B/*F{*//*BM*/ * v.Bm/*}F*/, wi = v.wi, wp = wi === 0 ? Lb - 1 : wi - 1;
       let s, o;
       if (air) {
         v.J += (v.Jt - v.J) * sm;
@@ -859,6 +862,66 @@
     R0.panic = function () { this.baN = 0; return pan.call(this); };
   }
 
+/*}F*//*F{*//*BM*/
+  /* ---------------- RHYTHMIC MOUTH (trial 58): the didgeridoo's mouth and voice on a step pattern locked to Mosaic's SEQ tempo ----------------
+     MOUTH on: a pattern of up to 16 steps (8ths, triplets, 16ths or 16th triplets at the SEQ's BPM). Each step is one number,
+     vowel + 6 x voice + 24 x tongue:
+       vowel  0 hold, 1 oo, 2 oh, 3 ah, 4 eh, 5 ee         the mouth's formants glide there (~20 ms)
+       voice  0 none, 1 dah, 2 gah, 3 bark                  a sung / barked syllable: the voice swells and fades (and its own vowel when the step has none)
+       tongue 0 none, 1 stop, 2 push                        a tongue stop (the air nearly shut for ~35 ms: 'diddly') or a cheek push
+     The clock: with the SEQ playing, the page sends the beat at each downbeat (sync, sample-accurate); without it, the pattern starts
+     on the note. Only the didgeridoo has a mouth; with MOUTH off nothing here runs, so it renders exactly as before. */
+  const BM_DIVS = [2, 3, 4, 6];
+  const BM_SYL = [[0, 0, 0, 0], [1.5, 0.75, 0.11, 0.5], [1.26, 0.75, 0.11, 0.3], [2.38, 1.1, 0.07, 0.5]];   // bark: a yelp a minor tenth up, off the drone's harmonics   // [voice ratio to the drone, level, fade s, its vowel]
+  // silence: nothing renders, but the clock (and the beat) go on
+  RECore.prototype.idle = function (n) { this.t += n; this.mBeat += n * this.mInc; };
+  RECore.prototype.mouthSync = function (beat) { this.mBeat = num(beat, this.mBeat); this.mSyncT = this.t; };
+  {
+    const R0 = RECore.prototype, sp = R0.setParams, ren = R0.render, ini = R0.baInit, ctl = R0.baControl, brn = R0.baRender;
+    R0.setParams = function (p) {
+      sp.call(this, p); p = p || {}; const q = this.p;
+      if (p.mouth !== undefined) q.mouth = p.mouth ? 1 : 0;
+      const d = Math.round(num(p.mDiv, q.mDiv)); q.mDiv = BM_DIVS.indexOf(d) >= 0 ? d : 4;
+      q.mLen = clamp(Math.round(num(p.mLen, q.mLen)), 1, 16);
+      if (p.mPat && p.mPat.length) for (let i = 0; i < 16; i++) { const c = Math.round(num(p.mPat[i], 0)); this.mPat[i] = c >= 0 && c < 72 ? c : 0; }
+      q.bpm = clamp(num(p.bpm, q.bpm), 20, 400); this.mInc = q.bpm / 60 / this.sr;
+    };
+    R0.render = function (L, R, off, n) { const r = ren.call(this, L, R, off, n); this.mBeat += n * this.mInc; return r; };
+    R0.baInit = function (v, I) {
+      ini.call(this, v, I);
+      v.mStep = -1; v.mv = this.p.vowel; v.mvT = this.p.vowel; v.syl = 0; v.sylE = 0; v.acc = 0; v.accE = 0;
+      if (this.p.mouth && I.ba.mouth && this.t - this.mSyncT > 2 * this.sr) this.mBeat = 0;   // no SEQ clock: the pattern starts on the note
+    };
+    R0.baRender = function (v, L, R, off, n) { this.mG0 = v.gT; return brn.call(this, v, L, R, off, n); };
+    R0.baControl = function (v, I) {
+      ctl.call(this, v, I);
+      const P = this.p, A = I.ba;
+      if (!P.mouth || !A.mouth) return;
+      const sr = this.sr, dt = 32 / sr;
+      // where the pattern is at this sample
+      const beat = this.mBeat + (v.gT - this.mG0) * this.mInc, k = Math.floor(beat * P.mDiv), step = ((k % P.mLen) + P.mLen) % P.mLen;
+      if (step !== v.mStep) {
+        v.mStep = step; const c = this.mPat[step], vo = c % 6, sy = Math.floor(c / 6) % 4, ac = Math.floor(c / 24) % 3;
+        if (sy > 0) { v.syl = sy; v.sylE = 1; if (vo === 0) v.mvT = BM_SYL[sy][3]; }
+        if (vo > 0) v.mvT = (vo - 1) / 4;
+        if (ac > 0) { v.acc = ac; v.accE = 1; }
+      }
+      v.mv += (v.mvT - v.mv) * (1 - baExp(-dt / 0.02));
+      if (v.syl > 0) { v.sylE *= baExp(-dt / BM_SYL[v.syl][2]); if (v.sylE < 1e-4) { v.sylE = 0; v.syl = 0; } }
+      if (v.acc > 0) { v.accE *= baExp(-dt / (v.acc === 1 ? 0.035 : 0.09)); if (v.accE < 1e-4) { v.accE = 0; v.acc = 0; } }
+      // the tongue and the cheeks on the breath itself (at once, not through its swell); a bark pushes too
+      const bm = (v.acc === 1 ? 1 - 0.95 * v.accE : v.acc === 2 ? 1 + 0.5 * v.accE : 1) * (v.syl === 3 ? 1 + 0.25 * v.sylE : 1);
+      v.Bm += (bm - v.Bm) * (1 - baExp(-dt / (bm < v.Bm ? 0.004 : 0.008)));   // the tongue closes in ~4 ms and lets go in ~8 (no click)
+      // the voice: louder of the GROWL knob and the syllable, at its own interval above the drone
+      if (v.syl > 0) { const s = BM_SYL[v.syl], lv = v.sylE * s[1]; if (lv > v.growl) v.growl = lv; v.gw = v.gw / 1.5 * s[0]; }
+      // the mouth's formants at the pattern's vowel (the same filters as VOWEL)
+      const x = v.mv * 4, i0 = Math.floor(x) > 3 ? 3 : Math.floor(x), fr = x - i0, V0 = BA_VOWELS[i0], V1 = BA_VOWELS[i0 + 1];
+      const F1 = V0[0] + fr * (V1[0] - V0[0]), F2 = V0[1] + fr * (V1[1] - V0[1]);
+      const g1 = baTan(BA_PI * F1 / sr), g2 = baTan(BA_PI * F2 / sr), k1 = 1 / 5, k2 = 1 / 8;
+      v.fA1 = 1 / (1 + g1 * (g1 + k1)); v.fA2 = g1 * v.fA1; v.fA3 = g1 * v.fA2; v.fB1 = 1 / (1 + g2 * (g2 + k2)); v.fB2 = g2 * v.fB1; v.fB3 = g2 * v.fB2;
+    };
+  }
+
 /*}F*/  /* ---------------- AudioWorklet ---------------- */
   if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
     class ResonantElements extends AudioWorkletProcessor {
@@ -885,9 +948,10 @@
           else if (m.type === 'sustain') this.core.sustain(m.on);
           else if (m.type === 'expr') this.core.setExpr(m);
           else if (m.type === 'choke') this.core.choke();
-        }
+/*F{*//*BM*/          else if (m.type === 'sync') this.core.mouthSync(m.beat);
+/*}F*/        }
         if (pos < n) {
-          if (this.core.activeVoices() === 0) { L.fill(0, pos); if (R !== L) R.fill(0, pos); }
+          if (this.core.activeVoices() === 0) { L.fill(0, pos); if (R !== L) R.fill(0, pos);/*F{*//*BM*/ this.core.idle(n - pos);/*}F*/ }
           else this.core.render(L, R, pos, n - pos);
         }
         return true;

@@ -29,7 +29,7 @@ with sync_playwright() as p:
         vis = pg.evaluate("() => ({ breath: getComputedStyle(document.querySelector('.re-breath')).display !== 'none', mallet: document.querySelectorAll('.re-excite .re-row')[1].style.display, S: window.MosaicElements.S.excite })")
         ok(vis['breath'] and vis['mallet'] == 'none', f'{inst}: BREATH panel shown, MALLET hidden, gesture {vis["S"]}')
         chips = pg.evaluate("() => [...document.querySelectorAll('.re-chip')].map(b => b.textContent)")
-        ok(2 <= len(chips) <= 3, f'{inst}: preset chips {chips}')
+        ok(2 <= len(chips) <= (6 if inst == 'didgeridoo' else 3), f'{inst}: preset chips {chips}')
         for i, c in enumerate(chips):
             pg.evaluate("(i) => document.querySelectorAll('.re-chip')[i].click()", i); time.sleep(1.0)
             st = pg.evaluate("() => ({ ex: window.MosaicElements.S.excite, on: window.MosaicElements.S.on, inst: window.MosaicElements.S.inst, space: window.MosaicElements.S.space, wet: (JSON.parse(localStorage.getItem('continuum-mosaic-last-state-v2') || '{}').fx || {}).reverbWet, sp: window.MosaicElements.SPACES[window.MosaicElements.S.space].fx.reverbWet })")

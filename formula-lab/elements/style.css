@@ -90,3 +90,16 @@
 .re-phase i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(110,224,210,.18)}.re-phase span{position:relative}
 .re-mcard .re-big button.on{border-color:var(--re-b);color:var(--re-b)}
 .re-mf span{overflow:hidden;text-overflow:ellipsis}.re-mf span:nth-child(2){text-align:center}.re-mf span:last-child{text-align:right}
+/*F{*//*BM*/
+.re-mouthrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.re-msel{background:#18191b;color:var(--re-text);border:1px solid var(--re-line);border-radius:4px;font:inherit;font-size:10px;letter-spacing:.08em;padding:3px 6px}
+.re-mgrid{display:grid;grid-template-columns:62px repeat(16,minmax(0,1fr));gap:3px;margin-top:8px;align-items:center}
+.re-mname{font-size:9.5px}
+.re-mcell{height:22px;padding:0;background:#18191b;color:var(--re-dim);border:1px solid var(--re-line);border-radius:3px;font:inherit;font-size:9px;letter-spacing:.04em;cursor:pointer;overflow:hidden;white-space:nowrap}
+.re-mcell.on{color:var(--re-acc);border-color:var(--re-acc)}
+.re-mcell.off{opacity:.3}
+.re-mcell.now{box-shadow:inset 0 -3px 0 var(--re-b)}
+.re-mouth h3.on{color:var(--re-acc)}
+.tabs [data-page="elements"]{position:relative}
+.tabs [data-page="elements"].re-live::after{content:"\25CF";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:8px;pointer-events:none}
+/*}F*/

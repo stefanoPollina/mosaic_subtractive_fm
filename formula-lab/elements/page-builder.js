@@ -152,7 +152,50 @@
     };
     const setupPlay = playPanel(); setupPlay.classList.add('re-span');
     grid.append(setupPlay);
-    pageNode.append(grid);
+/*F{*//*BM*/
+    // ---- MOUTH (didgeridoo): a step pattern of vowels, voice syllables and tongue accents at the SEQ's tempo
+    const [mth, mthH] = panel('re-mouth re-span', 'MOUTH', 'The mouth and voice on a step pattern at the SEQ tempo (locked to the SEQ when it plays; from the note when it does not). Click a cell to step through its choices, Shift-click to go back, Alt-click to clear it.');
+    const mr0 = row('re-mouthrow');
+    addSwitch(mr0, { path: 'elementsLab.mouth', label: 'MOUTH' });
+    mr0.append(lab('PATTERN'));
+    const mSel = el('select', 're-msel'); [...Object.keys(E.MOUTHS), 'Custom'].forEach((k) => { const o = el('option', '', k.toUpperCase()); o.value = k; mSel.append(o); });
+    mSel.addEventListener('change', () => { const m = E.MOUTHS[mSel.value]; put(m ? { mouth: true, mName: mSel.value, mDiv: m.div, mLen: m.len, mPat: m.pat.slice() } : { mName: 'Custom' }); });
+    mr0.append(mSel, lab('STEP')); tip(segs(mr0, 'elementsLab.mDiv', [[2, '8THS'], [3, '8T'], [4, '16THS'], [6, '16T']]), 'How long a step is, at the SEQ tempo.');
+    mr0.append(lab('LEN')); addSelect(mr0, { path: 'elementsLab.mLen', numeric: true, options: Array.from({ length: 16 }, (_, i) => [i + 1, String(i + 1)]) });
+    const ROWS = [['VOWEL', ['·', 'OO', 'OH', 'AH', 'EH', 'EE'], 1, 6], ['VOICE', ['·', 'DAH', 'GAH', 'BARK'], 6, 4], ['TONGUE', ['·', 'STOP', 'PUSH'], 24, 3]];
+    const mGrid = el('div', 're-mgrid'); const cells = [];
+    ROWS.forEach(([name, names, unit, count], r) => {
+      mGrid.append(el('span', 're-lab re-mname', name));
+      for (let i = 0; i < 16; i++) {
+        const b = el('button', 're-mcell', '·'); b.type = 'button'; b.dataset.r = r; b.dataset.i = i;
+        b.addEventListener('click', (e) => {
+          const L = L0(), pat = (L.mPat || E.DEF.mPat).slice(), c = pat[i] || 0, cur = Math.floor(c / unit) % count;
+          const nx = e.altKey ? 0 : (cur + (e.shiftKey ? count - 1 : 1)) % count;
+          pat[i] = c - cur * unit + nx * unit; put({ mPat: pat, mName: 'Custom', mouth: true });
+        });
+        mGrid.append(b); cells.push([b, r, i, names, unit, count]);
+      }
+    });
+    mth.append(mr0, mGrid);
+    grid.insertBefore(mth, setupPlay);
+    widgets.push({ path: 'elementsLab', paint: () => {
+      const L = L0(); mth.style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (L.inst !== 'didgeridoo') return;
+      mSel.value = E.MOUTHS[L.mName] ? L.mName : 'Custom';
+      const pat = L.mPat || E.DEF.mPat, len = L.mLen || 16;
+      cells.forEach(([b, r, i, names, unit, count]) => { const v = Math.floor((pat[i] || 0) / unit) % count; b.textContent = names[v]; b.classList.toggle('on', v > 0); b.classList.toggle('off', i >= len); });
+      mthH.classList.toggle('on', !!L.mouth);
+    } });
+    // the playhead: from the SEQ's last downbeat while it plays, else from the last key
+    (function head() {
+      requestAnimationFrame(head); if (!mth.offsetParent) return; const L = L0(); let at = -1;
+      if (L.mouth && engine && engine.ctx) {
+        const bpm = Math.max(20, +(state.seq && state.seq.bpm) || 120), div = L.mDiv || 4, len = L.mLen || 16;
+        const beat = E.syncAt && performance.now() - E.syncAt < 1500 ? E.syncBeat + (engine.ctx.currentTime - E.syncTime) * bpm / 60 : (E.live.down ? (performance.now() - E.live.down) / 1000 * bpm / 60 : -1);
+        if (beat >= 0) at = ((Math.floor(beat * div) % len) + len) % len;
+      }
+      cells.forEach(([b, , i]) => b.classList.toggle('now', i === at));
+    })();
+/*}F*/    pageNode.append(grid);
     const engIv = setInterval(() => { if (eng2.firstChild) { clearInterval(engIv); return; } if (window.__engRow) { try { eng2.append(window.__engRow()); E.paintRows(); } catch (e) { /* not yet */ } } }, 400);
 
     // ---- painting: status, presets for this instrument, the mode strip

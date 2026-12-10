@@ -60,3 +60,13 @@ render bit-identically (the plugin's 229 parity cases, before and after):
 Checks (tests/): `breath_tuning.js` (every instrument across its range within ~2 cents), `breath_features.js` (13 behaviours),
 `breath_fuzz.js` (90 random sessions at 44.1 / 48 / 96 kHz: no NaN, no hung voice), `page_breath.py` (trial 57 in Chrome:
 menu, panels, every preset sounds with its SPACE, SOLO sends Mosaic no notes, GESTURE lane 10, no console errors).
+
+## Rhythmic mouth (trial 58)
+`python3 ../build_trial58.py` builds `mosaic-formula-trial-58.html` from trial 57; removing its 16 BM blocks gives trial 57 byte for byte.
+The didgeridoo's MOUTH panel: a 16-step pattern at the SEQ tempo (8ths, 8th triplets, 16ths, 16th triplets; LEN 1..16), each
+step = vowel (oo oh ah eh ee) + voice syllable (dah gah bark) + tongue (stop, push), stored as one number: vowel + 6 x voice + 24 x tongue.
+Built-in patterns: Wah Wah, Oo Ee Ah, Diddly, Dingo Bark, Kookaburra, Gallop; 3 presets. Clock: the hooks see each SEQ step's gate;
+at a downbeat the engine gets `{ type: 'sync', beat, time }` (the beat from the SEQ's anchor and BPM), so the pattern sits on the SEQ
+grid; without the SEQ the pattern starts on the note. `RECore.idle(n)` keeps the clock running through silence.
+With MOUTH off the didgeridoo renders exactly as in trial 57 (the 91 breath cases, byte for byte). The RESONANT tab also gets the
+on-light (●) that WAVE and FORMULA have. Checks: `tests/mouth_features.js` (7), `page_breath.py` on trial 58.
