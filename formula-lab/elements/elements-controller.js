@@ -192,7 +192,10 @@
         if (!fresh && lab.sceneN !== undefined && lab.sceneN !== S.sceneN && E.onScene) { const i = Math.round(+lab.sceneN); setTimeout(() => E.onScene(i), 0); }
         // CHOKE from the PADS view: a counter, so the plugin (which reads this state) chokes too
         if (!fresh && lab.choke !== undefined && lab.choke !== S.choke && node) post({ type: 'choke' });
-        // the SEQ gesture lane writes gesture (0..5), the page writes excite: whichever changed wins
+/*F{*//*BA*/
+        // a loaded preset or project: its excite is the truth, its gesture follows (presets carry DEF's stale gesture 0, which read as a lane move to STRIKE)
+        if (fresh && DSP.EXCITES.indexOf(lab.excite) >= 0) lab.gesture = DSP.EXCITES.indexOf(lab.excite);
+/*}F*/        // the SEQ gesture lane writes gesture (0..5), the page writes excite: whichever changed wins
         const g = Math.round(+lab.gesture);
         if (lab.gesture !== undefined && g !== S.gesture && DSP.EXCITES[g] && lab.excite === S.excite) lab.excite = DSP.EXCITES[g];
         Object.assign(S, sane(lab)); lab.gesture = S.gesture;
