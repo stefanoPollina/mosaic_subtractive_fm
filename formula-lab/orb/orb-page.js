@@ -1,0 +1,262 @@
+  // the ORB page's icon in the brand mark: a pad with an orbit and its point
+  function orbIcon(id) {
+    if (id !== 'orb') return;
+    const g = document.querySelector('.brand svg .pg-ico'); if (!g) return;
+    g.innerHTML = '<rect x="7" y="7" width="22" height="22" rx="3" opacity=".55"/><path d="M18 11 C26 11 26 25 18 25 C10 25 10 11 18 11 Z"/><circle cx="18" cy="18" r="1.6"/><circle cx="24.6" cy="14.6" r="2.2" fill="#e2a84a"/>';
+    const wave = document.querySelector('.brand svg > path'); if (wave) wave.style.display = 'none';
+  }
+  /* ORB page (trial 60): the pad, the four engine corners, MORPH and ORBIT. Settings live in state.orb (presets and projects
+     carry them; ORB X, Y, SIZE, ROTATE and CHAOS record into SEQ knob lanes with ARM on). Hover text explains; no text on panels. */
+  function buildOrbPage() {
+    const O = window.MosaicORB, C = window.MosaicORBCore;
+    const pageNode = el('div', 'page page-orb'); pageNode.dataset.page = 'orb';
+    if (!O || !C) { pageNode.append(el('p', '', 'ORB did not load.')); return pageNode; }
+    const S0 = () => { if (!state.orb) state.orb = C.sane({}); return state.orb; };
+    window.__orbState = () => { S0(); return state; };
+    const write = (o) => { state.orb = o; schedule(); paintAll(); };
+    const put = (o) => { Object.assign(S0(), o); schedule(); paintAll(); };
+    window.__orbPut = (o) => put(o || {});   // tests and other pages set ORB through this
+    let qT = 0, qO = null; const putSoon = (o) => { qO = Object.assign(qO || {}, o); if (qT) return; qT = setTimeout(() => { qT = 0; const q = qO; qO = null; put(q); }, 50); };
+    const btn = (cls, text, hint) => { const b = el('button', cls, text); b.type = 'button'; if (hint) b.title = hint; return b; };
+    const panel = (cls, title, hint) => { const c = el('section', 'panel orb-panel ' + cls); const h = el('h3', '', title); if (hint) h.title = hint; c.append(h); return [c, h]; };
+    const row = (cls) => el('div', 'orb-row' + (cls ? ' ' + cls : ''));
+    const lab = (t) => el('span', 'orb-lab', t);
+    const COL = ['#e2a84a', '#f08a3c', '#e0503c', '#efe2c4'], POS = ['TOP LEFT', 'TOP RIGHT', 'BOTTOM LEFT', 'BOTTOM RIGHT'];
+    const PAGE_OF = { m: 'play', w: 'wt', f: 'formula', e: 'elements' };
+    const loaded = (k) => {
+      try {
+        if (k === 'm') return (state.name || 'Init') + ' · A' + (state.layers && state.layers.B && state.layers.B.enabled ? '+B' : '');
+        if (k === 'w') { const s = window.MosaicWT.S; return s.on ? (s.kitName || s.name || 'Wavetable kit') : 'off'; }
+        if (k === 'f') { const f = window.MosaicFormula.engine(); return f.on ? (f.name || f.preset || 'Formula engine') : 'off'; }
+        if (k === 'e') { const s = window.MosaicElements.S, I = window.MosaicElements.INSTRUMENTS[s.inst]; return s.on ? ((I && I.name) || s.inst) + (s.mouth ? ' · ' + (s.mName || 'phrase') : '') : 'off'; }
+      } catch (e) { /* not built yet */ }
+      return '';
+    };
+    const nearest = () => { let b = 0; for (let k = 1; k < 4; k++) if (O.live.g[k] > O.live.g[b]) b = k; return b; };
+
+    const grid = el('div', 'orb-grid'); pageNode.append(grid);
+    // ---- the pad
+    const [padP, padH] = panel('orb-pad-panel', 'ORB', 'Drag the point to mix the engines; with ORBIT on it travels by itself around the point. DRAW: draw a path on the pad.');
+    const status = el('span', 'orb-status', ''); padH.append(status);
+    const pad = el('div', 'orb-pad'); const cv = el('canvas', ''); pad.append(cv); padP.append(pad);
+    pad.setAttribute('role', 'application'); pad.setAttribute('aria-label', 'ORB pad: drag the point to mix the four engines');
+    const cl = POS.map((p, k) => { const d = el('div', 'orb-cl orb-cl' + k); d.append(el('small', '', (k + 1) + '  ' + p), el('b', ''), el('span', '')); pad.append(d); return d; });
+    grid.append(padP);
+
+    // ---- the right column: MORPH, the corners, ORBIT
+    const right = el('div', 'orb-right'); grid.append(right);
+    const [mP] = panel('orb-morph', 'MORPH', 'ORB ON: every engine plays (in BLEND) and the point mixes them. Off: the engines go back to how they were.');
+    const mr = row(); const onB = btn('switch orb-on', 'ORB ON', 'Every engine plays every key; the point mixes them.');
+    onB.addEventListener('click', () => { O.engage(!S0().on, write); });
+    widgets.push({ path: 'orb', paint: () => onB.classList.toggle('on', !!S0().on) });
+    mr.append(onB);
+    const kn = el('div', 'orb-dials');
+    addKnob(kn, { path: 'orb.x', label: 'X', min: 0, max: 1, def: 0.5, format: (v) => Math.round((v - 0.5) * 200) + '%' });
+    addKnob(kn, { path: 'orb.y', label: 'Y', min: 0, max: 1, def: 0.5, format: (v) => Math.round((0.5 - v) * 200) + '%' });
+    addKnob(kn, { path: 'orb.focus', label: 'FOCUS', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.15 ? 'BLEND' : v > 0.85 ? 'SHARP' : Math.round(v * 100) + '%') });
+    kn.lastElementChild.title = 'How sharply the point picks: low, the engines blend softly across the pad; high, the nearest corner takes over and the others drop away.';
+    mr.append(kn);
+    const vr = row('orb-stack'); vr.append(lab('VIEW')); addSegments(vr, { path: 'orb.view', options: [['star', 'STAR'], ['rings', 'RINGS'], ['off', 'OFF']] });
+    vr.lastElementChild.title = 'The middle of the pad: the sound now as a star (SPECTRUM) or spreading rings. (In the plugin the page does not hear the audio: no picture.)';
+    vr.append(lab('REPEATS')); addSelect(vr, { path: 'orb.repeats', numeric: true, options: [1, 2, 4, 8, 16].map((n) => [n, n + (n === 1 ? ' TURN' : ' TURNS')]) });
+    vr.lastElementChild.title = 'How much of the path stays drawn (the attractors, Chaos, the knobs moving).';
+    mP.append(mr, vr); right.append(mP);
+
+    const cards = el('div', 'orb-cards'); right.append(cards);
+    const cEls = [0, 1, 2, 3].map((k) => {
+      const c = el('section', 'panel orb-card'); c.style.setProperty('--c', COL[k]);
+      const h = el('h3', '', (k + 1) + '  ' + POS[k]);
+      const sel = el('select', 'slim'); C.ENGINES.forEach((e) => { const o = el('option', '', C.ENGINE_NAMES[e]); o.value = e; sel.append(o); });
+      sel.title = 'The engine in this corner (the one it replaces moves to where this one was).';
+      sel.addEventListener('change', () => { const cs = S0().corners.slice(), j = cs.indexOf(sel.value); cs[j] = cs[k]; cs[k] = sel.value; put({ corners: cs }); });
+      const what = btn('orb-what', '', 'What this engine is playing: open its page to change it.');
+      what.addEventListener('click', () => { const b = document.querySelector('.tabs [data-page="' + PAGE_OF[S0().corners[k]] + '"]'); if (b) b.click(); });
+      const bar = el('div', 'orb-bar'); const fill = el('i', ''); bar.append(fill); const pc = el('span', 'orb-pc', '');
+      c.append(h, sel, what, bar, pc); cards.append(c); return { c, sel, what, fill, pc };
+    });
+
+    const [oP] = panel('orb-orbit', 'ORBIT', 'The point travels by itself around the X / Y point, locked to the SEQ (one turn = DIVISION). SIZE 0 = by hand.');
+    const or1 = row(); addSwitch(or1, { path: 'orb.orbit', label: 'ORBIT ON' });
+    or1.append(lab('SHAPE'));
+    const shSel = el('select', 'slim orb-shape'); C.GROUPS.forEach(([g, ks]) => { const og = el('optgroup', ''); og.label = g; ks.forEach((k) => { const o = el('option', '', C.SHAPE_NAMES[k]); o.value = k; og.append(o); }); shSel.append(og); });
+    shSel.title = 'The path: shapes, spirals (Archimedean, Fermat, Vogel, Doyle, hyperbolic, logarithmic, helix, Nielsen, Doppler, galactic), attractors (Lorenz, Rössler, Aizawa, Thomas, Chaos), the path you drew, or a wavetable seen in 3D.';
+    shSel.addEventListener('change', () => { const k = +shSel.value, o = { shape: k, orbit: true }; if (k === C.WAVE && !S0().path.length) Object.assign(o, wavePath(S0().wt || firstTable())); put(o); });
+    or1.append(shSel); widgets.push({ path: 'orb.shape', paint: () => { shSel.value = String(S0().shape); } });
+    const wtRow = row(); wtRow.append(lab('TABLE')); const wtSel = el('select', 'slim'); wtRow.append(wtSel); wtSel.title = 'The wavetable the path follows: its frames stacked into the pad, read across one after another.';
+    const tables = () => { try { return window.MosaicWT.bank.json.tables; } catch (e) { return []; } };
+    const firstTable = () => (tables()[0] || {}).id || '';
+    // a wavetable as a path (its 2048-sample frames read by WT's own renderer)
+    const wavePath = (id) => { const t = (window.MosaicWT && window.MosaicWT.bank.byId[id]) || null; if (!t || !window.WT) return { wt: id, path: [] };
+      try { return { wt: id, path: C.wavePath((m) => window.WT.renderFrame(t, m), 12, 21) }; } catch (e) { console.error('ORB wavetable:', e); return { wt: id, path: [] }; } };
+    wtSel.addEventListener('change', () => put(Object.assign({ shape: C.WAVE, orbit: true }, wavePath(wtSel.value))));
+    widgets.push({ path: 'orb', paint: () => { const s = S0(); wtRow.style.display = s.shape === C.WAVE ? '' : 'none';
+      if (!wtSel.options.length) tables().forEach((t) => { const o = el('option', '', t.name + ' · ' + (t.category || '')); o.value = t.id; wtSel.append(o); });
+      wtSel.value = s.wt || firstTable(); } });
+    // OSCILLATOR: the waveform the point traces, tweaked live (or LINKed to MOSAIC layer A or B's oscillator)
+    const oscBox = el('div', 'orb-osc');
+    const os1 = row(); os1.append(lab('WAVE')); addSegments(os1, { path: 'orb.osc.wave', options: [[0, 'SINE'], [1, 'TRI'], [2, 'SAW'], [3, 'SQUARE']] });
+    os1.append(lab('LINK')); addSegments(os1, { path: 'orb.osc.link', options: [['', 'OWN'], ['A', 'LAYER A'], ['B', 'LAYER B']] });
+    os1.lastElementChild.title = 'OWN: these settings. LAYER A / B: the path follows that MOSAIC layer\'s oscillator as you tweak it (wave, FM ratio and index, PD, fold, xmod, sub).';
+    const okn2 = el('div', 'orb-dials orb-oscdials');
+    [['ratio', 'RATIO', 0.25, 8, 2, (v) => v.toFixed(2)], ['index', 'FM', 0, 8, 0, (v) => v.toFixed(1)], ['pd', 'PD', 0, 1, 0, (v) => Math.round(v * 100) + '%'], ['fold', 'FOLD', 0, 1, 0, (v) => Math.round(v * 100) + '%'],
+      ['xmod', 'XMOD', 0, 1, 0, (v) => Math.round(v * 100) + '%'], ['sub', 'SUB', 0, 1, 0, (v) => Math.round(v * 100) + '%'], ['phase', 'PHASE', 0, 1, 0.25, (v) => Math.round(v * 360) + '°']]
+      .forEach(([k, l, mn, mx, d, f]) => addKnob(okn2, { path: 'orb.osc.' + k, label: l, min: mn, max: mx, def: d, format: f }));
+    [...okn2.children].forEach((n, i) => { n.title = ['Y turns this many times for each turn of X (whole numbers close the picture; others drift).', 'FM: X pushes Y\'s phase (more = tangled loops).', 'Phase distortion: bends the wave\'s speed within each cycle.', 'Folds the wave back on itself.', 'Cross-mod: Y pushes X back.', 'A loop an octave down mixed in (two cycles to close).', 'Where Y starts against X (90° = a circle at ratio 1).'][i]; });
+    oscBox.append(os1, okn2);
+    widgets.push({ path: 'orb', paint: () => { const s = S0(); oscBox.style.display = s.shape === C.OSC ? '' : 'none'; okn2.classList.toggle('linked', !!(s.osc && s.osc.link)); } });
+    const mo = row(); mo.append(lab('MOTION')); addSegments(mo, { path: 'orb.motion', options: [[0, 'SMOOTH'], [1, 'SEQ STEPS']] });
+    mo.lastElementChild.title = 'SMOOTH: along the curve. SEQ STEPS: on the curve once per step (STEP), gliding to the next (GLIDE), until the loop comes round again.';
+    const or2 = row(); or2.append(lab('DIRECTION')); addSegments(or2, { path: 'orb.dir', options: [[0, 'FORWARD'], [1, 'REVERSE'], [2, 'PING-PONG']] });
+    const or3 = row(); or3.append(lab('DIVISION')); addSelect(or3, { path: 'orb.div', numeric: true, options: C.DIV_NAMES.map((n, i) => [i, n]) });
+    or3.lastElementChild.title = 'One turn of the path, at the SEQ tempo.';
+    or3.append(lab('STEP')); addSelect(or3, { path: 'orb.step', numeric: true, options: C.STEP_NAMES.map((n, i) => [i, n]) });
+    or3.lastElementChild.title = 'SEQ STEPS: how long each point lasts.';
+    const okn = el('div', 'orb-dials');
+    addKnob(okn, { path: 'orb.size', label: 'SIZE', min: 0, max: 1, def: 1, format: (v) => (v < 0.005 ? 'HAND' : Math.round(v * 100) + '%') });
+    addKnob(okn, { path: 'orb.rot', label: 'ROTATE', min: -180, max: 180, def: 0, format: (v) => Math.round(v) + '°' });
+    addKnob(okn, { path: 'orb.tilt', label: 'TILT', min: -90, max: 90, def: 0, format: (v) => Math.round(v) + '°' });
+    addKnob(okn, { path: 'orb.chaos', label: 'CHAOS', min: 0, max: 1, def: 0, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
+    addKnob(okn, { path: 'orb.glide', label: 'GLIDE', min: 0, max: 1, def: 0.3, format: (v) => Math.round(v * 100) + '%' });
+    [...okn.children].forEach((n, i) => { n.title = ['How far the path reaches (0: the point stays where you put it).', 'Turns the path around the point.', 'Tips the path toward you: the helix, the attractors and the wavetable are seen in 3D.', 'A wandering added to any path.', 'SEQ STEPS: how much of each step glides to the next point.'][i]; });
+    const dr = el('div', 'orb-draw'); const dcv = el('canvas', ''); dr.append(dcv); dr.title = 'Draw a path here (it becomes the DRAWN shape, around the X / Y point).';
+    const drB = btn('orb-small', 'DRAW ON PAD', 'Draw a path straight onto the pad (it plays as DRAWN, the pad\'s full size).'); let drawMode = false;
+    drB.addEventListener('click', () => { drawMode = !drawMode; drB.classList.toggle('on', drawMode); });
+    padH.insertBefore(drB, status);
+    const clB = btn('', 'CLEAR DRAWING', 'Clear the drawn path.'); clB.addEventListener('click', () => put({ draw: [] }));
+    const db = el('div', 'orb-big orb-one'); db.append(clB);
+    oP.append(or1, wtRow, oscBox, mo, or2, or3, okn, dr, db); right.append(oP);
+
+    // ---- drawing: a path in -1..1, at most MAXP points spaced evenly along it
+    const resample = (pts) => {
+      if (pts.length < 4) return [];
+      const P = []; for (let i = 0; i < pts.length; i += 2) P.push([pts[i], pts[i + 1]]);
+      const d = [0]; for (let i = 1; i < P.length; i++) d.push(d[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+      const L = d[d.length - 1]; if (L < 0.05) return [];
+      const n = Math.min(C.MAXP, Math.max(8, Math.round(L * 20))), out = []; let j = 0;
+      for (let i = 0; i < n; i++) { const s = L * i / n; while (j < P.length - 2 && d[j + 1] < s) j++; const f = (s - d[j]) / Math.max(1e-9, d[j + 1] - d[j]);
+        out.push(+(P[j][0] + (P[j + 1][0] - P[j][0]) * f).toFixed(3), +(P[j][1] + (P[j + 1][1] - P[j][1]) * f).toFixed(3)); }
+      return out;
+    };
+    const rel = (e, node) => { const r = node.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
+    let stroke = null;
+    pad.addEventListener('pointerdown', (e) => {
+      pad.setPointerCapture(e.pointerId); const [x, y] = rel(e, pad);
+      if (drawMode) { stroke = { pts: [2 * x - 1, 2 * y - 1], pad: true }; return; }
+      stroke = { drag: true }; putSoon({ x: +x.toFixed(3), y: +y.toFixed(3) }); recordAuto('orb.x', x); recordAuto('orb.y', y);
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!stroke) return; const [x, y] = rel(e, pad);
+      if (stroke.pts) { stroke.pts.push(2 * x - 1, 2 * y - 1); return; }
+      putSoon({ x: +x.toFixed(3), y: +y.toFixed(3) }); recordAuto('orb.x', x); recordAuto('orb.y', y);
+    });
+    const end = () => {
+      if (stroke && stroke.pts) { const d = resample(stroke.pts); if (d.length) { put({ draw: d, x: 0.5, y: 0.5, size: 1, rot: 0, tilt: 0, shape: C.DRAWN, orbit: true }); } drawMode = false; drB.classList.remove('on'); }
+      stroke = null;
+    };
+    pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+    let dstroke = null;
+    dr.addEventListener('pointerdown', (e) => { dr.setPointerCapture(e.pointerId); const [x, y] = rel(e, dr); dstroke = [2 * x - 1, 2 * y - 1]; });
+    dr.addEventListener('pointermove', (e) => { if (!dstroke) return; const [x, y] = rel(e, dr); dstroke.push(2 * x - 1, 2 * y - 1); });
+    const dend = () => { if (dstroke) { const d = resample(dstroke); if (d.length) put({ draw: d, shape: C.DRAWN, orbit: true }); } dstroke = null; };
+    dr.addEventListener('pointerup', dend); dr.addEventListener('pointercancel', dend);
+
+    // ---- painting the panels
+    widgets.push({ path: 'orb', paint: () => {
+      const s = S0();
+      status.textContent = !s.on ? 'OFF' : (s.orbit ? 'ORBIT · ' + C.SHAPE_NAMES[s.shape] + ' · ' + C.DIV_NAMES[s.div] + (s.motion ? ' · ' + C.STEP_NAMES[s.step] + ' STEPS' : '') : 'BY HAND');
+      status.classList.toggle('on', !!s.on);
+      cEls.forEach((c, k) => { c.sel.value = s.corners[k]; });
+      const tb = document.querySelector('.tabs [data-page="orb"]'); if (tb) tb.classList.toggle('orb-live', !!s.on);   // the ORB tab's on-light
+    } });
+
+    // ---- the pad and the small DRAW box, every frame while the page shows
+    let an = null, spec = null, hist = [], lastHist = 0;
+    const path = new C.Orbit(); let formKey = '', formPts = [];
+    const fit = (canvas, node) => { const r = node.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) { canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); }
+      const x = canvas.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [x, r.width, r.height]; };
+    function analyser() {
+      if (an || window.MosaicPlugin || !engine || !engine.ctx || !engine.master) return an;
+      an = engine.ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.75; engine.master.connect(an); spec = new Uint8Array(an.frequencyBinCount); return an;
+    }
+    // 72 bands, log-spaced 60 Hz .. 12 kHz, 0..1 (the whole mix, or one engine's analyser)
+    function bands(a0) {
+      const a = a0 || analyser(); if (!a) return null; if (!spec || spec.length !== a.frequencyBinCount) spec = new Uint8Array(a.frequencyBinCount); a.getByteFrequencyData(spec);
+      const sr = engine.ctx.sampleRate, N = spec.length, out = new Float32Array(72);
+      for (let i = 0; i < 72; i++) { const f0 = 60 * Math.pow(200, i / 72), f1 = 60 * Math.pow(200, (i + 1) / 72); let a = Math.floor(f0 / (sr / 2) * N), b = Math.max(a + 1, Math.ceil(f1 / (sr / 2) * N)); let m = 0; for (let j = a; j < b && j < N; j++) m = Math.max(m, spec[j]); out[i] = m / 255; }
+      return out;
+    }
+    const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a.toFixed(3)})`;
+    (function draw() {
+      requestAnimationFrame(draw); if (!pageNode.classList.contains('on')) return;
+      { const pb = pageNode.getBoundingClientRect(), pt = pad.getBoundingClientRect(), k = pad.offsetHeight ? pt.height / pad.offsetHeight : 1;   // square, as big as the page shows (Mosaic scales its UI: k)
+        const avail = Math.floor((pb.bottom - pt.top) / (k || 1) - 18), wide = Math.floor(padP.clientWidth - 24);
+        const h = Math.max(280, Math.min(avail, wide)) + 'px'; if (pad.style.height !== h) { pad.style.height = h; pad.style.width = h; } }
+      const s = S0(), L = O.live, [x, W, H] = fit(cv, pad); x.clearRect(0, 0, W, H);
+      const px = (u) => u * W, py = (v) => v * H, nk = nearest(), col = COL[nk];
+      // depth: a soft glow toward the corner that is winning
+      const gr = x.createRadialGradient(px(L.x), py(L.y), 0, px(L.x), py(L.y), Math.max(W, H)); gr.addColorStop(0, rgba(col, s.on ? 0.10 : 0.04)); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+      x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 1; x.beginPath(); x.moveTo(W / 2, 0); x.lineTo(W / 2, H); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
+      // the sound now, around the X / Y point
+      const cx = px(s.x), cy = py(s.y), Rr = Math.min(W, H);
+      if (s.view !== 'off' && s.on) {
+        const b = s.view === 'rings' ? bands() : null;
+        if (s.view === 'star' && !window.MosaicPlugin) {
+          // four stars over each other: each engine's own spectrum, in its corner's colour, its size following its share. The
+          // spectrum shapes one arm (lows on its centre line, highs to its sides), mirrored and repeated round K points (symmetric
+          // across every axis); the four share the same points, so it stays one star made of four coloured layers that add where they overlap.
+          const K = 8, M = 6, r0 = Rr * 0.03, half = Math.PI / K, sub = half / M;
+          const order = [0, 1, 2, 3].sort((p, q) => L.g[p] - L.g[q]);
+          x.save(); x.globalCompositeOperation = 'lighter';
+          for (const k of order) {
+            const an2 = O.analysers[s.corners[k]], bk = an2 && L.active[k] ? bands(an2) : null; if (!bk) continue;
+            const share = L.g[k] * L.g[k], prof = [];
+            for (let j = 0; j < M; j++) { const lo = Math.floor(j * 72 / M), hi = Math.floor((j + 1) * 72 / M); let v = 0; for (let q = lo; q < hi; q++) v = Math.max(v, bk[q]); prof.push(r0 + Rr * 0.32 * Math.pow(v, 1.4) * (1 - 0.1 * j)); }
+            if (prof.every((r) => r < r0 * 1.2)) continue;
+            const turn = 0; x.beginPath(); let first = true;   // all on the same 8 points: one star, four coloured layers
+            for (let a = 0; a < K; a++) { const c = -Math.PI / 2 + a * 2 * half + turn;
+              for (let side = -1; side <= 1; side += 2) for (let t = 0; t < M; t++) {
+                const j = side < 0 ? M - 1 - t : t, ang = c + side * j * sub, vang = c + side * (j + 0.5) * sub;
+                const P = [cx + prof[j] * Math.cos(ang), cy + prof[j] * Math.sin(ang)], V = [cx + r0 * Math.cos(vang), cy + r0 * Math.sin(vang)];
+                if (side < 0) { if (first) { x.moveTo(V[0], V[1]); first = false; } else x.lineTo(V[0], V[1]); x.lineTo(P[0], P[1]); }
+                else { x.lineTo(P[0], P[1]); x.lineTo(V[0], V[1]); }
+              } }
+            x.closePath(); const sg = x.createRadialGradient(cx, cy, 0, cx, cy, Rr * 0.34); sg.addColorStop(0, rgba(COL[k], 0.25 + 0.5 * share)); sg.addColorStop(1, rgba(COL[k], 0.04));
+            x.fillStyle = sg; x.strokeStyle = rgba(COL[k], 0.35 + 0.6 * share); x.lineWidth = 1; x.fill(); x.stroke();
+          }
+          x.restore();
+        } else if (b && s.view === 'rings') {
+          const now = performance.now(); if (now - lastHist > 60) { hist.unshift(b); lastHist = now; if (hist.length > 28) hist.pop(); }
+          hist.forEach((h, age) => { const r0 = Rr * (0.06 + age * 0.016); for (let i = 0; i < 72; i++) { const v = h[i]; if (v < 0.08) continue; const a = -Math.PI / 2 + i / 72 * Math.PI; for (const sgn of [1, -1]) { const aa = -Math.PI / 2 + sgn * (a + Math.PI / 2); x.strokeStyle = rgba(col, v * (1 - age / 28) * 0.8); x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx + r0 * Math.cos(aa), cy + r0 * Math.sin(aa)); x.lineTo(cx + (r0 + 3 + 9 * v) * Math.cos(aa), cy + (r0 + 3 + 9 * v) * Math.sin(aa)); x.stroke(); } } });
+        }
+      }
+      // the path: a periodic shape drawn whole, an attractor / Chaos / SEQ steps as the trail it leaves
+      if (s.orbit && s.size > 0.005) {
+        x.strokeStyle = 'rgba(239,226,196,.55)'; x.lineWidth = 1.3; x.beginPath();
+        const whole = C.ATT.indexOf(s.shape) < 0 && s.shape !== C.CHAOS, loop = 4 * C.DIVS[s.div];
+        if (whole) { path.setDraw(s.draw); path.setPath(s.path); const o = Object.assign({}, s, { dir: 0, motion: 0, chaos: 0, osc: C.linkOsc(s.osc, state) }), nl = s.shape === C.OSC ? Math.min(8, s.repeats) : 1, np = 400 * nl;
+          for (let i = 0; i <= np; i++) { const p = path.at(o, loop * nl * i / np * 0.9999); if (i) x.lineTo(px(p[0]), py(p[1])); else x.moveTo(px(p[0]), py(p[1])); } }
+        else {
+          // an attractor: its whole form, faint (worked out once per setting), then the trail it has left
+          if (C.ATT.indexOf(s.shape) >= 0) { const key = [s.shape, s.x, s.y, s.size, s.rot, s.tilt].join(); if (formKey !== key) { formKey = key; formPts = new C.Orbit().form(s, 24, 3); }
+            x.save(); x.strokeStyle = 'rgba(239,226,196,.13)'; x.lineWidth = 1; x.beginPath(); for (let i = 0; i + 1 < formPts.length; i += 2) { if (i) x.lineTo(px(formPts[i]), py(formPts[i + 1])); else x.moveTo(px(formPts[i]), py(formPts[i + 1])); } x.stroke(); x.restore(); x.beginPath(); }
+          const t = L.trail; for (let i = 0; i + 1 < t.length; i += 2) { if (i) x.lineTo(px(t[i]), py(t[i + 1])); else x.moveTo(px(t[i]), py(t[i + 1])); }
+        }
+        x.stroke();
+        if (s.motion && whole) { const sb = C.STEPS[s.step], n = Math.min(256, Math.round(loop / sb)), o = Object.assign({}, s, { motion: 0, chaos: 0 }); x.fillStyle = 'rgba(239,226,196,.75)';
+          for (let i = 0; i < n; i++) { const p = path.at(o, i * sb); x.beginPath(); x.arc(px(p[0]), py(p[1]), 2.2, 0, 7); x.fill(); } }
+      }
+      if (stroke && stroke.pts) { x.strokeStyle = '#e2a84a'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i + 1 < stroke.pts.length; i += 2) { const X = px((stroke.pts[i] + 1) / 2), Y = py((stroke.pts[i + 1] + 1) / 2); if (i) x.lineTo(X, Y); else x.moveTo(X, Y); } x.stroke(); }
+      // the X / Y ring, the line to the moving dot, the dot in its corner's colour
+      x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, 8, 0, 7); x.stroke();
+      if (s.on) { x.strokeStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(px(L.x), py(L.y)); x.stroke();
+        x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 16; x.beginPath(); x.arc(px(L.x), py(L.y), 6, 0, 7); x.fill(); x.shadowBlur = 0; }
+      // the corners: engine, what it plays, its share
+      cl.forEach((d, k) => { const e = s.corners[k], on = L.active[k]; d.children[1].textContent = C.ENGINE_NAMES[e]; d.children[2].textContent = on ? (s.on ? Math.round(L.g[k] * L.g[k] * 100) + '%' : '') + ' · ' + loaded(e) : 'OFF'; d.classList.toggle('dim', !on); d.style.setProperty('--c', COL[k]); });
+      cEls.forEach((c, k) => { const e = s.corners[k], sh = s.on ? L.g[k] * L.g[k] : 0; c.what.textContent = loaded(e) || '—'; c.fill.style.width = (sh * 100) + '%'; c.pc.textContent = s.on ? Math.round(sh * 100) + '% of the sound' + (k === nk ? ' · LEADING' : '') : ''; c.c.classList.toggle('lead', s.on && k === nk); c.c.classList.toggle('dim', !L.active[k]); });
+      // the small DRAW box
+      { const [g2, w2, h2] = fit(dcv, dr); g2.clearRect(0, 0, w2, h2); const d = dstroke || s.draw; g2.strokeStyle = dstroke ? '#e2a84a' : 'rgba(239,226,196,.7)'; g2.lineWidth = 1.5; g2.beginPath();
+        for (let i = 0; i + 1 < d.length; i += 2) { const X = (d[i] + 1) / 2 * w2, Y = (d[i + 1] + 1) / 2 * h2; if (i) g2.lineTo(X, Y); else g2.moveTo(X, Y); } if (!dstroke && d.length > 2) g2.closePath(); g2.stroke(); }
+    })();
+    return pageNode;
+  }

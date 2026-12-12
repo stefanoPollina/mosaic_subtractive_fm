@@ -183,7 +183,7 @@
   function route(engine) {
     if (!node) return;
     const d = S.bus ? engine.gate : engine.master;
-    if (d && d !== dest) { try { out.disconnect(); } catch (e) { /* not connected */ } out.connect(d); dest = d; }
+    if (d && d !== dest) { try { out.disconnect(); } catch (e) { /* not connected */ } out.connect(d); dest = d;/*F{*//*OR*/ if (window.MosaicORB) window.MosaicORB.tap('e', out, d);/*}F*/ }
   }
   function ensureNode(engine) {
     if (window.MosaicPlugin) return null;   // in the plugin the C++ engine plays (its bridge sends elementsLab)
