@@ -1298,7 +1298,62 @@ footer.bed {
 #userSafety .us.us-c > button { flex: none; padding: 3px 8px; }
 .bk-exp-note { margin: 0 10px 6px; } .bk-exp-more { color: var(--accent); cursor: help; }
 </style>
-<style id="mosaic-recorder-styles">
+<!--F{--><!--OR--><style id="orb-css">
+/* ORB page (trial 60): scoped to the page; sizes fixed so nothing moves when a value changes. */
+.page-orb.on{display:block;overflow:auto;padding:8px}
+.page-orb{--orb-acc:var(--accent,#e2a84a);--orb-line:var(--line-2,#3a3d42);--orb-dim:var(--dim,#a0a5af);--orb-text:var(--text,#e6ebf4);--orb-well:rgba(0,0,0,.28)}
+.orb-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:8px;align-items:start}
+.orb-panel{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:10px 12px;box-sizing:border-box}
+.orb-panel>h3{display:flex;align-items:center;gap:10px;min-height:22px;margin:0;padding:0}
+.orb-status{margin-left:auto;font-size:9.5px;letter-spacing:.12em;color:var(--orb-dim)}.orb-status.on{color:var(--orb-acc)}
+.orb-lab{font-size:9px;letter-spacing:.14em;color:var(--orb-dim);white-space:nowrap}
+.orb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.orb-row.orb-stack{display:grid;grid-template-columns:44px minmax(0,1fr) 60px 100px;gap:8px}
+.orb-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.orb-dials{display:flex;gap:10px;margin-left:auto}
+.orb-dials .knob,.orb-dials .knob *{white-space:nowrap}
+.orb-orbit .orb-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;margin:0}
+.orb-on{height:34px;padding:0 16px}
+/* the pad */
+.orb-pad{position:relative;height:520px;width:520px;max-width:100%;flex:0 0 auto;align-self:center;border-radius:8px;overflow:hidden;touch-action:none;cursor:crosshair;
+  background:radial-gradient(circle at 50% 50%,#1b1916 0%,#100f0e 55%,#0a0a0a 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.orb-pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.orb-cl{position:absolute;display:flex;flex-direction:column;gap:1px;pointer-events:none;max-width:46%;font-size:10px;color:var(--orb-dim)}
+.orb-cl small{font-size:8.5px;letter-spacing:.14em;color:var(--c,#e2a84a)}
+.orb-cl b{font-size:12px;letter-spacing:.06em;color:var(--orb-text)}
+.orb-cl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orb-cl.dim{opacity:.4}
+.orb-cl0{left:10px;top:8px}.orb-cl1{right:10px;top:8px;text-align:right;align-items:flex-end}
+.orb-cl2{left:10px;bottom:8px}.orb-cl3{right:10px;bottom:8px;text-align:right;align-items:flex-end}
+/* the corner cards */
+.orb-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orb-card{display:flex;flex-direction:column;gap:6px;margin:0;padding:8px 10px;box-sizing:border-box;border-top:2px solid var(--c,#e2a84a)}
+.orb-card>h3{margin:0;font-size:9.5px;letter-spacing:.14em;color:var(--c,#e2a84a)}
+.orb-card.lead{box-shadow:inset 0 0 0 1px var(--c,#e2a84a)}
+.orb-card.dim{opacity:.5}
+.orb-what{height:24px;padding:0 8px;border:1px solid var(--orb-line);border-radius:5px;background:var(--orb-well);color:var(--orb-text);font-size:10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.orb-bar{height:5px;border-radius:3px;background:var(--orb-well);overflow:hidden}.orb-bar i{display:block;height:100%;width:0;background:var(--c,#e2a84a)}
+.orb-pc{font-size:9px;letter-spacing:.06em;color:var(--orb-dim);min-height:12px}
+/* drawing */
+.orb-draw{position:relative;height:120px;border-radius:6px;background:var(--orb-well);box-shadow:inset 0 0 0 1px var(--orb-line);touch-action:none;cursor:crosshair}
+.orb-draw canvas{position:absolute;inset:0;width:100%;height:100%}
+.orb-big{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.orb-big button{height:30px;border-radius:6px;border:1px solid var(--orb-line);background:var(--orb-well);color:var(--orb-text);font-size:10px;letter-spacing:.14em;cursor:pointer}
+.orb-big button.on{border-color:var(--orb-acc);color:var(--orb-acc)}
+@media (max-width:980px){.orb-grid{grid-template-columns:1fr}}
+.tabs [data-page="orb"]{position:relative}
+.tabs [data-page="orb"].orb-live::after{content:"\25CF";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:8px;pointer-events:none}
+.orb-small{height:22px;padding:0 10px;margin-left:auto;border:1px solid var(--orb-line);border-radius:5px;background:var(--orb-well);color:var(--orb-text);font-size:9.5px;letter-spacing:.12em;cursor:pointer}.orb-small.on{border-color:var(--orb-acc);color:var(--orb-acc)}
+.orb-small+.orb-status{margin-left:8px}
+.orb-big.orb-one{grid-template-columns:1fr}
+.orb-shape{max-width:230px}
+.orb-orbit .orb-dials{grid-template-columns:repeat(5,minmax(0,1fr))}
+.orb-osc{display:flex;flex-direction:column;gap:6px;padding:6px 0;border-top:1px solid var(--orb-line);border-bottom:1px solid var(--orb-line)}
+.orb-oscdials{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;margin:0}
+.orb-oscdials.linked{opacity:.4}
+.orb-toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;max-width:520px;padding:10px 16px;border-radius:8px;background:#3a1512;border:1px solid #e0503c;color:#ffe9e4;font:12px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+</style>
+<!--}F--><style id="mosaic-recorder-styles">
 /* Recorder-only styling; inherited Mosaic typography and palette. */
 .page-rec.on{display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto;min-height:0;background:#111214;color:var(--text)}
 .page-rec *{box-sizing:border-box}.page-rec button,.page-rec select,.page-rec input{font:inherit;color:inherit}
@@ -1643,7 +1698,7 @@ const FORMULA_LAB_CSS = "\n:host{color-scheme:dark;--bg:#0b0c0e;--chassis:#0e0f1
 const FORMULA_LAB_HTML = "<main class=fp>\n<div class=fp-hide><label class=bpm>BPM<input id=bpm type=number min=40 max=220 value=140></label><div id=status></div><select id=presetChoice size=1></select><input id=file type=file accept=.json hidden><small id=libraryCount></small></div>\n<div class=fp-grid>\n<div class=fp-drop id=fpDrop hidden><div class=fp-dh><span class=fp-dt>FORMULA SOUNDS</span><input id=librarySearch type=search placeholder=\"Find a formula\"><small id=fpCount></small><button id=fpClose class=fp-nav type=button title=\"Close (Esc)\">\u2715</button></div><div class=fp-list id=fpList role=listbox aria-label=\"Formula presets\"></div></div>\n <div class=fp-col>\n  <section class=\"card fp-main\">\n   <div class=ch><h3>Formula</h3><span class=r><button id=start class=switch title=\"Formula engine on / off. Off: Mosaic plays as normal.\">ON</button></span></div>\n   <div class=segs id=feMode><button data-v=\"solo\" title=\"Only Formula is heard: Mosaic's layer A, layer B and WAVE are silent\">FORMULA ONLY</button><button data-v=\"blend\" title=\"Formula plays together with Mosaic's own layers\">+ MOSAIC</button></div>\n   <div class=fp-pair><span class=lbl>FX</span><div class=segs id=feBus><button data-v=\"false\" title=\"Dry, as in the lab, straight to Mosaic's master volume\">DRY</button><button data-v=\"true\" title=\"Through Mosaic's FX page: drive, delay, reverb, chorus, compressor, limiter\">MOSAIC</button></div><span class=lbl>Keys</span><div class=segs id=feKeys><button data-v=\"root\" title=\"Each preset's home note sits on C, as on the lab's keyboard\">ROOT</button><button data-v=\"abs\" title=\"Every key plays its own pitch\">PLAYED</button></div></div>\n   <small class=fp-msg id=feMsg hidden></small><small id=feState hidden></small>\n  </section>\n  <section class=\"card fp-lib\" id=library>\n   <div class=ch><h3>Formula presets</h3><span class=r><button id=previousPreset class=fp-nav title=\"Previous\">\u25c0</button><button id=nextPreset class=fp-nav title=\"Next\">\u25b6</button><button id=randomPreset class=fp-nav title=\"Load a random sound\">RANDOM</button></span></div>\n   <div class=fp-two hidden><select id=libraryCategory></select><select id=libraryFamily></select></div>\n   <button id=fpOpen class=fp-open type=button title=\"Browse every Formula sound\"><span id=fpCur>Choose a sound</span><b>\u25be</b></button>\n   <div class=fp-kv><div class=segs style=\"flex:1;grid-column:1/-1;width:100%\" title=\"For the Psy engine sounds\"><label class=segbtn style=\"flex:1\" title=\"Keep the current psy preset's rhythm while you switch to other psy sounds\"><input type=checkbox id=psyLock hidden>LOCK PATTERN</label><button id=psyMutate style=\"flex:1\" title=\"New seeded note sequence for the psy presets\">MUTATE</button></div><small id=psyLockNote></small></div>\n   <div class=\"sub detail\" id=libraryDetail></div>\n   <div class=fp-file><button id=save title=\"Download the Formula rack as JSON\">EXPORT</button><button id=load title=\"Load a Formula rack from a JSON file\">IMPORT</button></div>\n  </section>\n  <section class=\"card fp-about\"><div class=ch><h3>About this sound</h3></div><div id=fpAbout class=fp-ab></div></section>\n  <section class=\"card fp-recent\"><div class=ch><h3>Recent</h3><span class=r><button id=fpRecentClear class=fp-nav title=\"Clear the list\">CLEAR</button></span></div><div id=fpRecent class=\"fp-list fp-rl\"></div></section>\n </div>\n <div class=\"fp-col fp-mid\">\n  <section class=card>\n   <div class=ch><h3>Formula rack</h3><span class=r><button id=test class=pill title=\"440 Hz test tone\">TEST</button><button id=hold class=pill title=\"Hold the root note\">HOLD</button><button id=stop class=pill title=\"Release every Formula voice\">PANIC</button><span class=fp-gap></span><button id=restart class=pill>RESTART CYCLE</button><button id=add class=pill>+ INSTANCE</button></span></div>\n   <div class=fp-hg>\n    <span class=lbl>Audition</span><div class=fp-cell><div class=segs data-for=audition><button data-v=Performance>PERF</button><button data-v=Integration>INTEG</button><button data-v=Foundation>FOUND</button></div><select id=audition hidden><option>Performance</option><option>Integration</option><option>Foundation</option></select></div><span class=lbl>Mix</span><div class=fp-cell><div class=segs data-for=mix title=\"Instances: each generator on its own (027). Average: carrier-plus-formula averaging. Both: an even blend.\"><button data-v=lab>INST</button><button data-v=alpha>AVG</button><button data-v=both>BOTH</button></div><select id=mix hidden title=\"Instances: each generator stands on its own (027 behaviour). Average: the carrier and formula are averaged and generators share the level. Both: an even blend of the two.\"><option value=lab>Instances</option><option value=alpha>Average</option><option value=both>Both</option></select></div><div class=\"knobs fp-knobs\"><div class=knob tabindex=0 data-def=0 data-fmt=inv title=\"Shared inversion: mirrors every instance's cycle at once\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><circle class=\"track\" cx=\"24\" cy=\"24\" r=\"16\"></circle><circle class=\"arc\" cx=\"24\" cy=\"24\" r=\"16\"></circle><circle class=\"cap\" cx=\"24\" cy=\"24\" r=\"10.5\"></circle><line class=\"needle\" x1=\"24\" y1=\"24\" x2=\"24\" y2=\"9\"></line></svg><span class=kv></span><span class=kl>INV</span><input id=inversion type=range min=0 max=1 step=.01 value=0></div><div class=knob tabindex=0 data-def=.18 data-fmt=vol><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><circle class=\"track\" cx=\"24\" cy=\"24\" r=\"16\"></circle><circle class=\"arc\" cx=\"24\" cy=\"24\" r=\"16\"></circle><circle class=\"cap\" cx=\"24\" cy=\"24\" r=\"10.5\"></circle><line class=\"needle\" x1=\"24\" y1=\"24\" x2=\"24\" y2=\"9\"></line></svg><span class=kv></span><span class=kl>LEVEL</span><input id=volume type=range min=0 max=.5 step=.01 value=.18></div></div>\n    <span class=lbl>Notes</span><div class=fp-cell><div class=segs id=feFollow><button data-v=\"A\" title=\"Formula plays the notes Mosaic sends to layer A\">LAYER A</button><button data-v=\"B\" title=\"Formula plays the notes Mosaic sends to layer B\">LAYER B</button><button data-v=\"A+B\" title=\"Formula plays the notes of both layers\">A + B</button></div></div><span class=lbl>Voices</span><div class=fp-cell><div class=segs id=feVoices><button data-v=\"1\" title=\"1 voice\">1</button><button data-v=\"2\" title=\"2 voices\">2</button><button data-v=\"4\" title=\"4 voices\">4</button><button data-v=\"6\" title=\"6 voices\">6</button><button data-v=\"8\" title=\"8 voices\">8</button></div></div>\n    <span class=lbl>Source</span><div class=\"fp-cell fp-src\"><select id=wave><option>sine</option><option>triangle</option><option>saw</option><option>square</option><option>FM</option><option>spectral breathing</option><option>harmonic morph</option><option>additive</option><option>formula only</option></select><label class=pill title=\"Dry audition (bypass processing)\"><input type=checkbox id=dry hidden>DRY</label></div><span class=lbl>Root</span><div class=fp-cell><select id=root><option value=12>C0</option><option value=13>C#0</option><option value=14>D0</option><option value=15>D#0</option><option value=16>E0</option><option value=17>F0</option><option value=18>F#0</option><option value=19>G0</option><option value=20>G#0</option><option value=21>A0</option><option value=22>A#0</option><option value=23>B0</option><option value=24>C1</option><option value=25>C#1</option><option value=26>D1</option><option value=27>D#1</option><option value=28>E1</option><option value=29>F1</option><option value=30>F#1</option><option value=31>G1</option><option value=32>G#1</option><option value=33>A1</option><option value=34>A#1</option><option value=35>B1</option><option value=36>C2</option><option value=37>C#2</option><option value=38>D2</option><option value=39>D#2</option><option value=40>E2</option><option value=41>F2</option><option value=42>F#2</option><option value=43>G2</option><option value=44>G#2</option><option value=45>A2</option><option value=46>A#2</option><option value=47>B2</option><option value=48 selected>C3</option><option value=49>C#3</option><option value=50>D3</option><option value=51>D#3</option><option value=52>E3</option><option value=53>F3</option><option value=54>F#3</option><option value=55>G3</option><option value=56>G#3</option><option value=57>A3</option><option value=58>A#3</option><option value=59>B3</option><option value=60>C4</option><option value=61>C#4</option><option value=62>D4</option><option value=63>D#4</option><option value=64>E4</option><option value=65>F4</option><option value=66>F#4</option><option value=67>G4</option><option value=68>G#4</option><option value=69>A4</option><option value=70>A#4</option><option value=71>B4</option><option value=72>C5</option><option value=73>C#5</option><option value=74>D5</option><option value=75>D#5</option><option value=76>E5</option><option value=77>F5</option><option value=78>F#5</option><option value=79>G5</option><option value=80>G#5</option><option value=81>A5</option><option value=82>A#5</option><option value=83>B5</option><option value=84>C6</option></select></div>\n   </div>\n  </section>\n  <div id=rack></div>\n  <details class=\"inspector\" style=\"margin-top:10px\"><summary>ROUTING NOTES</summary><p class=note>Generation = audible source; modulation = route to another instance; processing = gate or feedback on the summed signal. Mix: Instances = each generator on its own (027), Average = carrier-plus-formula averaging, Both = an even blend. Cross-functional destinations: gate, filter, scan (moves the coefficient, and the harmonic-morph carrier), feedback (bounded at 0.78) and pan. The 17 original identities send their own maths to each; every other preset sends its control curve. Coefficients are experimental mappings.</p></details>\n  <details id=\"master-models\" class=\"card refs fp-fold\"><summary>Master mathematical synthesis equations <small>18 models \u00b7 reference</small></summary><p>18 source models \u00b7 reference only; not executable or routable. Reference models are separate from the 214 Formula presets.</p><details class=\"inspector\"><summary>1. Chowning Frequency Modulation (FM) Synthesis</summary><pre>y(t) = A(t) * sin(2 * pi * f_c * t + I(t) * sin(2 * pi * f_m * t))\n- f_c, f_m : Carrier and modulator frequencies\n- I(t)     : Modulation index envelope (sideband spread via Bessel functions J_n(I))</pre></details><details class=\"inspector\"><summary>2. Karplus-Strong Physical String &amp; Tube Synthesis</summary><pre>y[n] = rho * 0.5 * (y[n - L] + y[n - L - 1]) + x[n]\n- L   = (f_s / f_0) - 0.5  (Delay length in samples for fundamental f_0 at sample rate f_s)\n- rho in (0, 1)            (Loop damping factor controlling sustain)\n- x[n]                     (Initial excitation noise burst)</pre></details><details class=\"inspector\"><summary>3. Stiff String Dispersion All-Pass Filter</summary><pre>H_AP(z) = (a + z^-1) / (1 + a * z^-1)\nwhere a = (1 - Delta) / (1 + Delta)\n- Delta : Fractional sample delay and stiffness dispersion coefficient</pre></details><details class=\"inspector\"><summary>4. Phase Distortion (PD) Synthesis (Casio CZ Architecture)</summary><pre>y(t) = -cos(2 * pi * d(phi(t), alpha(t)))\n\nd(phi, alpha) =\n  phi / (2 * (1 - alpha))                         if phi &lt; 1 - alpha\n  0.5 + (phi - (1 - alpha)) / (2 * alpha)         if phi &gt;= 1 - alpha\n- phi(t) in [0, 1)     : Normalized phase read-pointer\n- alpha(t) in (0, 0.5] : Resonance/brightness parameter (0.5 = pure sine, -&gt; 0 = sharp saw)</pre></details><details class=\"inspector\"><summary>5. Chebyshev Polynomial Wavefolding</summary><pre>T_n(cos(theta)) = cos(n * theta)\nT_0(x) = 1\nT_1(x) = x\nT_n(x) = 2 * x * T_{n-1}(x) - T_{n-2}(x)\ny(t) = sum_{n=0}^{N} c_n * T_n(cos(omega * t))</pre></details><details class=\"inspector\"><summary>6. Discrete Summation Formula (DSF) Band-Limited Sawtooth / Pulse</summary><pre>y(t) = [sin(omega*t) - a*sin(omega*t - theta) - a^(N+1)*sin(omega*t + N*theta) + a^(N+2)*sin(omega*t + (N-1)*theta)] / (1 - 2*a*cos(theta) + a^2)\n- a in [0, 1)               : Spectral roll-off brightness\n- N = floor(f_s / (2*f_0))  : Harmonic cap below Nyquist limit (zero aliasing)</pre></details><details class=\"inspector\"><summary>7. Formant Wave Function (FOF) Vocal Synthesis</summary><pre>y(t) = sum_{k} A_k * exp(-alpha_k * t) * sin(2 * pi * f_{F,k} * t + phi_k) * w(t)\n\nw(t) =\n  0.5 * (1 - cos(beta * t))   for 0 &lt;= t &lt;= pi / beta\n  1                           for t &gt; pi / beta\n- f_{F,k}              : Center frequency of k-th vocal formant\n- alpha_k = pi * BW_k  : Exponential decay rate from formant bandwidth BW_k\n- beta                 : Attack skirt smoothness parameter</pre></details><details class=\"inspector\"><summary>8. Van Der Pol Nonlinear Self-Sustaining Oscillator (Bowed String / Reed)</summary><pre>d^2x/dt^2 - mu * (1 - x^2) * (dx/dt) + omega_0^2 * x = 0\n- mu &gt; 0    : Nonlinear damping / bow-pressure parameter\n- omega_0   : Natural angular resonant frequency</pre></details><details class=\"inspector\"><summary>9. Shepard-Risset Continuous Glissando</summary><pre>y(t) = sum_{m=0}^{M-1} exp( - (u_m(t) - 0.5)^2 / (2 * sigma^2) ) * sin( 2 * pi * f_min * integral_0^t 2^(K * u_m(tau)) d_tau )\n- u_m(t) = fract(r * t + m / M) : Normalized octave phase wrapping at rate r across K octaves</pre></details><details class=\"inspector\"><summary>10. Schroeder All-Pass Reverberator / Diffusion Network</summary><pre>y[n] = -g * x[n] + x[n - D] + g * y[n - D]\n- g in (-1, 1) : Diffusion feedback coefficient (~0.7)\n- D            : Mutually prime delay lengths in samples (e.g., 1557, 1617, 1491, 1422 at 44.1 kHz)</pre></details><details class=\"inspector\"><summary>11. Circular Drum Membrane (Djembe / Shamanic Frame Drum)</summary><pre>y(r, theta, t) = sum_{m=0}^{M} sum_{n=1}^{N} A_{mn} * J_m(alpha_{mn} * r / R) * cos(m * theta + phi_{mn}) * exp(-gamma_{mn} * t) * cos(omega_{mn} * t)\n- J_m(x)       : Bessel function of the first kind of order m\n- alpha_{mn}   : n-th zero of J_m (e.g., 2.4048, 3.8317, 5.1356, 5.5201 -&gt; overtone ratios 1 : 1.593 : 2.136 : 2.296)\n- r in [0, R]  : Strike radius (r = 0 yields warm bass &quot;doum&quot;; r -&gt; R excites high rim &quot;tek/slap&quot; modes)\n- gamma_{mn}   : Mode-dependent air/skin damping coefficient</pre></details><details class=\"inspector\"><summary>12. Sitar / Tanpura Parabolic Bridge Buzz (\"Jivari\" Contact Nonlinearity)</summary><pre>y(x, t) = max( u(x, t), b_0 - kappa * x^2 )\nwhere u(x, t) = sum_{n=1}^{N} A_n * exp(-gamma_n * t) * sin(n * pi * x / L) * cos(omega_n * t)\n- u(x, t)         : Ideal vibrating string displacement along length L\n- b_0 - kappa*x^2 : Parabolic curved bridge profile near x = 0\n- max(...)        : Unilateral grazing contact condition that redistributes fundamental energy into bright, shimmering upper harmonics</pre></details><details class=\"inspector\"><summary>13. Didgeridoo &amp; Conical Bore Vocal-Tract Coupling</summary><pre>p_mouth[n] = p_lip[n] + Z_bore(omega) * U[n] + Z_vocal(omega, t) * U[n]\nf_n = (2*n - 1) * c / (4 * L_eff)    (Odd-harmonic cylindrical/conical bore modes)\n- Z_bore(omega)     : Acoustic input impedance of the wooden tube\n- Z_vocal(omega, t) : Time-varying vocal tract formant impedance (tongue/throat shape modulating overtone peaks)\n- U[n]              : Nonlinear lip-reed volume airflow</pre></details><details class=\"inspector\"><summary>14. Bamboo Flute / Quena / Shakuhachi (Air-Jet Edge-Tone)</summary><pre>Q_jet(t) = tanh( G * (p_delay(t - tau) - p_0) )\np_delay(t) = p_in(t) - rho * p_out(t - L / c)\n- tau = d / v_jet : Jet transit time across embouchure width d at air velocity v_jet\n- G               : Jet amplification gain (overblowing pushes G past threshold to jump an octave)\n- tanh(...)       : Nonlinear saturation of the oscillating air jet splitting across the bamboo edge</pre></details><details class=\"inspector\"><summary>15. Mongolian / Tuvan Throat Singing (Khoomei Double-Cavity Resonance)</summary><pre>y(t) = G(t) * H_pharynx(z) * H_oral(z, t)\nH_k(z) = 1 / (1 - 2 * r_k * cos(2 * pi * f_k / f_s) * z^-1 + r_k^2 * z^-2)\n- G(t)          : Pulse-rich glottal buzz fundamental (~65 - 130 Hz)\n- H_pharynx(z)  : Fixed low-throat formant filter\n- H_oral(z, t)  : Ultra-narrow high-Q oral cavity filter (r_k -&gt; 0.995) tuned to isolate single upper harmonics (6th to 12th overtone)</pre></details><details class=\"inspector\"><summary>16. Handpan / Hang Drum &amp; Tibetan Singing Bowl (Coupled Shell Modes)</summary><pre>y(t) = sum_{k=1}^{K} A_k * exp(-gamma_k * t) * [ cos(2 * pi * f_k * t) + epsilon * cos(2 * pi * (f_k + delta_f) * t) ]\n- f_k          : Tuned harmonic shell modes (Handpan: 1 : 2 : 3; Singing Bowl: 1 : 2.756 : 5.404 : 8.933)\n- delta_f      : Slight geometric asymmetry split (~0.5 - 2.5 Hz) creating natural slow acoustic beating (&quot;shimmer&quot;)</pre></details><details class=\"inspector\"><summary>17. Shamanic Rattle / Seed Pod / Maraca (Stochastic Granular Poisson Impulse)</summary><pre>y[n] = sum_{i} a_i * h[n - t_i]\nwhere P(N(t) = k) = ((lambda(t) * dt)^k * exp(-lambda(t) * dt)) / k!\n- t_i          : Collision timestamps governed by a time-varying Poisson arrival rate lambda(t) (shake velocity)\n- a_i          : Random seed impact amplitude\n- h[n]         : Short damped Helmholtz gourd cavity impulse response (~1.5 - 3 kHz resonance)</pre></details><details class=\"inspector\"><summary>18. Harmonium / Shruti Box Free-Reed Drone (Asymmetric Flow Valve)</summary><pre>U(t) = C_d * W(x(t)) * sqrt(2 * |Delta_P| / rho) * sgn(Delta_P)\nm * d^2x/dt^2 + b * dx/dt + k * x = S_reed * Delta_P\n- W(x(t))      : Effective opening area as brass reed tongue passes through frame slot\n- Delta_P      : Bellows air pressure differential\n- Harmonic detuning : Paired reeds tuned 1.5 - 3 cents apart yield warm, breathing devotional chorus</pre></details></details>\n </div>\n <div class=fp-col>\n  <section class=card><div class=ch><h3>Waveform</h3></div><canvas id=scope width=600 height=110></canvas></section>\n  <section class=card><div class=ch><h3>Spectrum</h3></div><canvas id=spectrum width=600 height=110></canvas></section>\n  <section class=card><div class=ch><h3>Spectrogram</h3><span class=r><small>newest at right</small></span></div><canvas id=spectrogram width=300 height=120></canvas></section>\n  <section class=card><div class=ch><h3>Trajectory</h3><span class=r><small id=temporalLabel>Trajectory</small></span></div><canvas id=trajectory width=600 height=130></canvas></section>\n </div>\n</div>\n</main>";
 function initFormulaLab(root, bridge) {
 var FE={on:false,follow:'A',mode:'solo',voices:1,bus:false,keys:'root'},voices=[],lastVoice=null,moduleReady=null,lastApplied='';function paintEngine(){{const tb=document.querySelector('.tabs [data-page="formula"]');if(tb)tb.classList.toggle('fe-live',!!FE.on)}for(const [id,k] of [['feFollow','follow'],['feMode','mode'],['feVoices','voices'],['feBus','bus'],['feKeys','keys']])for(const b of $(id).children)b.classList.toggle('on',String(FE[k])===b.dataset.v);$('feState').textContent=FE.on?(voices.length+' voice'+(voices.length===1?'':'s')):'off';const msg=FE.err?FE.err:!FE.on?'Off — Mosaic plays as normal':(FE.mode==='solo'?'You hear Formula only':'You hear Formula and Mosaic')+' · notes from layer '+FE.follow+' · '+(FE.bus?'Mosaic FX':'dry');$('status').textContent=msg;$('feMsg').textContent=msg;$('start').classList.toggle('on',FE.on);}
-var feOut=null;function route(){if(!an)return;if(!feOut){const g=ctx.createGain();g.gain.value=3;const l=ctx.createDynamicsCompressor();l.threshold.value=-3;l.knee.value=0;l.ratio.value=20;l.attack.value=.002;l.release.value=.12;g.connect(l);feOut={g,l}}try{an.disconnect()}catch(e){}try{feOut.l.disconnect()}catch(e){}an.connect(feOut.g);feOut.l.connect(FE.bus?bridge.output():bridge.master())}
+var feOut=null;function route(){if(!an)return;if(!feOut){const g=ctx.createGain();g.gain.value=3;const l=ctx.createDynamicsCompressor();l.threshold.value=-3;l.knee.value=0;l.ratio.value=20;l.attack.value=.002;l.release.value=.12;g.connect(l);feOut={g,l}}try{an.disconnect()}catch(e){}try{feOut.l.disconnect()}catch(e){}an.connect(feOut.g);feOut.l.connect(FE.bus?bridge.output():bridge.master())/*F{*//*OR*/;if(window.MosaicORB)window.MosaicORB.tap('f',feOut.l,FE.bus?bridge.output():bridge.master())/*}F*/}
 function ready(){return !!(voices.length&&ctx&&ctx.state==='running'&&an)}
 function mapKey(n){return FE.keys==='root'?+$('root').value+(n-bridge.keyBase()):n}
 function follows(layer){return FE.follow==='A+B'||FE.follow===(layer||'A')}
@@ -4557,7 +4612,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   function route(engine) {
     if (!node) return;
     const d = S.bus ? engine.gate : engine.master;
-    if (d && d !== dest) { try { out.disconnect(); } catch (e) { /* not connected */ } out.connect(d); dest = d; }
+    if (d && d !== dest) { try { out.disconnect(); } catch (e) { /* not connected */ } out.connect(d); dest = d;/*F{*//*OR*/ if (window.MosaicORB) window.MosaicORB.tap('e', out, d);/*}F*/ }
   }
   function ensureNode(engine) {
     if (window.MosaicPlugin) return null;   // in the plugin the C++ engine plays (its bridge sends elementsLab)
@@ -4670,6 +4725,407 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   };
   setInterval(() => { try { E.paintRows(); } catch (e) { /* the rows are not built yet */ } }, 400);
   window.MosaicElements = E;
+})();
+</script><!--}F--><!--F{--><!--OR--><script id="orb-controller">
+/* ORB core (trial 60): where the point is, and how much of each engine it plays. The page and the plugin use the same
+   arithmetic (own sine and exp; no Math.sin / Math.random), so a path at a given beat lands on the same spot in both.
+   Corners: 0 top left, 1 top right, 2 bottom left, 3 bottom right (y = 0 at the top).
+   A path is a curve in 3D (x, y across the pad, z into it): the flat ones have z = 0; the helix, the attractors and the wavetable
+   are seen tilted (TILT turns them toward you), then turned (ROTATE) and scaled (SIZE) around the X / Y point.
+   MOTION: SMOOTH follows the curve; SEQ STEPS lands on the curve once per SEQ step and glides (GLIDE) to the next, until the loop
+   comes round again. One loop of the curve = DIVISION. */
+(function (root) {
+  'use strict';
+  const PI = 3.141592653589793, TAU = 6.283185307179586, HPI = 1.5707963267948966, LN2 = 0.6931471805599453;
+  function sin(x) {
+    const k = Math.floor(x / TAU + 0.5); let r = x - k * TAU;
+    if (r > HPI) r = PI - r; else if (r < -HPI) r = -PI - r;
+    const z = r * r;
+    return r * (1 + z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 + z * (-1 / 39916800 + z * (1 / 6227020800 + z * (-1 / 1307674368000))))))));
+  }
+  const cos = (x) => sin(x + HPI);
+  function exp(x) {
+    if (x < -700) return 0; if (x > 700) x = 700;
+    const k = Math.floor(x / LN2 + 0.5), r = x - k * LN2;
+    let p = 1; for (let i = 14; i >= 1; i--) p = 1 + r * p / i;
+    if (k > 0) for (let i = 0; i < k; i++) p *= 2; else for (let i = 0; i < -k; i++) p *= 0.5;
+    return p;
+  }
+  function log(x) {
+    if (!(x > 0)) return -745; let k = 0; while (x > 2) { x *= 0.5; k++; } while (x < 1) { x *= 2; k--; }
+    const t = (x - 1) / (x + 1), z = t * t; let p = 1 / 19; for (let i = 17; i >= 1; i -= 2) p = 1 / i + z * p;
+    return k * LN2 + 2 * t * p;
+  }
+  const rngStep = (s) => (Math.imul(s, 1664525) + 1013904223) >>> 0;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+
+  const SHAPES = ['circle', 'figure8', 'lissajous', 'star', 'rose', 'archimedean', 'fermat', 'vogel', 'doyle', 'hyperbolic', 'logarithmic', 'helix',
+    'nielsen', 'doppler', 'galactic', 'lorenz', 'rossler', 'aizawa', 'thomas', 'chaos', 'drawn', 'wavetable', 'oscillator'];
+  const SHAPE_NAMES = ['CIRCLE', 'FIGURE 8', 'LISSAJOUS 3:2', 'STAR', 'ROSE', 'ARCHIMEDEAN SPIRAL', 'FERMAT SPIRAL', 'VOGEL SPIRAL (SUNFLOWER)', 'DOYLE SPIRAL',
+    'HYPERBOLIC SPIRAL', 'LOGARITHMIC SPIRAL', 'HELIX', 'NIELSEN SPIRAL', 'DOPPLER SPIRAL', 'GALACTIC SPIRAL', 'LORENZ ATTRACTOR', 'RÖSSLER ATTRACTOR',
+    'AIZAWA ATTRACTOR', 'THOMAS ATTRACTOR', 'CHAOS', 'DRAWN', 'WAVETABLE', 'OSCILLATOR'];
+  const GROUPS = [['SHAPES', [0, 1, 2, 3, 4]], ['SPIRALS', [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]], ['ATTRACTORS', [15, 16, 17, 18, 19]], ['YOURS', [20, 21, 22]]];
+  const ATT = [15, 16, 17, 18], DEEP = [11, 15, 16, 17, 18, 21];   // the attractors; the shapes seen in 3D
+  const CHAOS = 19, DRAWN = 20, WAVE = 21, OSC = 22;
+  const OSC_WAVES = ['sine', 'triangle', 'saw', 'square'], OSC_DEF = { wave: 0, ratio: 2, index: 0, pd: 0, fold: 0, xmod: 0, sub: 0, phase: 0.25, link: '' };
+  const DIRS = ['forward', 'reverse', 'pingpong'];
+  const DIVS = [16, 8, 4, 2, 1, 0.5, 0.25], DIV_NAMES = ['16 BARS', '8 BARS', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4'];   // one loop
+  const STEPS = [1, 0.5, 0.25, 0.125], STEP_NAMES = ['1/4', '1/8', '1/16', '1/32'];   // SEQ STEPS: beats per step
+  const MAXP = 64, MAXW = 256, ATT_N = 256, TAB = 512;   // drawn points; wavetable path points; attractor steps per loop; curve table points
+  const ENGINES = ['m', 'w', 'f', 'e'], ENGINE_NAMES = { m: 'MOSAIC', w: 'WT', f: 'FORMULA', e: 'ELEMENTS' };
+  const DEF = { on: false, x: 0.5, y: 0.5, orbit: false, shape: 0, dir: 0, div: 3, motion: 0, step: 2, size: 1, rot: 0, tilt: 0, chaos: 0, glide: 0.3, focus: 0.5,
+    draw: [], wt: '', path: [], osc: OSC_DEF, corners: ['m', 'w', 'f', 'e'], view: 'star', repeats: 4 };
+
+  // a number in -1..1 for step i >= 0 (salt: which use)
+  function hash(i, salt) { let u = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 3, 0x85ebca6b)) >>> 0; u = rngStep(rngStep(u)); return u / 2147483648 - 1; }
+  // smooth noise at s >= 0 (in steps): cosine between hashed steps
+  function noise(s, salt) { const i = Math.floor(s), f = s - i, e = 0.5 - 0.5 * cos(PI * f), a = hash(i, salt); return a + (hash(i + 1, salt) - a) * e; }
+
+  /* ---- the curves, built once from their formulas (u: 0..1 along the curve), then fitted into -1..1 keeping their shape ---- */
+  function fit(P, n) {   // P: x y z triplets
+    let m = 1e-9; for (let i = 0; i < 3 * n; i++) { const a = P[i] < 0 ? -P[i] : P[i]; if (a > m) m = a; }
+    for (let i = 0; i < 3 * n; i++) P[i] /= m; return P;
+  }
+  function curve(fn, n) { const P = new Float64Array(3 * n), o = [0, 0, 0]; for (let i = 0; i < n; i++) { fn(i / (n - 1), o, i); P[3 * i] = o[0]; P[3 * i + 1] = o[1]; P[3 * i + 2] = o[2]; } return fit(P, n); }
+  // the sine and cosine integrals by Simpson steps from t = 1.5 (Si(1.5), Ci(1.5) known), for Nielsen's spiral x = ci(t), y = si(t)
+  function nielsen() {
+    const n = TAB, t0 = 1.5, t1 = 30, h = (t1 - t0) / (n - 1), sub = 8, P = new Float64Array(3 * n);
+    let si = 1.3246835311721528 - HPI, ci = 0.4703563171953999, t = t0;
+    for (let i = 0; i < n; i++) {
+      P[3 * i] = ci; P[3 * i + 1] = -si; P[3 * i + 2] = 0;
+      const d = h / sub;
+      for (let k = 0; k < sub; k++) { const a = t, m = t + d / 2, b = t + d;
+        ci += d / 6 * (cos(a) / a + 4 * cos(m) / m + cos(b) / b); si += d / 6 * (sin(a) / a + 4 * sin(m) / m + sin(b) / b); t = b; }
+    }
+    return fit(P, n);   // it winds in to the centre (ci, si -> 0)
+  }
+  const GOLD = PI * (3 - Math.sqrt(5));
+  const TABLES = {
+    5: curve((u, o) => { const th = u * 6 * TAU; o[0] = u * sin(th); o[1] = -u * cos(th); o[2] = 0; }, TAB),                                        // r = a θ
+    6: curve((u, o) => { const v = 2 * u - 1, a = v < 0 ? -v : v, r = Math.sqrt(a), th = a * 5 * TAU, s = v < 0 ? -1 : 1; o[0] = s * r * sin(th); o[1] = -s * r * cos(th); o[2] = 0; }, TAB),   // r² = a² θ, both arms
+    7: curve((u, o, i) => { const a = Math.floor(i / 6), j = a % 2 ? 5 - i % 6 : i % 6, n = a + 21 * j, r = Math.sqrt((n + 0.5) / 126), th = n * GOLD; o[0] = r * sin(th); o[1] = -r * cos(th); o[2] = 0; }, 126),   // seed n at r = √n, n × golden angle, along its 21 arms
+    8: curve((u, o, i) => { const j = Math.floor(i / 11), k = j % 2 ? 10 - i % 11 : i % 11, r = exp(0.24 * (k - 10)), th = k * 0.42 + j * TAU / 7; o[0] = r * sin(th); o[1] = -r * cos(th); o[2] = 0; }, 77),   // circles packed on 7 log-spiral arms, out along one, in along the next
+    9: curve((u, o) => { const th = 1.5 + u * 4 * TAU, r = 1.5 / th; o[0] = r * sin(th); o[1] = -r * cos(th); o[2] = 0; }, TAB),                       // r = a / θ
+    10: curve((u, o) => { const th = (u - 1) * 5 * TAU, r = exp(0.09 * th); o[0] = r * sin(th); o[1] = -r * cos(th); o[2] = 0; }, TAB),                // r = e^(b θ)
+    11: curve((u, o) => { const th = u * 6 * TAU; o[0] = 2 * u - 1; o[1] = 0.45 * sin(th); o[2] = 0.45 * cos(th); }, TAB),                             // a coil along the pad
+    12: nielsen(),
+    13: curve((u, o) => { const t = u * 6 * TAU; o[0] = t * cos(t) + 1.25 * t; o[1] = t * sin(t); o[2] = 0; }, TAB),                                  // a spiral drifting as it grows
+    14: curve((u, o) => { const arm = u < 0.5 ? 0 : 1, v = arm ? 2 * u - 1 : 1 - 2 * u, th = v * 1.6 * TAU, r = 0.12 + exp(0.18 * th) * 0.04;
+      const a = th + arm * PI; o[0] = r * sin(a); o[1] = -r * cos(a) * 0.82; o[2] = 0; }, TAB)                                                        // two arms: in along one, out along the other
+  };
+  // Doppler: centre the drift on the pad
+  { const T = TABLES[13], n = T.length / 3; let lo = 1e9, hi = -1e9; for (let i = 0; i < n; i++) { lo = Math.min(lo, T[3 * i]); hi = Math.max(hi, T[3 * i]); } for (let i = 0; i < n; i++) T[3 * i] -= (lo + hi) / 2; fit(T, n); }
+
+  // the settings, made safe (what a patch carries)
+  function sane(o) {
+    const q = Object.assign({}, DEF, o || {});
+    q.on = !!q.on; q.orbit = !!q.orbit; q.x = clamp(num(+q.x, 0.5), 0, 1); q.y = clamp(num(+q.y, 0.5), 0, 1);
+    q.shape = clamp(Math.round(num(+q.shape, 0)), 0, SHAPES.length - 1); q.dir = clamp(Math.round(num(+q.dir, 0)), 0, 2);
+    q.div = clamp(Math.round(num(+q.div, 3)), 0, DIVS.length - 1); q.step = clamp(Math.round(num(+q.step, 2)), 0, STEPS.length - 1); q.motion = q.motion ? 1 : 0;
+    q.size = clamp(num(+q.size, 1), 0, 1); q.rot = clamp(num(+q.rot, 0), -180, 180); q.tilt = clamp(num(+q.tilt, 0), -90, 90);
+    q.chaos = clamp(num(+q.chaos, 0), 0, 1); q.glide = clamp(num(+q.glide, 0.3), 0, 1); q.focus = clamp(num(+q.focus, 0.5), 0, 1);
+    const arr = (a, n, m) => { const r = Array.isArray(a) ? a.slice(0, n * m).map((v) => clamp(num(+v, 0), -1, 1)) : []; r.length -= r.length % m; return r; };
+    { const s = Object.assign({}, OSC_DEF, q.osc && typeof q.osc === 'object' ? q.osc : {}); s.wave = clamp(Math.round(num(+s.wave, 0)), 0, 3); s.ratio = clamp(num(+s.ratio, 2), 0.25, 8);
+      s.index = clamp(num(+s.index, 0), 0, 8); s.pd = clamp(num(+s.pd, 0), 0, 1); s.fold = clamp(num(+s.fold, 0), 0, 1); s.xmod = clamp(num(+s.xmod, 0), 0, 1); s.sub = clamp(num(+s.sub, 0), 0, 1);
+      s.phase = clamp(num(+s.phase, 0.25), 0, 1); s.link = s.link === 'A' || s.link === 'B' ? s.link : ''; q.osc = s; }
+    q.draw = arr(q.draw, MAXP, 2); q.path = arr(q.path, MAXW, 3); q.wt = typeof q.wt === 'string' ? q.wt.slice(0, 40) : '';
+    if (!Array.isArray(q.corners) || q.corners.length !== 4 || q.corners.some((c) => ENGINES.indexOf(c) < 0) || new Set(q.corners).size !== 4) q.corners = DEF.corners.slice();
+    if (['star', 'rings', 'off'].indexOf(q.view) < 0) q.view = 'star'; q.repeats = clamp(Math.round(num(+q.repeats, 4)), 1, 16);
+    return q;
+  }
+
+  /* ---- the path ---- */
+  function Orbit() {
+    this.dx = new Float64Array(MAXP); this.dy = new Float64Array(MAXP); this.dn = 0;
+    this.w = new Float64Array(3 * MAXW); this.wn = 0;
+    this.ox = 0; this.oy = 0; this.oz = 0; this.out = new Float64Array(2); this.a = new Float64Array(3); this.b = new Float64Array(3);
+    this.px0 = 0; this.py0 = 0; this.pz0 = 0; this.px1 = 0; this.py1 = 0; this.pz1 = 0;
+    this.reset();
+  }
+  Orbit.prototype.reset = function () { this.s0 = 1; this.s1 = 1; this.s2 = 1; this.done = 0; this.shapeWas = -1; this.stepWas = -2; };
+  Orbit.prototype.setDraw = function (d) { this.dn = 0; if (d) for (let i = 0; i + 1 < d.length && this.dn < MAXP; i += 2) { this.dx[this.dn] = d[i]; this.dy[this.dn] = d[i + 1]; this.dn++; } };
+  Orbit.prototype.setPath = function (p) { this.wn = 0; if (p) for (let i = 0; i + 2 < p.length && this.wn < MAXW; i += 3) { this.w[3 * this.wn] = p[i]; this.w[3 * this.wn + 1] = p[i + 1]; this.w[3 * this.wn + 2] = p[i + 2]; this.wn++; } };
+  // along a table of n points at phase p (closed: the last point joins the first)
+  Orbit.prototype.along = function (P, n, p, closed) {
+    const m = closed ? n : n - 1, s = p * m, j = Math.floor(s) % m, f = s - Math.floor(s), j2 = closed ? (j + 1) % n : j + 1;
+    this.ox = P[3 * j] + (P[3 * j2] - P[3 * j]) * f; this.oy = P[3 * j + 1] + (P[3 * j2 + 1] - P[3 * j + 1]) * f; this.oz = P[3 * j + 2] + (P[3 * j2 + 2] - P[3 * j + 2]) * f;
+  };
+  // a curve at phase p (0..1)
+  Orbit.prototype.shape = function (k, p) {
+    const th = TAU * p; this.oz = 0;
+    if (k === 0) { this.ox = sin(th); this.oy = -cos(th); }
+    else if (k === 1) { this.ox = sin(th); this.oy = sin(2 * th); }
+    else if (k === 2) { this.ox = sin(3 * th); this.oy = sin(2 * th); }
+    else if (k === 3) { const s = p * 5, j = Math.floor(s), f = s - j, a0 = -HPI + j * 4 * PI / 5, a1 = a0 + 4 * PI / 5;
+      const x0 = cos(a0), y0 = sin(a0); this.ox = x0 + (cos(a1) - x0) * f; this.oy = y0 + (sin(a1) - y0) * f; }
+    else if (k === 4) { const r = cos(3 * th); this.ox = r * sin(th); this.oy = -r * cos(th); }
+    else if (TABLES[k]) { const T = TABLES[k]; this.along(T, T.length / 3, p, k === 7 || k === 8); }
+    else if (k === DRAWN && this.dn >= 2) { const n = this.dn, s = p * n, j = Math.floor(s) % n, f = s - Math.floor(s), j2 = (j + 1) % n;
+      this.ox = this.dx[j] + (this.dx[j2] - this.dx[j]) * f; this.oy = this.dy[j] + (this.dy[j2] - this.dy[j]) * f; }
+    else if (k === WAVE && this.wn >= 2) this.along(this.w, this.wn, p, false);
+    else { this.ox = 0; this.oy = 0; }
+  };
+  /* the OSCILLATOR path: X is one oscillator, Y another at RATIO (an oscilloscope's picture of the two), at phase t (in cycles,
+     unwrapped, so a ratio that is not whole keeps drifting instead of jumping). PD bends the phase, FM INDEX lets X push Y's phase,
+     XMOD lets Y push X back, FOLD folds both, SUB mixes in a loop an octave down (so the picture takes two cycles to close). */
+  function oscWave(w, ph, pd) {
+    let f = ph - Math.floor(ph);
+    if (pd > 0) { const m = 0.5 - 0.45 * pd; f = f < m ? f * 0.5 / m : 0.5 + (f - m) * 0.5 / (1 - m); }
+    if (w === 0) return sin(TAU * f);
+    if (w === 1) return f < 0.25 ? 4 * f : f < 0.75 ? 2 - 4 * f : 4 * f - 4;
+    if (w === 2) return 2 * f - 1;
+    const v = 3 * sin(TAU * f); return v > 1 ? 1 : v < -1 ? -1 : v;   // a square with rounded edges (the point does not teleport)
+  }
+  const fold = (v, a) => (a > 0 ? sin(HPI * v * (1 + 4 * a)) : v);
+  Orbit.prototype.osc = function (q, t) {
+    const yb = oscWave(q.wave, q.ratio * t + q.phase + q.index * 0.25 * sin(TAU * t) / TAU * 2, q.pd);
+    let x = oscWave(q.wave, t + q.xmod * 0.25 * yb, q.pd), y = oscWave(q.wave, q.ratio * t + q.phase + q.index * 0.25 * sin(TAU * t + q.xmod * yb) / TAU * 2, q.pd);
+    if (q.sub > 0) { x = (1 - q.sub) * x + q.sub * sin(PI * t); y = (1 - q.sub) * y + q.sub * cos(PI * t); }
+    this.ox = fold(x, q.fold); this.oy = -fold(y, q.fold); this.oz = 0;
+  };
+
+  // LINK: the oscillator settings of MOSAIC layer A or B (wave, FM ratio and index, PD depth, fold, xmod, sub), live
+  function linkOsc(q, st) {
+    if (!q.link || !st || !st.layers || !st.layers[q.link]) return q;
+    const L = st.layers[q.link], o = (L.osc && L.osc[0]) || {}, w = String(o.wave || 'sine');
+    return Object.assign({}, q, { wave: w === 'triangle' ? 1 : w === 'saw' ? 2 : w === 'square' || w === 'pulse' ? 3 : 0, ratio: clamp(num(+L.fmRatio, q.ratio), 0.25, 8),
+      index: clamp(num(+L.fmIndex, q.index), 0, 8), pd: clamp(num(+L.pdDepth, q.pd), 0, 1), fold: clamp(num(+o.fold, 0), 0, 1), xmod: clamp(num(+o.xmod, 0), 0, 1), sub: clamp(num(+o.sub, 0), 0, 1) });
+  }
+
+  // the attractors' rates of change
+  function att(k, x, y, z, o) {
+    if (k === 15) { o[0] = 10 * (y - x); o[1] = x * (28 - z) - y; o[2] = x * y - 8 / 3 * z; }
+    else if (k === 16) { o[0] = -y - z; o[1] = x + 0.2 * y; o[2] = 0.2 + z * (x - 5.7); }
+    else if (k === 17) { o[0] = (z - 0.7) * x - 3.5 * y; o[1] = 3.5 * x + (z - 0.7) * y; o[2] = 0.6 + 0.95 * z - z * z * z / 3 - (x * x + y * y) * (1 + 0.25 * z) + 0.1 * z * x * x * x; }
+    else { o[0] = sin(y) - 0.208186 * x; o[1] = sin(z) - 0.208186 * y; o[2] = sin(x) - 0.208186 * z; }
+  }
+  const ATT_T = { 15: 1.6, 16: 6.1, 17: 5, 18: 40 }, ATT_SETTLE = 32;   // time for one loop; loops run before it starts (so it begins on its shape)   // the attractor's time for one loop
+  Orbit.prototype.attStep = function (k) {   // one step of 1/ATT_N loop (midpoint)
+    const h = ATT_T[k] / ATT_N, x = this.s0, y = this.s1, z = this.s2, d = this.a, e = this.b;
+    att(k, x, y, z, d); att(k, x + 0.5 * h * d[0], y + 0.5 * h * d[1], z + 0.5 * h * d[2], e);
+    this.s0 = x + h * e[0]; this.s1 = y + h * e[1]; this.s2 = z + h * e[2];
+  };
+  Orbit.prototype.attStart = function (k) {
+    if (k === 15) { this.s0 = 1; this.s1 = 1; this.s2 = 20; } else if (k === 16) { this.s0 = 1; this.s1 = 1; this.s2 = 0; }
+    else if (k === 17) { this.s0 = 0.1; this.s1 = 0; this.s2 = 0; } else { this.s0 = 1.1; this.s1 = 1.1; this.s2 = -0.01; }
+    for (let i = 0; i < ATT_SETTLE * ATT_N; i++) this.attStep(k);
+  };
+  Orbit.prototype.attPos = function (k) {
+    const x = this.s0, y = this.s1, z = this.s2;
+    if (k === 15) { this.ox = x / 20; this.oy = -(z - 24) / 20; this.oz = y / 27; }
+    else if (k === 16) { this.ox = x / 11; this.oy = -y / 11; this.oz = z / 12 - 0.5; }
+    else if (k === 17) { this.ox = x / 1.6; this.oy = -(z - 0.6) / 1.5; this.oz = y / 1.6; }
+    else { this.ox = x / 4; this.oy = -y / 4; this.oz = z / 4; }
+    this.ox = clamp(this.ox, -1.3, 1.3); this.oy = clamp(this.oy, -1.3, 1.3); this.oz = clamp(this.oz, -1.3, 1.3);
+  };
+  // the attractor at loop step `target` (it runs on from where it was; a new shape, a jump back or a long jump runs the last 64 loops again)
+  Orbit.prototype.attAt = function (k, target) {
+    if (k !== this.shapeWas || target < this.done || target - this.done > 64 * ATT_N) { this.attStart(k); this.done = target > 64 * ATT_N ? target - 64 * ATT_N : 0; this.shapeWas = k; }
+    while (this.done < target) { this.attStep(k); this.done++; }
+    this.attPos(k);
+  };
+  // the curve (before X / Y, size and turn) at a beat, into ox oy oz
+  Orbit.prototype.raw = function (o, beat) {
+    const k = o.shape, ph = beat / (4 * DIVS[o.div]);
+    if (ATT.indexOf(k) >= 0) this.attAt(k, Math.floor(ph * ATT_N));
+    else if (k === OSC) this.osc(o.osc, o.dir === 1 ? -ph : o.dir === 2 ? (ph / 2 - Math.floor(ph / 2) < 0.5 ? 2 * (ph / 2 - Math.floor(ph / 2)) : 2 - 2 * (ph / 2 - Math.floor(ph / 2))) : ph);
+    else if (k === CHAOS) { this.ox = 0.75 * noise(ph * 4, 21) + 0.35 * noise(ph * 9.3 + 0.37, 23); this.oy = 0.75 * noise(ph * 4.6 + 0.5, 22) + 0.35 * noise(ph * 10.1 + 0.71, 24); this.oz = 0; }   // two wanderings each way: it never repeats, and it curves
+    else { let p = ph - Math.floor(ph); if (o.dir === 1) p = 1 - p; else if (o.dir === 2) { const q = ph / 2 - Math.floor(ph / 2); p = q < 0.5 ? 2 * q : 2 - 2 * q; } this.shape(k, p); }
+  };
+  Orbit.prototype.at = function (o, beat) {
+    let px = o.x, py = o.y;
+    if (o.orbit) {
+      let ox, oy, oz;
+      if (o.motion) {   // SEQ STEPS: on the curve at each step, gliding from the last
+        const sb = STEPS[o.step], q = Math.floor(beat / sb), f = beat / sb - q;
+        if (q !== this.stepWas || o.shape !== this.stepShape) {
+          if (q === this.stepWas + 1 && o.shape === this.stepShape) { this.px0 = this.px1; this.py0 = this.py1; this.pz0 = this.pz1; }
+          else { this.raw(o, q > 0 ? (q - 1) * sb : 0); this.px0 = this.ox; this.py0 = this.oy; this.pz0 = this.oz; }
+          this.raw(o, q * sb); this.px1 = this.ox; this.py1 = this.oy; this.pz1 = this.oz; this.stepWas = q; this.stepShape = o.shape;
+        }
+        const g = o.glide, e = g <= 0 || f >= g ? 1 : 0.5 - 0.5 * cos(PI * f / g);
+        ox = this.px0 + (this.px1 - this.px0) * e; oy = this.py0 + (this.py1 - this.py0) * e; oz = this.pz0 + (this.pz1 - this.pz0) * e;
+      } else { this.raw(o, beat); ox = this.ox; oy = this.oy; oz = this.oz; }
+      const ph = beat / (4 * DIVS[o.div]);
+      if (o.chaos > 0) { ox += o.chaos * noise(ph * 8, 31); oy += o.chaos * noise(ph * 8, 32); }
+      return this.place(o, ox, oy, oz);
+    }
+    this.out[0] = clamp(px, 0, 1); this.out[1] = clamp(py, 0, 1); return this.out;
+  };
+  // a curve point onto the pad: seen in 3D (the deep shapes a little from the side and above, then TILT), turned, sized, around X / Y
+  Orbit.prototype.place = function (o, ox, oy, oz) {
+    if (DEEP.indexOf(o.shape) >= 0) { const yw = 0.45, a = ox * cos(yw) + oz * sin(yw); oz = oz * cos(yw) - ox * sin(yw); ox = a; }
+    const tl = (o.tilt + (DEEP.indexOf(o.shape) >= 0 ? 28 : 0)) * PI / 180, ct = cos(tl), st = sin(tl), yy = oy * ct - oz * st;
+    const r = o.rot * PI / 180, cr = cos(r), sr = sin(r);
+    this.out[0] = clamp(o.x + 0.5 * o.size * (ox * cr - yy * sr), 0, 1); this.out[1] = clamp(o.y + 0.5 * o.size * (ox * sr + yy * cr), 0, 1); return this.out;
+  };
+  // an attractor's whole form (for the picture): `loops` loops from where it settles, every `every` steps, as pad points x y ...
+  Orbit.prototype.form = function (o, loops, every) {
+    const k = o.shape, out = []; if (ATT.indexOf(k) < 0) return out;
+    this.attStart(k); const n = loops * ATT_N;
+    for (let i = 0; i < n; i++) { this.attStep(k); if (i % every === 0) { this.attPos(k); const p = this.place(o, this.ox, this.oy, this.oz); out.push(p[0], p[1]); } }
+    this.shapeWas = -1; return out;
+  };
+
+  /* how much of each engine: bilinear weights at the point, sharpened by FOCUS (each weight to the power 1 + 4 x FOCUS: 0 is
+     the gentle blend, 1 lets the nearest corner take over), shared out over the corners whose engine is on (equal power, so the
+     loudness stays even); g[k] is the gain for corner k. With no engine on in reach, the ones that are on share equally. */
+  function gains(x, y, active, g, focus) {
+    const e = 1 + 4 * (focus === undefined ? 0 : focus), pw = (w) => (w <= 0 ? 0 : exp(e * log(w)));
+    const w0 = pw((1 - x) * (1 - y)), w1 = pw(x * (1 - y)), w2 = pw((1 - x) * y), w3 = pw(x * y); let s = 0, n = 0;
+    g[0] = active[0] ? w0 : 0; g[1] = active[1] ? w1 : 0; g[2] = active[2] ? w2 : 0; g[3] = active[3] ? w3 : 0;
+    for (let k = 0; k < 4; k++) { s += g[k]; if (active[k]) n++; }
+    for (let k = 0; k < 4; k++) g[k] = s > 1e-9 ? Math.sqrt(g[k] / s) : active[k] ? Math.sqrt(1 / n) : 0;
+    return g;
+  }
+
+  /* a wavetable as a path: `frames` of its frames, each read across in `points` points and stacked into the pad (a waterfall),
+     back and forth so the path is continuous. frame(m) gives the wave at morph m (0..1). */
+  function wavePath(frame, frames, points) {
+    frames = frames || 12; points = points || Math.floor(MAXW / frames); const out = [];
+    for (let f = 0; f < frames; f++) {
+      const w = frame(f / (frames - 1)), N = w.length, z = 2 * f / (frames - 1) - 1;
+      for (let i = 0; i < points; i++) { const j = f % 2 ? points - 1 - i : i, u = j / (points - 1), v = w[Math.min(N - 1, Math.floor(u * (N - 1)))];
+        out.push(+(2 * u - 1).toFixed(4), +(-0.55 * clamp(v, -1, 1)).toFixed(4), +z.toFixed(4)); }
+    }
+    return out;
+  }
+
+  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
+    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = ORB; else root.MosaicORBCore = ORB;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* ORB (trial 60): Mosaic's engines on a pad. Each corner is an engine (MOSAIC, WT, FORMULA, ELEMENTS) playing whatever is
+   loaded into it; every key plays them all, and the point says how much of each you hear (equal power, so the loudness stays
+   even). The point is dragged, or travels by itself (ORBIT) along a path locked to the SEQ: circles, Lissajous, stars, spirals,
+   roses, the Lorenz and Rössler attractors, Chaos, a drawn path, or one point per SEQ step.
+   How: one gain after each engine's output (before Mosaic's FX, or the master, wherever that engine goes), set a little ahead
+   of the audio clock every 15 ms. ORB off: the gains are 1 and nothing else changes. In the plugin the C++ plays the mix
+   (it reads state.orb); here the page only draws. */
+(function () {
+  'use strict';
+  const C = window.MosaicORBCore; if (!C) return;
+  const plugin = () => !!window.MosaicPlugin;
+  // an engine's audio processor that stops (an error inside it) is silent from then on: say so on screen, naming the engine
+  const stopped = [];
+  if (window.AudioWorkletNode && !window.AudioWorkletNode.__orb) {
+    const W = window.AudioWorkletNode, nameOf = (n) => (/elem|reson/i.test(n) ? 'ELEMENTS' : /formula|fe-|lab/i.test(n) ? 'FORMULA' : /wt|wave/i.test(n) ? 'WT' : /mosaic|synth|voice/i.test(n) ? 'MOSAIC' : n);
+    const N = function (ctx, name, opts) { const n = new W(ctx, name, opts);
+      n.addEventListener('processorerror', () => { const e = nameOf(String(name)); stopped.push(e); console.error('ORB: the ' + e + ' engine stopped (' + name + ')');
+        try { const t = document.createElement('div'); t.className = 'orb-toast'; t.textContent = 'The ' + e + ' engine\'s audio stopped (an error inside it). Reload the page to bring it back.'; document.body.append(t); setTimeout(() => t.remove(), 12000); } catch (x) { /* no page */ } });
+      return n; };
+    N.prototype = W.prototype; N.__orb = true; window.AudioWorkletNode = N;
+  }
+  let S = C.sane({}), eng = null, bpm = 120, t0 = 0, timer = 0, wasOn = false, lastObj = null, offLeft = 0;
+  const G = {};                 // engine key -> its gain (in the audio context it was made in)
+  const R = new C.Orbit(), g = new Float64Array(4);
+  // what the page draws: the point, each corner's share, the beat, and the path's recent trail
+  const live = { x: 0.5, y: 0.5, g: [0.5, 0.5, 0.5, 0.5], beat: 0, active: [true, true, true, true], trail: [] };
+
+  const A = {};                 // engine key -> an analyser after its ORB gain (the page draws each engine's star from it)
+  const P = {};                 // engine key -> an analyser before its ORB gain (is the engine itself sounding?)
+  function gainFor(key, ctx) {
+    if (!G[key] || G[key].context !== ctx) { G[key] = ctx.createGain(); G[key].gain.value = 1; A[key] = ctx.createAnalyser(); A[key].fftSize = 1024; A[key].smoothingTimeConstant = 0.75; G[key].connect(A[key]); }
+    return G[key];
+  }
+  // an engine's output goes through its ORB gain on the way to where it was going
+  function tap(key, src, dest) {
+    if (plugin() || !src || !dest) return;
+    try { src.disconnect(dest); } catch (e) { /* it was not connected there */ }
+    const n = gainFor(key, src.context);
+    try { n.disconnect(); } catch (e) { /* new */ }
+    src.connect(n); n.connect(dest); n.connect(A[key]);
+    if (!P[key] || P[key].context !== src.context) { P[key] = src.context.createAnalyser(); P[key].fftSize = 1024; } src.connect(P[key]);
+  }
+
+  // which engines are on (the corner's share goes to the others when its engine is off)
+  function engineOn(k) {
+    try {
+      if (k === 'm') { const w = window.MosaicWT, f = window.MosaicFormula, e = window.MosaicElements;
+        return !((w && w.shouldReplace && w.shouldReplace()) || (f && f.engine && f.engine().on && f.engine().mode === 'solo') || (e && e.replaces && e.replaces())); }
+      if (k === 'w') return !!(window.MosaicWT && window.MosaicWT.S.on);
+      if (k === 'f') return !!(window.MosaicFormula && window.MosaicFormula.engine && window.MosaicFormula.engine().on);
+      if (k === 'e') return !!(window.MosaicElements && window.MosaicElements.S.on);
+    } catch (e) { /* not built yet */ }
+    return false;
+  }
+
+  // the beat: the SEQ's while it plays, otherwise ORB's own clock (from ORB on, or the first key after a pause)
+  function beatAt(t) {
+    if (window.__seqOn && eng && eng.l8anchor > 0) return Math.max(0, (t - eng.l8anchor) * bpm / 60);
+    return Math.max(0, (t - t0) * bpm / 60);
+  }
+  function step() {
+    if (!S.on) {
+      // off: every engine back to full, held there for a moment (the engines re-route as they switch back)
+      if (wasOn) offLeft = 40;
+      if (offLeft > 0 && eng && eng.ctx && !plugin()) { offLeft--; const t = eng.ctx.currentTime; for (const k in G) if (Math.abs(G[k].gain.value - 1) > 1e-4) { G[k].gain.cancelScheduledValues(t); G[k].gain.setTargetAtTime(1, t, 0.02); } }
+      wasOn = false; return;
+    }
+    const ctx = eng && eng.ctx; const t = ctx ? ctx.currentTime + 0.03 : performance.now() / 1000;
+    if (!wasOn) { t0 = t; R.reset(0); wasOn = true; }
+    const beat = beatAt(t), p = R.at(S, beat);
+    for (let k = 0; k < 4; k++) live.active[k] = engineOn(S.corners[k]) && !quiet(S.corners[k], t);
+    C.gains(p[0], p[1], live.active, g, S.focus);
+    live.x = p[0]; live.y = p[1]; live.beat = beat; for (let k = 0; k < 4; k++) live.g[k] = g[k];
+    // the trail: REPEATS loops of where the point has been (cleared when the path changes)
+    live.trail.push(p[0], p[1]); const loopSec = 4 * C.DIVS[S.div] * 60 / bpm, cap = 2 * Math.min(6000, Math.ceil(S.repeats * loopSec / 0.015)); if (live.trail.length > cap) live.trail.splice(0, live.trail.length - cap);
+    if (!ctx || plugin()) return;
+    for (let k = 0; k < 4; k++) { const n = G[S.corners[k]]; if (n) n.gain.setTargetAtTime(g[k], t, 0.015); }
+  }
+  /* an engine that is on but has gone silent (2 s under -80 dB while another engine sounds) gives up its share until it sounds
+     again, so a stalled engine does not take its part of the mix with it. Read every 150 ms from each engine's own output, before its ORB gain. */
+  const lvl = {}, lastHeard = {}; let lvlAt = 0; const buf = new Float32Array(1024);
+  function quiet(key, t) {
+    if (plugin() || !P[key]) return false;
+    if (t - lvlAt > 0.15) { lvlAt = t; for (const k in P) { P[k].getFloatTimeDomainData(buf); let m = 0; for (let i = 0; i < buf.length; i++) { const v = buf[i] < 0 ? -buf[i] : buf[i]; if (v > m) m = v; } lvl[k] = m; if (m > 1e-4) lastHeard[k] = t; } }
+    if (lastHeard[key] === undefined) lastHeard[key] = t;
+    let others = false; for (const k in lvl) if (k !== key && lvl[k] > 3e-3) others = true;
+    return others && t - lastHeard[key] > 2;
+  }
+  function run() { if (!timer) timer = setInterval(() => { try { step(); } catch (e) { console.error('ORB:', e); } }, 15); }
+
+  // ORB on from the page: every engine plays, in BLEND (what was on before comes back when ORB goes off)
+  async function engage(on, write) {
+    const W = window.MosaicWT, F = window.MosaicFormula, E = window.MosaicElements;
+    const st = window.__orbState ? window.__orbState() : null; if (!st) return;
+    const o = C.sane(st.orb);
+    if (on) {
+      o.prev = { w: !!(W && W.S.on), wm: W && W.S.mode, f: !!(F && F.engine().on), fm: F && F.engine().mode, e: !!(E && E.S.on), em: E && E.S.mode };
+      o.on = true; write(o);
+      if (window.__engApply) await window.__engApply({ m: true, w: true, f: true });
+      if (E && E.bridge) E.bridge.write(Object.assign(JSON.parse(JSON.stringify(st.elementsLab || E.S)), { on: true, mode: 'blend' }));
+    } else {
+      const pv = (st.orb && st.orb.prev) || null; o.on = false; delete o.prev; write(o);
+      if (!pv) return;
+      if (E && E.bridge) E.bridge.write(Object.assign(JSON.parse(JSON.stringify(st.elementsLab || E.S)), { on: pv.e, mode: pv.em === 'blend' ? 'blend' : 'solo' }));
+      if (window.__engApply) { const m = !(pv.w && pv.wm === 'replace') && !(pv.f && pv.fm === 'solo'); await window.__engApply({ m: m || (!pv.w && !pv.f), w: pv.w, f: pv.f }); }
+    }
+  }
+
+  const O = {
+    core: C, live, tap, engage, engineOn, gainNodes: G, analysers: A, stopped,
+    get S() { return S; },
+    // every state Mosaic sends its engine (presets, projects, the page, SEQ lanes)
+    applyState(engine, st) {
+      if (!st) return; eng = engine; bpm = Math.max(20, Math.min(400, +(st.seq && st.seq.bpm) || 120));
+      // a preset or project without ORB settings, loaded while ORB is on: ORB stays on and mixes what that patch loads into the engines
+      if (st !== lastObj && !st.orb && S.on) st.orb = JSON.parse(JSON.stringify(S));
+      const prev = S; S = C.sane(st.orb);
+      if (S.prev === undefined && st.orb && st.orb.prev) S.prev = st.orb.prev;
+      S.osc = C.linkOsc(S.osc, st);   // LINK: the layer's oscillator, as it is now
+      if (S.draw.join() !== prev.draw.join()) R.setDraw(S.draw);
+      if (S.path.length !== prev.path.length || S.wt !== prev.wt) R.setPath(S.path);
+      if (S.shape !== prev.shape || st !== lastObj && !S.on) R.reset(0);
+      if (S.shape !== prev.shape || S.div !== prev.div || S.size !== prev.size || S.rot !== prev.rot || S.tilt !== prev.tilt || S.x !== prev.x || S.y !== prev.y || S.motion !== prev.motion) live.trail.length = 0;
+      lastObj = st; run();
+    },
+    // a key after a pause (no SEQ playing): the path starts again from its start
+    noteOn() { if (S.on && !window.__seqOn && eng && eng.ctx && eng.ctx.currentTime - (O.lastKey || 0) > 4) { t0 = eng.ctx.currentTime; R.reset(0); } if (eng && eng.ctx) O.lastKey = eng.ctx.currentTime; }
+  };
+  window.MosaicORB = O;
 })();
 </script><!--}F--><!--F{--><!--NM--><script id="preset-display-names">
 (function () {
@@ -6158,7 +6614,7 @@ function buildWaves(){const e=E(),ctx=e&&e.ctx;if(!ctx)return;if(waves&&waveCtx=
  const mk=f=>{const c=WT.waveCoefficients(f,512);return MIPS.map(H=>ctx.createPeriodicWave(c.real.slice(0,H+1),c.imag.slice(0,H+1)))};
  waves={L:mk(st.L),R:st.L===st.R?null:mk(st.R)};waveCtx=ctx;waveKey=waveSignature()}
 const mipFor=(ctx,f)=>{const allowed=Math.floor(ctx.sampleRate*.45/(f*Math.pow(2,(S.detune+Math.abs(bendCents))/1200)));let i=0;while(i<MIPS.length-1&&MIPS[i]>allowed)i++;return i};
-function ensureBus(e){if(!bus||bus.context!==e.ctx){bus=e.ctx.createGain();bus.gain.value=S.level;bus.connect(e.gate)}}
+function ensureBus(e){if(!bus||bus.context!==e.ctx){bus=e.ctx.createGain();bus.gain.value=S.level;bus.connect(e.gate)/*F{*//*OR*/;if(window.MosaicORB)window.MosaicORB.tap('w',bus,e.gate)/*}F*/}}
 function follows(e,lay){if(S.follow==='A+B')return true;if(S.follow==='A'||S.follow==='B')return lay===S.follow;const aOff=e.state&&e.state.layers&&e.state.layers.A&&e.state.layers.A.enabled===false;return lay===(aOff?'B':'A')}
 const envAt=(v,t)=>{const tt=t-v.t0;if(tt<=0)return 0;if(tt<v.a)return v.peak*tt/v.a;const sus=v.peak*v.s;return sus+(v.peak-sus)*Math.exp(-(tt-v.a)/Math.max(.005,v.d/3))};
 function dispose(v){try{v.g.disconnect()}catch(e){}try{v.lp.disconnect()}catch(e){}try{if(v.fmSource)v.fmSource.disconnect(v.fm)}catch(e){}try{v.fm.disconnect()}catch(e){}for(const n of [v.mg,v.pan,v.fmg])if(n)try{n.disconnect()}catch(e){}for(const pair of v.pairs||[])for(const g of pair.gains)try{g.disconnect()}catch(e){}if(voices.get(v.id)===v)voices.delete(v.id);held.delete(v)}
@@ -9517,7 +9973,9 @@ AUTO_DESTS.push(...[['level', 'LEVEL', 0, 1.5], ['gesture', 'GESTURE', 0, 5, 1],
   .map(([k, label, min, max, step]) => Object.assign({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min, max, group: 'Elements' }, step ? { step } : {})));/*}F*//*F{*//*BA*/
 { const g = AUTO_DESTS.find((d) => d.path === 'elementsLab.gesture'); if (g) g.max = 10; }
 AUTO_DESTS.push(...[['air', 'AIR'], ['overblow', 'OVERBLOW'], ['vibrato', 'VIBRATO'], ['vowel', 'VOWEL'], ['growl', 'GROWL']]
-  .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));/*}F*/
+  .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));/*}F*//*F{*//*OR*/
+AUTO_DESTS.push(...[['x', 'X', 0, 1], ['y', 'Y', 0, 1], ['size', 'SIZE', 0, 1], ['rot', 'ROTATE', -180, 180], ['tilt', 'TILT', -90, 90], ['chaos', 'CHAOS', 0, 1], ['focus', 'FOCUS', 0, 1], ['osc.ratio', 'OSC RATIO', 0.25, 8], ['osc.index', 'OSC FM', 0, 8], ['osc.pd', 'OSC PD', 0, 1], ['osc.fold', 'OSC FOLD', 0, 1], ['osc.xmod', 'OSC XMOD', 0, 1], ['osc.sub', 'OSC SUB', 0, 1], ['osc.phase', 'OSC PHASE', 0, 1]]
+  .map(([k, label, min, max]) => ({ path: 'orb.' + k, label: 'ORB ' + label, min, max, group: 'ORB' })));/*}F*/
 (function lfoAutoDests() {
   const out = [];
   [['lfo', 'A'], ['lfoB', 'B']].forEach(([root, L]) => {
@@ -9666,7 +10124,7 @@ function repair(state) {
 function normalize(input) {
   const n = normalizeBase(input);
   oscFilterDefaults(n, input);
-  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));/*F{*/if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*//*F{*//*RE*/if (input && input.elementsLab && typeof input.elementsLab === 'object') n.elementsLab = JSON.parse(JSON.stringify(input.elementsLab));/*}F*/
+  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));/*F{*/if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*//*F{*//*RE*/if (input && input.elementsLab && typeof input.elementsLab === 'object') n.elementsLab = JSON.parse(JSON.stringify(input.elementsLab));/*}F*//*F{*//*OR*/if (input && input.orb && typeof input.orb === 'object') n.orb = JSON.parse(JSON.stringify(input.orb));/*}F*/
   return n;
 }
 function normalizeBase(partial) {
@@ -9877,7 +10335,7 @@ class Engine {
           console.error('Continuum Mosaic: audio renderer stopped', event);
           this.ready = false;
         };
-        node.connect(this.gate);
+        node.connect(this.gate);/*F{*//*OR*/ if (window.MosaicORB) window.MosaicORB.tap('m', node, this.gate);/*}F*/
         this.node = node;
         try {   // GRANULAR CLOUD: spOut -> granular -> gcOut (in place of the straight wire); on any failure the wire stays
           const g = new AudioWorkletNode(ctx, 'mosaic-granular', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
@@ -9924,7 +10382,7 @@ class Engine {
         proc.process([], [[left, right]]);
         const source = ctx.createBufferSource();
         source.buffer = buffer;
-        source.connect(this.gate);
+        source.connect(this.gate);/*F{*//*OR*/ if (window.MosaicORB) window.MosaicORB.tap('m', source, this.gate);/*}F*/
         bufferedSources.add(source);
         source.onended = () => { bufferedSources.delete(source);try { source.disconnect(); } catch (_) {} };
         source.start(next);
@@ -11081,10 +11539,10 @@ function mount(stage, engine) {
   }
 
   function buildTabs() {
-    [['play', 'PLAY'], ['mod', 'MOD'], ['lfo', 'LFO'], ['fx', 'FX'], ['seq', 'SEQ'], ['wt', 'TABLE'], /*F{*/['formula', 'FORMULA'], /*}F*//*F{*//*RE*/['elements', 'RESONANT'], /*}F*/['bank', 'BANK'], ['perf', 'MACRO'], ['rec', 'REC']].forEach(([id, label]) => {
+    [['play', 'PLAY'], ['mod', 'MOD'], ['lfo', 'LFO'], ['fx', 'FX'], ['seq', 'SEQ'], ['wt', 'TABLE'], /*F{*/['formula', 'FORMULA'], /*}F*//*F{*//*RE*/['elements', 'RESONANT'], /*}F*//*F{*//*OR*/['orb', 'ORB'], /*}F*/['bank', 'BANK'], ['perf', 'MACRO'], ['rec', 'REC']].forEach(([id, label]) => {
       const button = el('button', '', '');
       const tabMain = el('span', 'tab-main', ({ wt: 'WAVE', bank: 'PRESET' })[id] || label);
-      button.append(tabMain, el('small', 'tab-sub', ({ play: 'Voice', mod: 'Matrix', lfo: 'Sequencer', fx: 'Bus', seq: 'Notes', wt: 'Table', bank: 'Bank', perf: 'X Y', rec: 'Live'/*F{*/, formula: 'Theorem'/*}F*//*F{*//*RE*/, elements: 'Elements'/*}F*/ })[id] || ''));
+      button.append(tabMain, el('small', 'tab-sub', ({ play: 'Voice', mod: 'Matrix', lfo: 'Sequencer', fx: 'Bus', seq: 'Notes', wt: 'Table', bank: 'Bank', perf: 'X Y', rec: 'Live'/*F{*/, formula: 'Theorem'/*}F*//*F{*//*RE*/, elements: 'Elements'/*}F*//*F{*//*OR*/, orb: 'Morph'/*}F*/ })[id] || ''));
       button.type = 'button';
       button.dataset.page = id;
       if (id === 'rec') { const lamp = el('span', 'mr-tab-lamp'); lamp.setAttribute('aria-label','recording indicator'); tabMain.append(lamp); }
@@ -11628,9 +12086,272 @@ function mount(stage, engine) {
     showView(view);
     return pageNode;
   }
+/*}F*//*F{*//*OR*/
+  // the ORB page's icon in the brand mark: a pad with an orbit and its point
+  function orbIcon(id) {
+    if (id !== 'orb') return;
+    const g = document.querySelector('.brand svg .pg-ico'); if (!g) return;
+    g.innerHTML = '<rect x="7" y="7" width="22" height="22" rx="3" opacity=".55"/><path d="M18 11 C26 11 26 25 18 25 C10 25 10 11 18 11 Z"/><circle cx="18" cy="18" r="1.6"/><circle cx="24.6" cy="14.6" r="2.2" fill="#e2a84a"/>';
+    const wave = document.querySelector('.brand svg > path'); if (wave) wave.style.display = 'none';
+  }
+  /* ORB page (trial 60): the pad, the four engine corners, MORPH and ORBIT. Settings live in state.orb (presets and projects
+     carry them; ORB X, Y, SIZE, ROTATE and CHAOS record into SEQ knob lanes with ARM on). Hover text explains; no text on panels. */
+  function buildOrbPage() {
+    const O = window.MosaicORB, C = window.MosaicORBCore;
+    const pageNode = el('div', 'page page-orb'); pageNode.dataset.page = 'orb';
+    if (!O || !C) { pageNode.append(el('p', '', 'ORB did not load.')); return pageNode; }
+    const S0 = () => { if (!state.orb) state.orb = C.sane({}); return state.orb; };
+    window.__orbState = () => { S0(); return state; };
+    const write = (o) => { state.orb = o; schedule(); paintAll(); };
+    const put = (o) => { Object.assign(S0(), o); schedule(); paintAll(); };
+    window.__orbPut = (o) => put(o || {});   // tests and other pages set ORB through this
+    let qT = 0, qO = null; const putSoon = (o) => { qO = Object.assign(qO || {}, o); if (qT) return; qT = setTimeout(() => { qT = 0; const q = qO; qO = null; put(q); }, 50); };
+    const btn = (cls, text, hint) => { const b = el('button', cls, text); b.type = 'button'; if (hint) b.title = hint; return b; };
+    const panel = (cls, title, hint) => { const c = el('section', 'panel orb-panel ' + cls); const h = el('h3', '', title); if (hint) h.title = hint; c.append(h); return [c, h]; };
+    const row = (cls) => el('div', 'orb-row' + (cls ? ' ' + cls : ''));
+    const lab = (t) => el('span', 'orb-lab', t);
+    const COL = ['#e2a84a', '#f08a3c', '#e0503c', '#efe2c4'], POS = ['TOP LEFT', 'TOP RIGHT', 'BOTTOM LEFT', 'BOTTOM RIGHT'];
+    const PAGE_OF = { m: 'play', w: 'wt', f: 'formula', e: 'elements' };
+    const loaded = (k) => {
+      try {
+        if (k === 'm') return (state.name || 'Init') + ' · A' + (state.layers && state.layers.B && state.layers.B.enabled ? '+B' : '');
+        if (k === 'w') { const s = window.MosaicWT.S; return s.on ? (s.kitName || s.name || 'Wavetable kit') : 'off'; }
+        if (k === 'f') { const f = window.MosaicFormula.engine(); return f.on ? (f.name || f.preset || 'Formula engine') : 'off'; }
+        if (k === 'e') { const s = window.MosaicElements.S, I = window.MosaicElements.INSTRUMENTS[s.inst]; return s.on ? ((I && I.name) || s.inst) + (s.mouth ? ' · ' + (s.mName || 'phrase') : '') : 'off'; }
+      } catch (e) { /* not built yet */ }
+      return '';
+    };
+    const nearest = () => { let b = 0; for (let k = 1; k < 4; k++) if (O.live.g[k] > O.live.g[b]) b = k; return b; };
+
+    const grid = el('div', 'orb-grid'); pageNode.append(grid);
+    // ---- the pad
+    const [padP, padH] = panel('orb-pad-panel', 'ORB', 'Drag the point to mix the engines; with ORBIT on it travels by itself around the point. DRAW: draw a path on the pad.');
+    const status = el('span', 'orb-status', ''); padH.append(status);
+    const pad = el('div', 'orb-pad'); const cv = el('canvas', ''); pad.append(cv); padP.append(pad);
+    pad.setAttribute('role', 'application'); pad.setAttribute('aria-label', 'ORB pad: drag the point to mix the four engines');
+    const cl = POS.map((p, k) => { const d = el('div', 'orb-cl orb-cl' + k); d.append(el('small', '', (k + 1) + '  ' + p), el('b', ''), el('span', '')); pad.append(d); return d; });
+    grid.append(padP);
+
+    // ---- the right column: MORPH, the corners, ORBIT
+    const right = el('div', 'orb-right'); grid.append(right);
+    const [mP] = panel('orb-morph', 'MORPH', 'ORB ON: every engine plays (in BLEND) and the point mixes them. Off: the engines go back to how they were.');
+    const mr = row(); const onB = btn('switch orb-on', 'ORB ON', 'Every engine plays every key; the point mixes them.');
+    onB.addEventListener('click', () => { O.engage(!S0().on, write); });
+    widgets.push({ path: 'orb', paint: () => onB.classList.toggle('on', !!S0().on) });
+    mr.append(onB);
+    const kn = el('div', 'orb-dials');
+    addKnob(kn, { path: 'orb.x', label: 'X', min: 0, max: 1, def: 0.5, format: (v) => Math.round((v - 0.5) * 200) + '%' });
+    addKnob(kn, { path: 'orb.y', label: 'Y', min: 0, max: 1, def: 0.5, format: (v) => Math.round((0.5 - v) * 200) + '%' });
+    addKnob(kn, { path: 'orb.focus', label: 'FOCUS', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.15 ? 'BLEND' : v > 0.85 ? 'SHARP' : Math.round(v * 100) + '%') });
+    kn.lastElementChild.title = 'How sharply the point picks: low, the engines blend softly across the pad; high, the nearest corner takes over and the others drop away.';
+    mr.append(kn);
+    const vr = row('orb-stack'); vr.append(lab('VIEW')); addSegments(vr, { path: 'orb.view', options: [['star', 'STAR'], ['rings', 'RINGS'], ['off', 'OFF']] });
+    vr.lastElementChild.title = 'The middle of the pad: the sound now as a star (SPECTRUM) or spreading rings. (In the plugin the page does not hear the audio: no picture.)';
+    vr.append(lab('REPEATS')); addSelect(vr, { path: 'orb.repeats', numeric: true, options: [1, 2, 4, 8, 16].map((n) => [n, n + (n === 1 ? ' TURN' : ' TURNS')]) });
+    vr.lastElementChild.title = 'How much of the path stays drawn (the attractors, Chaos, the knobs moving).';
+    mP.append(mr, vr); right.append(mP);
+
+    const cards = el('div', 'orb-cards'); right.append(cards);
+    const cEls = [0, 1, 2, 3].map((k) => {
+      const c = el('section', 'panel orb-card'); c.style.setProperty('--c', COL[k]);
+      const h = el('h3', '', (k + 1) + '  ' + POS[k]);
+      const sel = el('select', 'slim'); C.ENGINES.forEach((e) => { const o = el('option', '', C.ENGINE_NAMES[e]); o.value = e; sel.append(o); });
+      sel.title = 'The engine in this corner (the one it replaces moves to where this one was).';
+      sel.addEventListener('change', () => { const cs = S0().corners.slice(), j = cs.indexOf(sel.value); cs[j] = cs[k]; cs[k] = sel.value; put({ corners: cs }); });
+      const what = btn('orb-what', '', 'What this engine is playing: open its page to change it.');
+      what.addEventListener('click', () => { const b = document.querySelector('.tabs [data-page="' + PAGE_OF[S0().corners[k]] + '"]'); if (b) b.click(); });
+      const bar = el('div', 'orb-bar'); const fill = el('i', ''); bar.append(fill); const pc = el('span', 'orb-pc', '');
+      c.append(h, sel, what, bar, pc); cards.append(c); return { c, sel, what, fill, pc };
+    });
+
+    const [oP] = panel('orb-orbit', 'ORBIT', 'The point travels by itself around the X / Y point, locked to the SEQ (one turn = DIVISION). SIZE 0 = by hand.');
+    const or1 = row(); addSwitch(or1, { path: 'orb.orbit', label: 'ORBIT ON' });
+    or1.append(lab('SHAPE'));
+    const shSel = el('select', 'slim orb-shape'); C.GROUPS.forEach(([g, ks]) => { const og = el('optgroup', ''); og.label = g; ks.forEach((k) => { const o = el('option', '', C.SHAPE_NAMES[k]); o.value = k; og.append(o); }); shSel.append(og); });
+    shSel.title = 'The path: shapes, spirals (Archimedean, Fermat, Vogel, Doyle, hyperbolic, logarithmic, helix, Nielsen, Doppler, galactic), attractors (Lorenz, Rössler, Aizawa, Thomas, Chaos), the path you drew, or a wavetable seen in 3D.';
+    shSel.addEventListener('change', () => { const k = +shSel.value, o = { shape: k, orbit: true }; if (k === C.WAVE && !S0().path.length) Object.assign(o, wavePath(S0().wt || firstTable())); put(o); });
+    or1.append(shSel); widgets.push({ path: 'orb.shape', paint: () => { shSel.value = String(S0().shape); } });
+    const wtRow = row(); wtRow.append(lab('TABLE')); const wtSel = el('select', 'slim'); wtRow.append(wtSel); wtSel.title = 'The wavetable the path follows: its frames stacked into the pad, read across one after another.';
+    const tables = () => { try { return window.MosaicWT.bank.json.tables; } catch (e) { return []; } };
+    const firstTable = () => (tables()[0] || {}).id || '';
+    // a wavetable as a path (its 2048-sample frames read by WT's own renderer)
+    const wavePath = (id) => { const t = (window.MosaicWT && window.MosaicWT.bank.byId[id]) || null; if (!t || !window.WT) return { wt: id, path: [] };
+      try { return { wt: id, path: C.wavePath((m) => window.WT.renderFrame(t, m), 12, 21) }; } catch (e) { console.error('ORB wavetable:', e); return { wt: id, path: [] }; } };
+    wtSel.addEventListener('change', () => put(Object.assign({ shape: C.WAVE, orbit: true }, wavePath(wtSel.value))));
+    widgets.push({ path: 'orb', paint: () => { const s = S0(); wtRow.style.display = s.shape === C.WAVE ? '' : 'none';
+      if (!wtSel.options.length) tables().forEach((t) => { const o = el('option', '', t.name + ' · ' + (t.category || '')); o.value = t.id; wtSel.append(o); });
+      wtSel.value = s.wt || firstTable(); } });
+    // OSCILLATOR: the waveform the point traces, tweaked live (or LINKed to MOSAIC layer A or B's oscillator)
+    const oscBox = el('div', 'orb-osc');
+    const os1 = row(); os1.append(lab('WAVE')); addSegments(os1, { path: 'orb.osc.wave', options: [[0, 'SINE'], [1, 'TRI'], [2, 'SAW'], [3, 'SQUARE']] });
+    os1.append(lab('LINK')); addSegments(os1, { path: 'orb.osc.link', options: [['', 'OWN'], ['A', 'LAYER A'], ['B', 'LAYER B']] });
+    os1.lastElementChild.title = 'OWN: these settings. LAYER A / B: the path follows that MOSAIC layer\'s oscillator as you tweak it (wave, FM ratio and index, PD, fold, xmod, sub).';
+    const okn2 = el('div', 'orb-dials orb-oscdials');
+    [['ratio', 'RATIO', 0.25, 8, 2, (v) => v.toFixed(2)], ['index', 'FM', 0, 8, 0, (v) => v.toFixed(1)], ['pd', 'PD', 0, 1, 0, (v) => Math.round(v * 100) + '%'], ['fold', 'FOLD', 0, 1, 0, (v) => Math.round(v * 100) + '%'],
+      ['xmod', 'XMOD', 0, 1, 0, (v) => Math.round(v * 100) + '%'], ['sub', 'SUB', 0, 1, 0, (v) => Math.round(v * 100) + '%'], ['phase', 'PHASE', 0, 1, 0.25, (v) => Math.round(v * 360) + '°']]
+      .forEach(([k, l, mn, mx, d, f]) => addKnob(okn2, { path: 'orb.osc.' + k, label: l, min: mn, max: mx, def: d, format: f }));
+    [...okn2.children].forEach((n, i) => { n.title = ['Y turns this many times for each turn of X (whole numbers close the picture; others drift).', 'FM: X pushes Y\'s phase (more = tangled loops).', 'Phase distortion: bends the wave\'s speed within each cycle.', 'Folds the wave back on itself.', 'Cross-mod: Y pushes X back.', 'A loop an octave down mixed in (two cycles to close).', 'Where Y starts against X (90° = a circle at ratio 1).'][i]; });
+    oscBox.append(os1, okn2);
+    widgets.push({ path: 'orb', paint: () => { const s = S0(); oscBox.style.display = s.shape === C.OSC ? '' : 'none'; okn2.classList.toggle('linked', !!(s.osc && s.osc.link)); } });
+    const mo = row(); mo.append(lab('MOTION')); addSegments(mo, { path: 'orb.motion', options: [[0, 'SMOOTH'], [1, 'SEQ STEPS']] });
+    mo.lastElementChild.title = 'SMOOTH: along the curve. SEQ STEPS: on the curve once per step (STEP), gliding to the next (GLIDE), until the loop comes round again.';
+    const or2 = row(); or2.append(lab('DIRECTION')); addSegments(or2, { path: 'orb.dir', options: [[0, 'FORWARD'], [1, 'REVERSE'], [2, 'PING-PONG']] });
+    const or3 = row(); or3.append(lab('DIVISION')); addSelect(or3, { path: 'orb.div', numeric: true, options: C.DIV_NAMES.map((n, i) => [i, n]) });
+    or3.lastElementChild.title = 'One turn of the path, at the SEQ tempo.';
+    or3.append(lab('STEP')); addSelect(or3, { path: 'orb.step', numeric: true, options: C.STEP_NAMES.map((n, i) => [i, n]) });
+    or3.lastElementChild.title = 'SEQ STEPS: how long each point lasts.';
+    const okn = el('div', 'orb-dials');
+    addKnob(okn, { path: 'orb.size', label: 'SIZE', min: 0, max: 1, def: 1, format: (v) => (v < 0.005 ? 'HAND' : Math.round(v * 100) + '%') });
+    addKnob(okn, { path: 'orb.rot', label: 'ROTATE', min: -180, max: 180, def: 0, format: (v) => Math.round(v) + '°' });
+    addKnob(okn, { path: 'orb.tilt', label: 'TILT', min: -90, max: 90, def: 0, format: (v) => Math.round(v) + '°' });
+    addKnob(okn, { path: 'orb.chaos', label: 'CHAOS', min: 0, max: 1, def: 0, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
+    addKnob(okn, { path: 'orb.glide', label: 'GLIDE', min: 0, max: 1, def: 0.3, format: (v) => Math.round(v * 100) + '%' });
+    [...okn.children].forEach((n, i) => { n.title = ['How far the path reaches (0: the point stays where you put it).', 'Turns the path around the point.', 'Tips the path toward you: the helix, the attractors and the wavetable are seen in 3D.', 'A wandering added to any path.', 'SEQ STEPS: how much of each step glides to the next point.'][i]; });
+    const dr = el('div', 'orb-draw'); const dcv = el('canvas', ''); dr.append(dcv); dr.title = 'Draw a path here (it becomes the DRAWN shape, around the X / Y point).';
+    const drB = btn('orb-small', 'DRAW ON PAD', 'Draw a path straight onto the pad (it plays as DRAWN, the pad\'s full size).'); let drawMode = false;
+    drB.addEventListener('click', () => { drawMode = !drawMode; drB.classList.toggle('on', drawMode); });
+    padH.insertBefore(drB, status);
+    const clB = btn('', 'CLEAR DRAWING', 'Clear the drawn path.'); clB.addEventListener('click', () => put({ draw: [] }));
+    const db = el('div', 'orb-big orb-one'); db.append(clB);
+    oP.append(or1, wtRow, oscBox, mo, or2, or3, okn, dr, db); right.append(oP);
+
+    // ---- drawing: a path in -1..1, at most MAXP points spaced evenly along it
+    const resample = (pts) => {
+      if (pts.length < 4) return [];
+      const P = []; for (let i = 0; i < pts.length; i += 2) P.push([pts[i], pts[i + 1]]);
+      const d = [0]; for (let i = 1; i < P.length; i++) d.push(d[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+      const L = d[d.length - 1]; if (L < 0.05) return [];
+      const n = Math.min(C.MAXP, Math.max(8, Math.round(L * 20))), out = []; let j = 0;
+      for (let i = 0; i < n; i++) { const s = L * i / n; while (j < P.length - 2 && d[j + 1] < s) j++; const f = (s - d[j]) / Math.max(1e-9, d[j + 1] - d[j]);
+        out.push(+(P[j][0] + (P[j + 1][0] - P[j][0]) * f).toFixed(3), +(P[j][1] + (P[j + 1][1] - P[j][1]) * f).toFixed(3)); }
+      return out;
+    };
+    const rel = (e, node) => { const r = node.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
+    let stroke = null;
+    pad.addEventListener('pointerdown', (e) => {
+      pad.setPointerCapture(e.pointerId); const [x, y] = rel(e, pad);
+      if (drawMode) { stroke = { pts: [2 * x - 1, 2 * y - 1], pad: true }; return; }
+      stroke = { drag: true }; putSoon({ x: +x.toFixed(3), y: +y.toFixed(3) }); recordAuto('orb.x', x); recordAuto('orb.y', y);
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!stroke) return; const [x, y] = rel(e, pad);
+      if (stroke.pts) { stroke.pts.push(2 * x - 1, 2 * y - 1); return; }
+      putSoon({ x: +x.toFixed(3), y: +y.toFixed(3) }); recordAuto('orb.x', x); recordAuto('orb.y', y);
+    });
+    const end = () => {
+      if (stroke && stroke.pts) { const d = resample(stroke.pts); if (d.length) { put({ draw: d, x: 0.5, y: 0.5, size: 1, rot: 0, tilt: 0, shape: C.DRAWN, orbit: true }); } drawMode = false; drB.classList.remove('on'); }
+      stroke = null;
+    };
+    pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+    let dstroke = null;
+    dr.addEventListener('pointerdown', (e) => { dr.setPointerCapture(e.pointerId); const [x, y] = rel(e, dr); dstroke = [2 * x - 1, 2 * y - 1]; });
+    dr.addEventListener('pointermove', (e) => { if (!dstroke) return; const [x, y] = rel(e, dr); dstroke.push(2 * x - 1, 2 * y - 1); });
+    const dend = () => { if (dstroke) { const d = resample(dstroke); if (d.length) put({ draw: d, shape: C.DRAWN, orbit: true }); } dstroke = null; };
+    dr.addEventListener('pointerup', dend); dr.addEventListener('pointercancel', dend);
+
+    // ---- painting the panels
+    widgets.push({ path: 'orb', paint: () => {
+      const s = S0();
+      status.textContent = !s.on ? 'OFF' : (s.orbit ? 'ORBIT · ' + C.SHAPE_NAMES[s.shape] + ' · ' + C.DIV_NAMES[s.div] + (s.motion ? ' · ' + C.STEP_NAMES[s.step] + ' STEPS' : '') : 'BY HAND');
+      status.classList.toggle('on', !!s.on);
+      cEls.forEach((c, k) => { c.sel.value = s.corners[k]; });
+      const tb = document.querySelector('.tabs [data-page="orb"]'); if (tb) tb.classList.toggle('orb-live', !!s.on);   // the ORB tab's on-light
+    } });
+
+    // ---- the pad and the small DRAW box, every frame while the page shows
+    let an = null, spec = null, hist = [], lastHist = 0;
+    const path = new C.Orbit(); let formKey = '', formPts = [];
+    const fit = (canvas, node) => { const r = node.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) { canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); }
+      const x = canvas.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [x, r.width, r.height]; };
+    function analyser() {
+      if (an || window.MosaicPlugin || !engine || !engine.ctx || !engine.master) return an;
+      an = engine.ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.75; engine.master.connect(an); spec = new Uint8Array(an.frequencyBinCount); return an;
+    }
+    // 72 bands, log-spaced 60 Hz .. 12 kHz, 0..1 (the whole mix, or one engine's analyser)
+    function bands(a0) {
+      const a = a0 || analyser(); if (!a) return null; if (!spec || spec.length !== a.frequencyBinCount) spec = new Uint8Array(a.frequencyBinCount); a.getByteFrequencyData(spec);
+      const sr = engine.ctx.sampleRate, N = spec.length, out = new Float32Array(72);
+      for (let i = 0; i < 72; i++) { const f0 = 60 * Math.pow(200, i / 72), f1 = 60 * Math.pow(200, (i + 1) / 72); let a = Math.floor(f0 / (sr / 2) * N), b = Math.max(a + 1, Math.ceil(f1 / (sr / 2) * N)); let m = 0; for (let j = a; j < b && j < N; j++) m = Math.max(m, spec[j]); out[i] = m / 255; }
+      return out;
+    }
+    const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a.toFixed(3)})`;
+    (function draw() {
+      requestAnimationFrame(draw); if (!pageNode.classList.contains('on')) return;
+      { const pb = pageNode.getBoundingClientRect(), pt = pad.getBoundingClientRect(), k = pad.offsetHeight ? pt.height / pad.offsetHeight : 1;   // square, as big as the page shows (Mosaic scales its UI: k)
+        const avail = Math.floor((pb.bottom - pt.top) / (k || 1) - 18), wide = Math.floor(padP.clientWidth - 24);
+        const h = Math.max(280, Math.min(avail, wide)) + 'px'; if (pad.style.height !== h) { pad.style.height = h; pad.style.width = h; } }
+      const s = S0(), L = O.live, [x, W, H] = fit(cv, pad); x.clearRect(0, 0, W, H);
+      const px = (u) => u * W, py = (v) => v * H, nk = nearest(), col = COL[nk];
+      // depth: a soft glow toward the corner that is winning
+      const gr = x.createRadialGradient(px(L.x), py(L.y), 0, px(L.x), py(L.y), Math.max(W, H)); gr.addColorStop(0, rgba(col, s.on ? 0.10 : 0.04)); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+      x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 1; x.beginPath(); x.moveTo(W / 2, 0); x.lineTo(W / 2, H); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
+      // the sound now, around the X / Y point
+      const cx = px(s.x), cy = py(s.y), Rr = Math.min(W, H);
+      if (s.view !== 'off' && s.on) {
+        const b = s.view === 'rings' ? bands() : null;
+        if (s.view === 'star' && !window.MosaicPlugin) {
+          // four stars over each other: each engine's own spectrum, in its corner's colour, its size following its share. The
+          // spectrum shapes one arm (lows on its centre line, highs to its sides), mirrored and repeated round K points (symmetric
+          // across every axis); the four share the same points, so it stays one star made of four coloured layers that add where they overlap.
+          const K = 8, M = 6, r0 = Rr * 0.03, half = Math.PI / K, sub = half / M;
+          const order = [0, 1, 2, 3].sort((p, q) => L.g[p] - L.g[q]);
+          x.save(); x.globalCompositeOperation = 'lighter';
+          for (const k of order) {
+            const an2 = O.analysers[s.corners[k]], bk = an2 && L.active[k] ? bands(an2) : null; if (!bk) continue;
+            const share = L.g[k] * L.g[k], prof = [];
+            for (let j = 0; j < M; j++) { const lo = Math.floor(j * 72 / M), hi = Math.floor((j + 1) * 72 / M); let v = 0; for (let q = lo; q < hi; q++) v = Math.max(v, bk[q]); prof.push(r0 + Rr * 0.32 * Math.pow(v, 1.4) * (1 - 0.1 * j)); }
+            if (prof.every((r) => r < r0 * 1.2)) continue;
+            const turn = 0; x.beginPath(); let first = true;   // all on the same 8 points: one star, four coloured layers
+            for (let a = 0; a < K; a++) { const c = -Math.PI / 2 + a * 2 * half + turn;
+              for (let side = -1; side <= 1; side += 2) for (let t = 0; t < M; t++) {
+                const j = side < 0 ? M - 1 - t : t, ang = c + side * j * sub, vang = c + side * (j + 0.5) * sub;
+                const P = [cx + prof[j] * Math.cos(ang), cy + prof[j] * Math.sin(ang)], V = [cx + r0 * Math.cos(vang), cy + r0 * Math.sin(vang)];
+                if (side < 0) { if (first) { x.moveTo(V[0], V[1]); first = false; } else x.lineTo(V[0], V[1]); x.lineTo(P[0], P[1]); }
+                else { x.lineTo(P[0], P[1]); x.lineTo(V[0], V[1]); }
+              } }
+            x.closePath(); const sg = x.createRadialGradient(cx, cy, 0, cx, cy, Rr * 0.34); sg.addColorStop(0, rgba(COL[k], 0.25 + 0.5 * share)); sg.addColorStop(1, rgba(COL[k], 0.04));
+            x.fillStyle = sg; x.strokeStyle = rgba(COL[k], 0.35 + 0.6 * share); x.lineWidth = 1; x.fill(); x.stroke();
+          }
+          x.restore();
+        } else if (b && s.view === 'rings') {
+          const now = performance.now(); if (now - lastHist > 60) { hist.unshift(b); lastHist = now; if (hist.length > 28) hist.pop(); }
+          hist.forEach((h, age) => { const r0 = Rr * (0.06 + age * 0.016); for (let i = 0; i < 72; i++) { const v = h[i]; if (v < 0.08) continue; const a = -Math.PI / 2 + i / 72 * Math.PI; for (const sgn of [1, -1]) { const aa = -Math.PI / 2 + sgn * (a + Math.PI / 2); x.strokeStyle = rgba(col, v * (1 - age / 28) * 0.8); x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx + r0 * Math.cos(aa), cy + r0 * Math.sin(aa)); x.lineTo(cx + (r0 + 3 + 9 * v) * Math.cos(aa), cy + (r0 + 3 + 9 * v) * Math.sin(aa)); x.stroke(); } } });
+        }
+      }
+      // the path: a periodic shape drawn whole, an attractor / Chaos / SEQ steps as the trail it leaves
+      if (s.orbit && s.size > 0.005) {
+        x.strokeStyle = 'rgba(239,226,196,.55)'; x.lineWidth = 1.3; x.beginPath();
+        const whole = C.ATT.indexOf(s.shape) < 0 && s.shape !== C.CHAOS, loop = 4 * C.DIVS[s.div];
+        if (whole) { path.setDraw(s.draw); path.setPath(s.path); const o = Object.assign({}, s, { dir: 0, motion: 0, chaos: 0, osc: C.linkOsc(s.osc, state) }), nl = s.shape === C.OSC ? Math.min(8, s.repeats) : 1, np = 400 * nl;
+          for (let i = 0; i <= np; i++) { const p = path.at(o, loop * nl * i / np * 0.9999); if (i) x.lineTo(px(p[0]), py(p[1])); else x.moveTo(px(p[0]), py(p[1])); } }
+        else {
+          // an attractor: its whole form, faint (worked out once per setting), then the trail it has left
+          if (C.ATT.indexOf(s.shape) >= 0) { const key = [s.shape, s.x, s.y, s.size, s.rot, s.tilt].join(); if (formKey !== key) { formKey = key; formPts = new C.Orbit().form(s, 24, 3); }
+            x.save(); x.strokeStyle = 'rgba(239,226,196,.13)'; x.lineWidth = 1; x.beginPath(); for (let i = 0; i + 1 < formPts.length; i += 2) { if (i) x.lineTo(px(formPts[i]), py(formPts[i + 1])); else x.moveTo(px(formPts[i]), py(formPts[i + 1])); } x.stroke(); x.restore(); x.beginPath(); }
+          const t = L.trail; for (let i = 0; i + 1 < t.length; i += 2) { if (i) x.lineTo(px(t[i]), py(t[i + 1])); else x.moveTo(px(t[i]), py(t[i + 1])); }
+        }
+        x.stroke();
+        if (s.motion && whole) { const sb = C.STEPS[s.step], n = Math.min(256, Math.round(loop / sb)), o = Object.assign({}, s, { motion: 0, chaos: 0 }); x.fillStyle = 'rgba(239,226,196,.75)';
+          for (let i = 0; i < n; i++) { const p = path.at(o, i * sb); x.beginPath(); x.arc(px(p[0]), py(p[1]), 2.2, 0, 7); x.fill(); } }
+      }
+      if (stroke && stroke.pts) { x.strokeStyle = '#e2a84a'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i + 1 < stroke.pts.length; i += 2) { const X = px((stroke.pts[i] + 1) / 2), Y = py((stroke.pts[i + 1] + 1) / 2); if (i) x.lineTo(X, Y); else x.moveTo(X, Y); } x.stroke(); }
+      // the X / Y ring, the line to the moving dot, the dot in its corner's colour
+      x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, 8, 0, 7); x.stroke();
+      if (s.on) { x.strokeStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(px(L.x), py(L.y)); x.stroke();
+        x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 16; x.beginPath(); x.arc(px(L.x), py(L.y), 6, 0, 7); x.fill(); x.shadowBlur = 0; }
+      // the corners: engine, what it plays, its share
+      cl.forEach((d, k) => { const e = s.corners[k], on = L.active[k]; d.children[1].textContent = C.ENGINE_NAMES[e]; d.children[2].textContent = on ? (s.on ? Math.round(L.g[k] * L.g[k] * 100) + '%' : '') + ' · ' + loaded(e) : 'OFF'; d.classList.toggle('dim', !on); d.style.setProperty('--c', COL[k]); });
+      cEls.forEach((c, k) => { const e = s.corners[k], sh = s.on ? L.g[k] * L.g[k] : 0; c.what.textContent = loaded(e) || '—'; c.fill.style.width = (sh * 100) + '%'; c.pc.textContent = s.on ? Math.round(sh * 100) + '% of the sound' + (k === nk ? ' · LEADING' : '') : ''; c.c.classList.toggle('lead', s.on && k === nk); c.c.classList.toggle('dim', !L.active[k]); });
+      // the small DRAW box
+      { const [g2, w2, h2] = fit(dcv, dr); g2.clearRect(0, 0, w2, h2); const d = dstroke || s.draw; g2.strokeStyle = dstroke ? '#e2a84a' : 'rgba(239,226,196,.7)'; g2.lineWidth = 1.5; g2.beginPath();
+        for (let i = 0; i + 1 < d.length; i += 2) { const X = (d[i] + 1) / 2 * w2, Y = (d[i + 1] + 1) / 2 * h2; if (i) g2.lineTo(X, Y); else g2.moveTo(X, Y); } if (!dstroke && d.length > 2) g2.closePath(); g2.stroke(); }
+    })();
+    return pageNode;
+  }
 /*}F*/  /*F{*/function pageIcon(id) { const svg = document.querySelector('.brand svg'); if (!svg) return; const wave = svg.querySelector(':scope > path'); let g = svg.querySelector('.pg-ico'); if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'pg-ico'); g.setAttribute('fill', 'none'); g.setAttribute('stroke', '#e2a84a'); g.setAttribute('stroke-width', '1.4'); g.setAttribute('stroke-linecap', 'round'); g.setAttribute('stroke-linejoin', 'round'); svg.appendChild(g); } const icons = {"mod": "<circle cx=\"10\" cy=\"10\" r=\"1.7\"/><circle cx=\"18\" cy=\"10\" r=\"1.7\"/><circle cx=\"26\" cy=\"10\" r=\"1.7\"/><circle cx=\"10\" cy=\"18\" r=\"1.7\"/><circle cx=\"26\" cy=\"18\" r=\"1.7\"/><circle cx=\"10\" cy=\"26\" r=\"1.7\"/><circle cx=\"18\" cy=\"26\" r=\"1.7\"/><circle cx=\"26\" cy=\"26\" r=\"1.7\"/><path d=\"M11.4 11.4 L24.6 24.6 M18 11.7 V24.3\"/>", "lfo": "<path d=\"M6 18 C8.5 8 12 8 14 18 S19.5 28 22 18 S27.5 8 30 18\"/>", "fx": "<circle cx=\"18\" cy=\"19\" r=\"8\"/><path d=\"M18 19 L23 14\"/><path d=\"M8.5 27.5 L7 29 M27.5 27.5 L29 29 M18 8 V6\"/>", "seq": "<path d=\"M8 28 V16 M13 28 V20 M18 28 V10 M23 28 V22 M28 28 V14\"/>", "wt": "<path d=\"M6 25 C8 20 10 20 12 25 S16 30 18 25\"/><path d=\"M11 19 C13 14 15 14 17 19 S21 24 23 19\"/><path d=\"M16 13 C18 8 20 8 22 13 S26 18 28 13\"/>", "formula": "<text x=\"18\" y=\"25.5\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-style=\"italic\" font-size=\"21\" fill=\"#e2a84a\" stroke=\"none\">f</text>", "bank": "<rect x=\"9\" y=\"8\" width=\"18\" height=\"20\" rx=\"2\"/><path d=\"M13 14 H23 M13 18.5 H23 M13 23 H19\"/>", "perf": "<rect x=\"8\" y=\"8\" width=\"20\" height=\"20\" rx=\"2\"/><path d=\"M18 8 V28 M8 18 H28\" stroke-dasharray=\"1.5 2\"/><circle cx=\"23\" cy=\"13\" r=\"2.2\"/>", "rec": "<circle cx=\"18\" cy=\"18\" r=\"9\"/><circle cx=\"18\" cy=\"18\" r=\"3.6\"/>"}; const icon = icons[id]; if (wave) wave.style.display = icon ? 'none' : ''; g.innerHTML = icon || ''; }
   /*}F*/function showPage(id) {
-    page = id;/*F{*/ pageIcon(id);/*}F*//*F{*//*RE*/ elementsIcon(id);/*}F*/
+    page = id;/*F{*/ pageIcon(id);/*}F*//*F{*//*RE*/ elementsIcon(id);/*}F*//*F{*//*OR*/ orbIcon(id);/*}F*/
     [...pages.children].forEach((node) => node.classList.toggle('on', node.dataset.page === id));
     [...tabs.querySelectorAll('[data-page]')].forEach((node) => node.classList.toggle('on', node.dataset.page === id));
   }
@@ -13780,7 +14501,7 @@ function mount(stage, engine) {
       const token = ++this.startToken;
       onGesture(() => {
         if(token !== this.startToken)return;
-        this.playing = true;
+        this.playing = true;/*F{*//*OR*/ window.__seqOn = true;/*}F*/
         this.step = 0;
         this.next = Math.max(engine.ctx.currentTime + 0.06,(engine.renderedUntil || 0) + 0.01);
         this.startAt = this.next;
@@ -13794,7 +14515,7 @@ function mount(stage, engine) {
     },
     stop() {
       ++this.startToken;
-      this.playing = false;
+      this.playing = false;/*F{*//*OR*/ window.__seqOn = false;/*}F*/
       playhead = -1;
       clearInterval(this.timer);
       if (engine.ready) {
@@ -16470,7 +17191,7 @@ function mount(stage, engine) {
   const lfoPage = buildLfoPage();
   const useqPageNode = buildUseqPage();
   lfoBookMount(lfoPage, useqPageNode);
-  pages.append(play.page, modPage, lfoPage, fxPage.page, seqPage.page, recorder.page, (() => { try { return MosaicWT.buildPage(); } catch (err) { console.error('Wavetable panel failed to build; Mosaic continues without it.', err); return document.createElement('div'); } })(), buildBank()/*F{*/, buildFormulaPage()/*}F*//*F{*//*RE*/, buildElementsPage()/*}F*/);
+  pages.append(play.page, modPage, lfoPage, fxPage.page, seqPage.page, recorder.page, (() => { try { return MosaicWT.buildPage(); } catch (err) { console.error('Wavetable panel failed to build; Mosaic continues without it.', err); return document.createElement('div'); } })(), buildBank()/*F{*/, buildFormulaPage()/*}F*//*F{*//*RE*/, buildElementsPage()/*}F*//*F{*//*OR*/, buildOrbPage()/*}F*/);
   (function buildPerformPage() {
     // MACRO · X Y: a performance screen. Layout and UI only: the same pads, displays, knobs and buttons (moved, so their wiring comes with them),
     // plus new buttons and an ACCENT pad that set existing FX settings (the same ones the FX page sets). Nothing here touches the sound engine.
@@ -17076,14 +17797,16 @@ function mount(stage, engine) {
     return path.replace('$.', editLayer + '.').replace(/^lfoX\.(\d)\./, (m, i) => (editLayer === 'B' && state.lfoB && state.lfoB[i] ? 'lfoB.' : 'lfo.') + i + '.');
   }
 
-  function getPath(path) {
+  function getPath(path) {/*F{*//*OR*/
+    if (path.startsWith('orb.') && window.MosaicORBCore && (!state.orb || state.orb[path.slice(4).split('.')[0]] === undefined)) state.orb = window.MosaicORBCore.sane(state.orb || {});   // a patch saved before a setting existed gets its default/*}F*/
     if(path.startsWith('wtLab.')&&!state.wtLab)state.wtLab=clone(MosaicWT.S);/*F{*//*RE*/
     if (path.startsWith('elementsLab.') && !state.elementsLab && window.MosaicElements) return window.MosaicElements.S[path.slice(12)];/*}F*/
     if (path.slice(0, 3) === 'bk.') return path.slice(3).split('.').reduce((node, key) => node[key], BK);
     return pathOf(path).split('.').reduce((node, key) => node[key], state);
   }
 
-  function setPath(path, value) {
+  function setPath(path, value) {/*F{*//*OR*/
+    if (path.startsWith('orb.') && window.MosaicORBCore && (!state.orb || state.orb[path.slice(4).split('.')[0]] === undefined)) state.orb = window.MosaicORBCore.sane(state.orb || {});   // a patch saved before a setting existed gets its default/*}F*/
     if(path.startsWith('wtLab.')&&!state.wtLab)state.wtLab=clone(MosaicWT.S);/*F{*//*RE*/
     if (path.startsWith('elementsLab.') && !state.elementsLab && window.MosaicElements) state.elementsLab = clone(window.MosaicElements.S);/*}F*/
     if (path.slice(0, 3) === 'bk.') { const q = path.slice(3).split('.'); let o = BK; for (let i = 0; i < q.length - 1; i++) o = o[q[i]]; o[q[q.length - 1]] = value; return; }
@@ -23981,7 +24704,8 @@ async function apply(t){
     await FO().setEngine(t.f,(t.m||t.w)?'blend':'solo');
   }finally{busy=false;paint()}
 }
-function click(e){const b=e.target.closest('[data-e]');if(!b||busy)return;const t=now(),k=b.dataset.e;t[k]=!t[k];
+/*F{*//*OR*/window.__engApply=apply;
+/*}F*/function click(e){const b=e.target.closest('[data-e]');if(!b||busy)return;const t=now(),k=b.dataset.e;t[k]=!t[k];
   if(!t.m&&!t.w&&!t.f){if(k==='m')return;t.m=true}   // never all silent: switching off the last engine brings MOSAIC back
   apply(t)}
 const TIP={m:'Mosaic layers A and B',w:'The wavetable kit (WAVE page)',f:'The Formula engine'};
@@ -24310,7 +25034,10 @@ P.setState=function(s){const was=E.replaces();safe(()=>E.applyState(this,s));con
  if(E.replaces()&&!was)safe(()=>o.panic.call(this));   // SOLO from now: Mosaic's sounding notes stop (Elements' do not)
  return r};
 })();
-</script><!--}F--><!--F{--><script id="switch-steady">(function(){function fix(){for(const s of document.querySelectorAll('.switch')){if(s.dataset.steady)continue;const t=s.textContent.trim();if(t==='ON'||t==='OFF'){s.dataset.steady='1';s.style.minWidth='43px'}}}document.addEventListener('click',()=>setTimeout(fix,0),true);window.addEventListener('load',()=>setTimeout(fix,500));setTimeout(fix,1500)})();</script><!--}F--><script id="user-safety">
+</script><!--}F--><!--F{--><!--OR--><script id="orb-hooks">(function(){const P=Engine.prototype,O=window.MosaicORB;if(!O)return;
+const s=P.setState;P.setState=function(st){try{O.applyState(this,st)}catch(e){console.error('ORB:',e)}return s.apply(this,arguments)};
+const n=P.noteOn;P.noteOn=function(){try{O.noteOn(this)}catch(e){}return n.apply(this,arguments)};
+})();</script><!--}F--><!--F{--><script id="switch-steady">(function(){function fix(){for(const s of document.querySelectorAll('.switch')){if(s.dataset.steady)continue;const t=s.textContent.trim();if(t==='ON'||t==='OFF'){s.dataset.steady='1';s.style.minWidth='43px'}}}document.addEventListener('click',()=>setTimeout(fix,0),true);window.addEventListener('load',()=>setTimeout(fix,500));setTimeout(fix,1500)})();</script><!--}F--><script id="user-safety">
 /* USER PRESET SAFETY: tells you when the USER bank is empty or unprotected, lets you import a backup, and can carry a baked-in backup forward.
    Nothing here changes how presets are saved or loaded; it only reads the storage module and calls its existing import. */
 (function () {
