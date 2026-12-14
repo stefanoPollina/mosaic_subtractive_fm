@@ -74,6 +74,13 @@
     conch: 'A shell trumpet: lip buzz into a short horn with a few shell resonances. SWELL for the long ceremonial call.'
   });
   const BA = new Set(['naf', 'fujara', 'shakuhachi', 'didgeridoo', 'conch']);
+/*}F*//*F{*//*DV*/
+  // DRONE FLUTES (trial 61): the melody pipe and one or two drone pipes on one breath
+  ORDER.push('droneflute', 'tripleflute'); BA.add('droneflute'); BA.add('tripleflute');
+  Object.assign(ABOUT, {
+    droneflute: 'A Native drone flute: your keys play the melody pipe while a drone pipe holds one note under it on the same breath, from the first key until you let go. DRONE 1: tonic, an octave under, or the fifth.',
+    tripleflute: 'A triple drone flute: the melody pipe and two drone pipes on one breath (DRONE 1 and DRONE 2: tonic, octave under, fifth, or off). The drones hold their notes through the whole phrase.'
+  });
 /*}F*/  const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
     octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room',
     hold: 'auto', repeat: true, gesture: 0, cutoff: 1, reso: 0, holdT: 0.5, repeatT: 0.2, pressDepth: 1, bendDepth: 1 };
@@ -127,7 +134,7 @@
   const BP_DEF_TEXT = PHRASES[0].text;
   Object.assign(DEF, { mouth: false, mName: 'Didj-Speak Groove', mText: BP_DEF_TEXT, mMode: 'beats', mDiv: 3, human: 0.4 });
 /*}F*//*F{*//*DV*/
-  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5 });   // + ENHANCE, ROOM reshape: neutral
+  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5, drone1: 'tonic', drone2: 'fifth', droneLvl: 0.7 });   // + ENHANCE, ROOM reshape: neutral
   /* ROOM: each SPACE is the room's own preset (its reverb and its early echo); REVERB, DECAY, ECHO and TONE reshape it from there (x1 in the middle).
      ECHO is the room's feedback echo: more of it also draws the reverb out a little, so the tail follows the echo's style. */
   const RS_KEYS = ['rsWet', 'rsSize', 'rsEcho', 'rsTone'];
@@ -158,7 +165,7 @@
     { const r = DSP.RECore.parsePhrase(q.mText, q.mMode, q.mDiv); Object.assign(q, { mPos: r.pos, mDur: r.dur, mCode: r.code, mVel: r.vel, mGl: r.gl, mVox: r.vox, mBend: r.bend, mCycle: r.cycle }); }
 /*}F*//*F{*//*DV*/
     d('heat', 0.5, 0, 1); d('wet', 0.5, 0, 1); d('hide', 0.4, 0, 1); q.fur = !!q.fur; if (DSP.RECore.BACKS.indexOf(q.back) < 0) q.back = 'none';
-    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
+    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); ['drone1', 'drone2'].forEach((k, i) => { if (DSP.RECore.DRONES.indexOf(q[k]) < 0) q[k] = i ? 'fifth' : 'tonic'; }); d('droneLvl', 0.7, 0, 1.5); if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
 /*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -176,7 +183,7 @@
 /*}F*//*F{*//*BM*/
   PKEYS.push('mouth', 'human', 'bpm', 'mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle');
 /*}F*//*F{*//*DV*/
-  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail');
+  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail', 'drone1', 'drone2', 'droneLvl');
 /*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };

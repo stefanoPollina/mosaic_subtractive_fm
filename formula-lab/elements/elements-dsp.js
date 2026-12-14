@@ -1242,6 +1242,51 @@
       if (q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur + ',' + q.tail !== b) this.ver++;   // sounding notes re-tune: warming the drum while it plays
     };
   }
+  /* DRONE FLUTES (trial 61): a Native flute whose keys play the melody pipe while one (DRONE FLUTE) or two (TRIPLE DRONE FLUTE) drone pipes
+     sound beside it, on the same breath: they start with the first key, hold one fixed note through the whole phrase (it does not follow the
+     melody) and stop when the last key is let go. Each drone is DRONE 1 / DRONE 2: TONIC (the flute's home note, under the first key),
+     OCT (an octave under it), FIFTH (the fifth under the octave) or OFF; DRONE LVL their breath against the melody's. A drone pipe is its own
+     (hidden) instrument, so the melody's mono key stack never takes it over; it is a little darker and less tongued than the melody pipe. */
+  {
+    const R0 = RECore.prototype, on = R0.noteOn, off = R0.noteOff, pan = R0.panic, sp = R0.setParams, BASE = INSTRUMENTS.naf;
+    const DR = ['off', 'tonic', 'oct', 'fifth']; RECore.DRONES = DR;
+    const make = (name, n) => Object.assign({}, BASE, { name, drones: n, defaults: Object.assign({}, BASE.defaults, { snap: 1 }) });
+    INSTRUMENTS.droneflute = make('Drone Flute', 1); INSTRUMENTS.tripleflute = make('Triple Drone Flute', 2);
+    for (const k of ['droneflute', 'tripleflute']) for (let d = 0; d < 2; d++)
+      INSTRUMENTS[k + '~d' + d] = Object.assign({}, BASE, { name: 'drone pipe', hidden: true, ba: Object.assign({}, BASE.ba, { lp: 2600, chiff: 0.12, out: 0.5 }) });
+    for (const k of ['droneflute', 'tripleflute', 'droneflute~d0', 'droneflute~d1', 'tripleflute~d0', 'tripleflute~d1']) HOLD_AUTO[k] = 'none';
+    DEFAULT_PARAMS.drone1 = 'tonic'; DEFAULT_PARAMS.drone2 = 'fifth'; DEFAULT_PARAMS.droneLvl = 0.7;
+    const asInst = (core, inst, fn) => { const p = core.p, keep = p.inst; p.inst = inst; try { return fn(); } finally { p.inst = keep; } };
+    R0.noteOn = function (id, note, vel) {
+      const I = INSTRUMENTS[this.p.inst];
+      if (!I || !I.drones) return on.call(this, id, note, vel);
+      if (!this.dHeld) this.dHeld = new Set();
+      const first = this.dHeld.size === 0; this.dHeld.add(id);
+      const r = on.call(this, id, note, vel);
+      if (first) {
+        const tpc = this.p.tonic >= 0 ? this.p.tonic : I.ba.tonic, root = note - ((((note - tpc) % 12) + 12) % 12), inst = this.p.inst;
+        this.dInst = inst;
+        for (let k = 0; k < I.drones; k++) {
+          const m = this.p['drone' + (k + 1)]; if (!m || m === 'off') continue;
+          const dn = m === 'oct' ? root - 12 : m === 'fifth' ? root - 5 : root;
+          asInst(this, inst + '~d' + k, () => on.call(this, 'drone:' + k, dn, Math.max(1, Math.round(clamp(num(vel, 100), 1, 127) * this.p.droneLvl))));
+        }
+      }
+      return r;
+    };
+    R0.noteOff = function (id) {
+      const r = off.call(this, id);
+      if (this.dHeld && this.dHeld.delete(id) && this.dHeld.size === 0 && this.dInst)
+        for (let k = 0; k < 2; k++) { const inst = this.dInst + '~d' + k; asInst(this, inst, () => off.call(this, 'drone:' + k)); }
+      return r;
+    };
+    if (pan) R0.panic = function () { if (this.dHeld) this.dHeld.clear(); return pan.apply(this, arguments); };
+    R0.setParams = function (p) {
+      sp.call(this, p); p = p || {}; const q = this.p;
+      for (const k of ['drone1', 'drone2']) { if (DR.indexOf(p[k]) >= 0) q[k] = p[k]; else if (q[k] == null) q[k] = DEFAULT_PARAMS[k]; }
+      if (p.droneLvl !== undefined && !isNaN(+p.droneLvl)) q.droneLvl = clamp(+p.droneLvl, 0, 1.5); else if (q.droneLvl == null) q.droneLvl = 0.7;
+    };
+  }
 /*}F*/  /* ---------------- AudioWorklet ---------------- */
   if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
     class ResonantElements extends AudioWorkletProcessor {

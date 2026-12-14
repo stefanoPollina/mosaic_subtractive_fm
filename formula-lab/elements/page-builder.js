@@ -69,6 +69,7 @@
     Object.assign(D, {
       heat: { label: 'HEAT', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['COLD', 'COOL', 'MILD', 'WARM', 'HOT', 'TOO HOT']), tip: 'Warming the drum, as by the fire before a ceremony: heat dries and tightens the skin. Up: higher, a firmer attack, a longer ring. Past HOT it turns taut, thin and tinny. Down: cold and slack.' },
       wet: { label: 'DAMP', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['PARCHED', 'DRY', 'NORMAL', 'HUMID', 'WET', 'SOAKED']), tip: 'Moisture in the hide: damp air slackens rawhide and soaks up its highs. Up: flatter, duller, shorter, a bigger sag on hard hits, then a dead thud (a wet paper bag). HEAT dries it out again.' },
+      droneLvl: { label: 'DRONE LVL', min: 0, max: 1.5, def: 0.7, format: pct, tip: "The drone pipes' breath against the melody's." },
       rsWet: { label: 'REVERB', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: 'How much of the room you hear (its own reverb level x1/2 .. x2).' },
       rsSize: { label: 'DECAY', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2.4).toFixed(2), tip: 'How long the room rings (x0.44 .. x2.3 of its own decay).' },
       rsEcho: { label: 'ECHO', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: "The room's feedback echo: its early reflections' repeats and level. More echo also draws the tail out a little." },
@@ -151,12 +152,17 @@
     cr.append(lab('BACK')); tip(segs(cr, 'elementsLab.back', [['none', 'OPEN'], ['brace', 'BRACE'], ['lacing', 'LACING'], ['rattle', 'RATTLES']], 're-even'),
       'What is on the back of the drum. OPEN: nothing. BRACE: a wooden cross-brace humming along. LACING: rawhide lacing buzzing against the frame on hard hits. RATTLES: hoof or shell rattles clattering after each stroke.');
     cnd.append(cr);
+    // DRONE FLUTES: the drone pipes, in the BREATH panel
+    const DRO = [['off', 'OFF'], ['tonic', 'TONIC'], ['oct', 'OCT ↓'], ['fifth', 'FIFTH']];
+    const dr1 = row('re-stack'); dr1.append(lab('DRONE 1')); tip(segs(dr1, 'elementsLab.drone1', DRO, 're-even'), "The drone pipe's note: the flute's tonic (under the first key), an octave under it, or the fifth.");
+    const dr2 = row('re-stack'); dr2.append(lab('DRONE 2')); tip(segs(dr2, 'elementsLab.drone2', DRO, 're-even'), 'The second drone pipe (TRIPLE DRONE FLUTE).');
+    const drL = dials(el('div', ''), ['droneLvl'], 1);
     // ENHANCE: the low end and the tone (every instrument; LOW's 808 / KICK / SUB on struck ones)
     const [enh] = panel('re-enh', 'ENHANCE', 'LOW: 808 (a swept sine an octave under), KICK (a fast big sweep), SUB (the octave under, round), BASS (a low shelf). SKIN, PRESENCE, WARMTH, TAIL. All flat by default.');
     const er2 = row('re-stack'); er2.append(lab('LOW')); tip(segs(er2, 'elementsLab.low', [['off', 'OFF'], ['808', '808'], ['kick', 'KICK'], ['sub', 'SUB'], ['bass', 'BASS']], 're-even'), 'What goes under each note.');
     enh.append(er2); dials(enh, ['lowAmt', 'skin', 'presence', 'warmth', 'tail'], 5);
 /*}F*/
-    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ c3.append(enh);/*}F*/
+    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ c3.append(enh); brth.append(dr1, dr2, drL);/*}F*/
     grid.append(c1, c2, c3);
 
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
@@ -307,7 +313,7 @@
         brth.style.display = blown ? '' : 'none'; const kn = bDials.children; if (kn[3]) kn[3].style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (kn[4]) kn[4].style.display = lip ? '' : 'none'; sr0.style.display = blown && !lip ? '' : 'none';
         const bk = body.querySelector('.re-dials'); if (bk) [1, 6, 7].forEach((i) => { const n = bk.children[i]; if (n) n.style.display = blown ? 'none' : ''; });   // SIZE, BEAT, WATER: struck bodies only
       }
-/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : '';/*}F*/      insH.title = E.ABOUT[L.inst] || '';
+/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : ''; { const n = (E.INSTRUMENTS[L.inst] || {}).drones || 0; dr1.style.display = n > 0 ? '' : 'none'; dr2.style.display = n > 1 ? '' : 'none'; drL.style.display = n > 0 ? '' : 'none'; }/*}F*/      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';

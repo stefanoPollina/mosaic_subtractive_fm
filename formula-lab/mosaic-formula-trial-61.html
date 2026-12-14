@@ -4585,6 +4585,51 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
       if (q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur + ',' + q.tail !== b) this.ver++;   // sounding notes re-tune: warming the drum while it plays
     };
   }
+  /* DRONE FLUTES (trial 61): a Native flute whose keys play the melody pipe while one (DRONE FLUTE) or two (TRIPLE DRONE FLUTE) drone pipes
+     sound beside it, on the same breath: they start with the first key, hold one fixed note through the whole phrase (it does not follow the
+     melody) and stop when the last key is let go. Each drone is DRONE 1 / DRONE 2: TONIC (the flute's home note, under the first key),
+     OCT (an octave under it), FIFTH (the fifth under the octave) or OFF; DRONE LVL their breath against the melody's. A drone pipe is its own
+     (hidden) instrument, so the melody's mono key stack never takes it over; it is a little darker and less tongued than the melody pipe. */
+  {
+    const R0 = RECore.prototype, on = R0.noteOn, off = R0.noteOff, pan = R0.panic, sp = R0.setParams, BASE = INSTRUMENTS.naf;
+    const DR = ['off', 'tonic', 'oct', 'fifth']; RECore.DRONES = DR;
+    const make = (name, n) => Object.assign({}, BASE, { name, drones: n, defaults: Object.assign({}, BASE.defaults, { snap: 1 }) });
+    INSTRUMENTS.droneflute = make('Drone Flute', 1); INSTRUMENTS.tripleflute = make('Triple Drone Flute', 2);
+    for (const k of ['droneflute', 'tripleflute']) for (let d = 0; d < 2; d++)
+      INSTRUMENTS[k + '~d' + d] = Object.assign({}, BASE, { name: 'drone pipe', hidden: true, ba: Object.assign({}, BASE.ba, { lp: 2600, chiff: 0.12, out: 0.5 }) });
+    for (const k of ['droneflute', 'tripleflute', 'droneflute~d0', 'droneflute~d1', 'tripleflute~d0', 'tripleflute~d1']) HOLD_AUTO[k] = 'none';
+    DEFAULT_PARAMS.drone1 = 'tonic'; DEFAULT_PARAMS.drone2 = 'fifth'; DEFAULT_PARAMS.droneLvl = 0.7;
+    const asInst = (core, inst, fn) => { const p = core.p, keep = p.inst; p.inst = inst; try { return fn(); } finally { p.inst = keep; } };
+    R0.noteOn = function (id, note, vel) {
+      const I = INSTRUMENTS[this.p.inst];
+      if (!I || !I.drones) return on.call(this, id, note, vel);
+      if (!this.dHeld) this.dHeld = new Set();
+      const first = this.dHeld.size === 0; this.dHeld.add(id);
+      const r = on.call(this, id, note, vel);
+      if (first) {
+        const tpc = this.p.tonic >= 0 ? this.p.tonic : I.ba.tonic, root = note - ((((note - tpc) % 12) + 12) % 12), inst = this.p.inst;
+        this.dInst = inst;
+        for (let k = 0; k < I.drones; k++) {
+          const m = this.p['drone' + (k + 1)]; if (!m || m === 'off') continue;
+          const dn = m === 'oct' ? root - 12 : m === 'fifth' ? root - 5 : root;
+          asInst(this, inst + '~d' + k, () => on.call(this, 'drone:' + k, dn, Math.max(1, Math.round(clamp(num(vel, 100), 1, 127) * this.p.droneLvl))));
+        }
+      }
+      return r;
+    };
+    R0.noteOff = function (id) {
+      const r = off.call(this, id);
+      if (this.dHeld && this.dHeld.delete(id) && this.dHeld.size === 0 && this.dInst)
+        for (let k = 0; k < 2; k++) { const inst = this.dInst + '~d' + k; asInst(this, inst, () => off.call(this, 'drone:' + k)); }
+      return r;
+    };
+    if (pan) R0.panic = function () { if (this.dHeld) this.dHeld.clear(); return pan.apply(this, arguments); };
+    R0.setParams = function (p) {
+      sp.call(this, p); p = p || {}; const q = this.p;
+      for (const k of ['drone1', 'drone2']) { if (DR.indexOf(p[k]) >= 0) q[k] = p[k]; else if (q[k] == null) q[k] = DEFAULT_PARAMS[k]; }
+      if (p.droneLvl !== undefined && !isNaN(+p.droneLvl)) q.droneLvl = clamp(+p.droneLvl, 0, 1.5); else if (q.droneLvl == null) q.droneLvl = 0.7;
+    };
+  }
 /*}F*/  /* ---------------- AudioWorklet ---------------- */
   if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
     class ResonantElements extends AudioWorkletProcessor {
@@ -4703,6 +4748,13 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
     conch: 'A shell trumpet: lip buzz into a short horn with a few shell resonances. SWELL for the long ceremonial call.'
   });
   const BA = new Set(['naf', 'fujara', 'shakuhachi', 'didgeridoo', 'conch']);
+/*}F*//*F{*//*DV*/
+  // DRONE FLUTES (trial 61): the melody pipe and one or two drone pipes on one breath
+  ORDER.push('droneflute', 'tripleflute'); BA.add('droneflute'); BA.add('tripleflute');
+  Object.assign(ABOUT, {
+    droneflute: 'A Native drone flute: your keys play the melody pipe while a drone pipe holds one note under it on the same breath, from the first key until you let go. DRONE 1: tonic, an octave under, or the fifth.',
+    tripleflute: 'A triple drone flute: the melody pipe and two drone pipes on one breath (DRONE 1 and DRONE 2: tonic, octave under, fifth, or off). The drones hold their notes through the whole phrase.'
+  });
 /*}F*/  const DEF = { on: false, follow: 'AB', mode: 'solo', bus: true, voices: 6, level: 0.8, inst: 'bowl', excite: 'strike', mallet: 'auto', force: 0.45, rate: 0.5,
     octave: 0, size: 0.5, material: 0.7, decay: 0.6, position: 0.5, damp: 0, beat: 0.5, water: 0, space: 'room',
     hold: 'auto', repeat: true, gesture: 0, cutoff: 1, reso: 0, holdT: 0.5, repeatT: 0.2, pressDepth: 1, bendDepth: 1 };
@@ -4756,7 +4808,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   const BP_DEF_TEXT = PHRASES[0].text;
   Object.assign(DEF, { mouth: false, mName: 'Didj-Speak Groove', mText: BP_DEF_TEXT, mMode: 'beats', mDiv: 3, human: 0.4 });
 /*}F*//*F{*//*DV*/
-  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5 });   // + ENHANCE, ROOM reshape: neutral
+  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5, drone1: 'tonic', drone2: 'fifth', droneLvl: 0.7 });   // + ENHANCE, ROOM reshape: neutral
   /* ROOM: each SPACE is the room's own preset (its reverb and its early echo); REVERB, DECAY, ECHO and TONE reshape it from there (x1 in the middle).
      ECHO is the room's feedback echo: more of it also draws the reverb out a little, so the tail follows the echo's style. */
   const RS_KEYS = ['rsWet', 'rsSize', 'rsEcho', 'rsTone'];
@@ -4787,7 +4839,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
     { const r = DSP.RECore.parsePhrase(q.mText, q.mMode, q.mDiv); Object.assign(q, { mPos: r.pos, mDur: r.dur, mCode: r.code, mVel: r.vel, mGl: r.gl, mVox: r.vox, mBend: r.bend, mCycle: r.cycle }); }
 /*}F*//*F{*//*DV*/
     d('heat', 0.5, 0, 1); d('wet', 0.5, 0, 1); d('hide', 0.4, 0, 1); q.fur = !!q.fur; if (DSP.RECore.BACKS.indexOf(q.back) < 0) q.back = 'none';
-    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
+    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); ['drone1', 'drone2'].forEach((k, i) => { if (DSP.RECore.DRONES.indexOf(q[k]) < 0) q[k] = i ? 'fifth' : 'tonic'; }); d('droneLvl', 0.7, 0, 1.5); if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
 /*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -4805,7 +4857,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
 /*}F*//*F{*//*BM*/
   PKEYS.push('mouth', 'human', 'bpm', 'mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle');
 /*}F*//*F{*//*DV*/
-  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail');
+  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail', 'drone1', 'drone2', 'droneLvl');
 /*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
@@ -8068,7 +8120,13 @@ function preset(name, edit) {
     P('Shakuhachi — Honkyoku', { inst: 'shakuhachi', excite: 'blow', force: 0.5, air: 0.75, vibrato: 0.15 }, 'temple'),
     P('Shakuhachi — Meri Breath', { inst: 'shakuhachi', excite: 'sigh', rate: 0.35, force: 0.55, air: 0.85, vibrato: 0.2, bendDepth: 1 }, 'stonecave'),
     P('Shakuhachi — Mountain Echo', { inst: 'shakuhachi', excite: 'swell', rate: 0.45, force: 0.5, air: 0.65, vibrato: 0.25, snap: true }, 'canyon'),
-    P('Didgeridoo — Circular Drone', { inst: 'didgeridoo', excite: 'pulse', rate: 0.35, force: 0.55, vowel: 0.35 }, 'cave'),
+/*F{*//*DV*/
+    // trial 61: drone flutes (one breath, the drones hold under the melody)
+    P('Drone Flute — Tonic Drone', { inst: 'droneflute', excite: 'blow', force: 0.5, vibrato: 0.3, air: 0.45, snap: true, drone1: 'tonic', droneLvl: 0.7 }, 'canyon'),
+    P('Drone Flute — Octave Ground', { inst: 'droneflute', excite: 'swell', rate: 0.35, force: 0.5, vibrato: 0.25, air: 0.5, snap: true, drone1: 'oct', droneLvl: 0.85 }, 'kiva'),
+    P('Triple Drone Flute — Tonic & Fifth', { inst: 'tripleflute', excite: 'blow', force: 0.5, vibrato: 0.25, air: 0.5, snap: true, drone1: 'tonic', drone2: 'fifth', droneLvl: 0.65 }, 'clearing'),
+    P('Triple Drone Flute — Deep Ground', { inst: 'tripleflute', excite: 'swell', rate: 0.4, force: 0.55, material: 0.4, vibrato: 0.2, air: 0.55, snap: true, drone1: 'oct', drone2: 'fifth', droneLvl: 0.8 }, 'stonecave'),
+/*}F*/    P('Didgeridoo — Circular Drone', { inst: 'didgeridoo', excite: 'pulse', rate: 0.35, force: 0.55, vowel: 0.35 }, 'cave'),
     P('Didgeridoo — Growl & Wah', { inst: 'didgeridoo', excite: 'blow', force: 0.6, vowel: 0.7, growl: 0.55 }, 'open'),
     P('Didgeridoo — Dreamtime', { inst: 'didgeridoo', excite: 'swell', rate: 0.25, force: 0.5, vowel: 0.15, octave: -1 }, 'stonecave'),
     P('Conch — Temple Call', { inst: 'conch', excite: 'swell', rate: 0.3, force: 0.55 }, 'temple'),
@@ -11997,6 +12055,7 @@ function mount(stage, engine) {
     Object.assign(D, {
       heat: { label: 'HEAT', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['COLD', 'COOL', 'MILD', 'WARM', 'HOT', 'TOO HOT']), tip: 'Warming the drum, as by the fire before a ceremony: heat dries and tightens the skin. Up: higher, a firmer attack, a longer ring. Past HOT it turns taut, thin and tinny. Down: cold and slack.' },
       wet: { label: 'DAMP', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['PARCHED', 'DRY', 'NORMAL', 'HUMID', 'WET', 'SOAKED']), tip: 'Moisture in the hide: damp air slackens rawhide and soaks up its highs. Up: flatter, duller, shorter, a bigger sag on hard hits, then a dead thud (a wet paper bag). HEAT dries it out again.' },
+      droneLvl: { label: 'DRONE LVL', min: 0, max: 1.5, def: 0.7, format: pct, tip: "The drone pipes' breath against the melody's." },
       rsWet: { label: 'REVERB', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: 'How much of the room you hear (its own reverb level x1/2 .. x2).' },
       rsSize: { label: 'DECAY', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2.4).toFixed(2), tip: 'How long the room rings (x0.44 .. x2.3 of its own decay).' },
       rsEcho: { label: 'ECHO', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: "The room's feedback echo: its early reflections' repeats and level. More echo also draws the tail out a little." },
@@ -12079,12 +12138,17 @@ function mount(stage, engine) {
     cr.append(lab('BACK')); tip(segs(cr, 'elementsLab.back', [['none', 'OPEN'], ['brace', 'BRACE'], ['lacing', 'LACING'], ['rattle', 'RATTLES']], 're-even'),
       'What is on the back of the drum. OPEN: nothing. BRACE: a wooden cross-brace humming along. LACING: rawhide lacing buzzing against the frame on hard hits. RATTLES: hoof or shell rattles clattering after each stroke.');
     cnd.append(cr);
+    // DRONE FLUTES: the drone pipes, in the BREATH panel
+    const DRO = [['off', 'OFF'], ['tonic', 'TONIC'], ['oct', 'OCT ↓'], ['fifth', 'FIFTH']];
+    const dr1 = row('re-stack'); dr1.append(lab('DRONE 1')); tip(segs(dr1, 'elementsLab.drone1', DRO, 're-even'), "The drone pipe's note: the flute's tonic (under the first key), an octave under it, or the fifth.");
+    const dr2 = row('re-stack'); dr2.append(lab('DRONE 2')); tip(segs(dr2, 'elementsLab.drone2', DRO, 're-even'), 'The second drone pipe (TRIPLE DRONE FLUTE).');
+    const drL = dials(el('div', ''), ['droneLvl'], 1);
     // ENHANCE: the low end and the tone (every instrument; LOW's 808 / KICK / SUB on struck ones)
     const [enh] = panel('re-enh', 'ENHANCE', 'LOW: 808 (a swept sine an octave under), KICK (a fast big sweep), SUB (the octave under, round), BASS (a low shelf). SKIN, PRESENCE, WARMTH, TAIL. All flat by default.');
     const er2 = row('re-stack'); er2.append(lab('LOW')); tip(segs(er2, 'elementsLab.low', [['off', 'OFF'], ['808', '808'], ['kick', 'KICK'], ['sub', 'SUB'], ['bass', 'BASS']], 're-even'), 'What goes under each note.');
     enh.append(er2); dials(enh, ['lowAmt', 'skin', 'presence', 'warmth', 'tail'], 5);
 /*}F*/
-    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ c3.append(enh);/*}F*/
+    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ c3.append(enh); brth.append(dr1, dr2, drL);/*}F*/
     grid.append(c1, c2, c3);
 
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
@@ -12235,7 +12299,7 @@ function mount(stage, engine) {
         brth.style.display = blown ? '' : 'none'; const kn = bDials.children; if (kn[3]) kn[3].style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (kn[4]) kn[4].style.display = lip ? '' : 'none'; sr0.style.display = blown && !lip ? '' : 'none';
         const bk = body.querySelector('.re-dials'); if (bk) [1, 6, 7].forEach((i) => { const n = bk.children[i]; if (n) n.style.display = blown ? 'none' : ''; });   // SIZE, BEAT, WATER: struck bodies only
       }
-/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : '';/*}F*/      insH.title = E.ABOUT[L.inst] || '';
+/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : ''; { const n = (E.INSTRUMENTS[L.inst] || {}).drones || 0; dr1.style.display = n > 0 ? '' : 'none'; dr2.style.display = n > 1 ? '' : 'none'; drL.style.display = n > 0 ? '' : 'none'; }/*}F*/      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';

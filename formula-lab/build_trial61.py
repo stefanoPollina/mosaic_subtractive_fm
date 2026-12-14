@@ -45,7 +45,7 @@ def at(anchor, add):
     if n != 1: sys.exit(f'anchor found {n} times (expected 1): {anchor[:90]!r}')
     src = src.replace(anchor, anchor + add, 1)
 
-for n in ('elements-dsp.js', 'elements-controller.js', 'page-builder.js', 'presets.js'): swap(n)
+for n in ('elements-dsp.js', 'elements-controller.js', 'page-builder.js', 'presets.js', 'presets-breath.js'): swap(n)
 # the SEQ knob lanes: HEAT, DAMP, HIDE; BODY's DAMP lane reads MUTE
 at("  .map(([k, label, min, max]) => ({ path: 'orb.' + k, label: 'ORB ' + label, min, max, group: 'ORB' })));/*}F*/",
    JS("\nAUTO_DESTS.push(...[['heat', 'HEAT'], ['wet', 'DAMP'], ['hide', 'HIDE'], ['lowAmt', 'LOW'], ['skin', 'SKIN'], ['presence', 'PRESENCE'], ['warmth', 'WARMTH'], ['tail', 'TAIL'], ['rsWet', 'ROOM REVERB'], ['rsSize', 'ROOM DECAY'], ['rsEcho', 'ROOM ECHO'], ['rsTone', 'ROOM TONE']]\n"
