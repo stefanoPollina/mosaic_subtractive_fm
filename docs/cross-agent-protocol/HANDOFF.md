@@ -6,7 +6,8 @@ Update this at the end of every session (see [README.md](README.md) §5). Newest
 
 | Trial / task | Claimed by | Since | Branch |
 |---|---|---|---|
-| Trial 61: drums & voicing (Elements) | Claude (cloud session) | 2026-12-14 | `trial-61-drums` (web) |
+| Trial 61: drums & voicing (Elements): build done, sign-offs pending | Claude (cloud session) | 2026-12-14 | `trial-61-drums` (web) |
+| Trial 62: ORB preset corners | Claude (cloud session) | 2026-12-14 | `trial-62-orb-corners` (web) |
 
 ## Pending sign-offs (run early in a fresh usage window: README §4)
 
@@ -52,14 +53,17 @@ Sources: `formula-lab/elements/` (`elements-dsp.js`, `elements-controller.js`, `
   - `formula-lab/elements/tests/page_cond.py`, `page_bq61.py`, `page_mdrums.py`
   - the regression (every instrument, bright = trial 60, sample for sample)
 
-**Being built:**
-- **BODY panel.** The DSP is in place: LOW 808 / KICK / SUB / BASS + amount, SKIN, PRESENCE, WARMTH, TAIL. Still to do: check its band measurements with an FFT, then the UI, controller keys and page test.
+**Also done (build complete, `trial-61-drums` at 2604f1f):**
+- **ENHANCE panel:** LOW 808 / KICK / SUB / BASS + amount, SKIN, PRESENCE, WARMTH, TAIL. All flat by default; SEQ lanes.
+- **ROOM reshape in SPACE:** REVERB, DECAY, ECHO, TONE. These scale each room's own preset; the middle is the room exactly. SEQ lanes.
+- **Drone flute and triple drone flute:** a melody pipe plus 1 or 2 drone pipes on one breath (DRONE 1/2: tonic / oct / fifth / off; DRONE LVL). 4 presets.
+- **Hand PRESSURE on the re-voiced skin:** raises the pitch, damps.
+- **Tests, all passing:** `page_cond.py`, `page_drone.py`, `page_bq61.py`, `page_mdrums.py`. The regression (`work/cond_test.js`) is 81/81 identical with BRIGHT.
 
-**Still to do in trial 61:**
-- Room: a preset per SPACE, plus a reshape panel (reverb, decay, echo, tone).
-- Drone flute (melody + 1 drone) and triple drone flute (melody + 2 drones), one breath; each drone tonic / octave down / fifth / off.
-- Go-live checks (README §4). Tier 1 applies (the worklet's XI slots changed). Tier 2 is optional: the FX bus isn't touched.
-- **Plugin port** of every DV change, with parity tests. Release only with the owner's OK.
+**Left for trial 61:**
+- The pending sign-offs above: run them early in a fresh window.
+- The plugin port.
+- Go-live, with the owner's OK.
 
 ## Queue after trial 61
 
