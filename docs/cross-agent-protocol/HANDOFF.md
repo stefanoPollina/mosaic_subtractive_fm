@@ -1,0 +1,75 @@
+# Handoff: where the work stands
+
+Update this at the end of every session (see [README.md](README.md) §5). Newest first.
+
+## Claims
+
+| Trial / task | Claimed by | Since | Branch |
+|---|---|---|---|
+| Trial 61: drums & voicing (Elements) | Claude (cloud session) | 2026-12-14 | `trial-61-drums` (web) |
+
+## Live now
+
+- **Web:** trial 60 (ORB engine morph pad). `index.html` on `main` is the trial 60 build from before the 02:34 Dec 13 changes, so bounce works. PR #7 (`golive-trial-60`) has been superseded by the owner's own upload.
+- **Plugin:** v0.1.0.116 (`main`). The ORB hears every state; path, pad and ORB ON work.
+
+## In progress: trial 61, Resonant Elements drums & voicing (tag `DV`)
+
+Sources: `formula-lab/elements/` (`elements-dsp.js`, `elements-controller.js`, `page-builder.js`, `presets.js`, `mosaic_drums.js`, `formula_drums.json`). Build: `python3 formula-lab/build_trial61.py`. It checks that stripping DV gives trial 60.
+
+**Done:**
+- **The frame / shamanic drum's high click is gone.** The skin slap's noise no longer leaks above 2 kHz. `bright: 1` gives trial 60's voicing exactly.
+- **CONDITIONS panel (skin drums):**
+  - HEAT, DAMP (param `wet`) and HIDE (deer … buffalo), physics √(tension/mass).
+  - FUR switch.
+  - BACK: open / brace / lacing / rattles.
+  - BODY's old DAMP now reads MUTE.
+- **Re-voiced drum** (default; BRIGHT gives the old one):
+  - the (0,1) mode dies first and the higher modes hum on
+  - open-back roll-off
+  - Bessel J_m strike weights over a mallet-sized patch
+  - per-hit scatter
+  - velocity changes the stroke (accents to the rim)
+  - a re-hit damps the ring
+  - uneven-hide mode pairs
+  - hand PRESSURE raises the pitch and damps
+- **Matrix and SEQ:** HEAT / DAMP / HIDE are mod-matrix destinations (worklet slots 17–19) and SEQ knob lanes. "Elements Damp" reads Mute.
+- **Elements presets:** Shamanic Drum — Meditative Pulse; — Journeying (hold a key: a roll at about 4.5 hits/s).
+- **Formula library:** 3 drum formulas appended (#1060–1062, after the matrix; `MXE` closes the matrix range).
+- **Mosaic factory (Percussion):**
+  - Shamanic Heartbeat — Meditative Pulse; — Journeying (MOSAIC oscillators)
+  - Shamanic Heartbeat — Formula Drum
+  - Shamanic Tribal Journey — Formula Drum
+- **Tests, all passing:**
+  - `formula-lab/elements/tests/page_cond.py`, `page_bq61.py`, `page_mdrums.py`
+  - the regression (every instrument, bright = trial 60, sample for sample)
+
+**Being built:**
+- **BODY panel.** The DSP is in place: LOW 808 / KICK / SUB / BASS + amount, SKIN, PRESENCE, WARMTH, TAIL. Still to do: check its band measurements with an FFT, then the UI, controller keys and page test.
+
+**Still to do in trial 61:**
+- Room: a preset per SPACE, plus a reshape panel (reverb, decay, echo, tone).
+- Drone flute (melody + 1 drone) and triple drone flute (melody + 2 drones), one breath; each drone tonic / octave down / fifth / off.
+- Go-live checks (README §4). Tier 1 applies (the worklet's XI slots changed). Tier 2 is optional: the FX bus isn't touched.
+- **Plugin port** of every DV change, with parity tests. Release only with the owner's OK.
+
+## Queue after trial 61
+
+1. **Trial 62: ORB preset corners.** Four presets in the corners, settings morphing. First example: four drum zones (centre heartbeat, wood body, rim slap, rattle & lacing).
+2. **Trial 63: a modal membrane source in the Formula engine.**
+   - It shares the Elements membrane core; z / SCAN is the strike radius.
+   - Fixes from the review of the proposed `ModalMembrane` class:
+     - Bessel orders `[0,1,2,0,3,1]`
+     - accurate J_m, not the short series
+     - a smooth strike: no 0 ms impulse into the real part
+     - the engine's own maths
+3. **Later:** several instances of each engine (owner: "if possible").
+
+## Decisions the owner has made
+
+- **Brightness:** re-voice by default, with the old voicing kept behind BRIGHT.
+- **Drone pipes:** selectable.
+- **Room:** an automated preset per room, with the option to reshape it.
+- **CONDITIONS:** HEAT · DAMP · HIDE, with all hides (deer, goat, calf, elk, horse, buffalo).
+- **Drum physics:** everything proposed: decays, open back, uneven hide, FUR, BACK.
+- **Go-live checks:** depend on the usage ceiling. Skip when needed, and say so.
