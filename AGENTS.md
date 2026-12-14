@@ -37,13 +37,44 @@ The embedded BQ array contains records with these case-sensitive fields. Keep na
 | r, m, t | Register text, modulation guidance and playing tip. Empty strings display “Play anywhere”, “Coefficient / built-in motion” and an empty tip, respectively. |
 | k | Numeric 0 for regular or 1 for temporal. Temporal profiles use [120,10,48]. Regular derived profiles use [120,max(1,rate<0 ? -rate : 16),MIDI root]. |
 
-BQ0 is calculated from names.length. Matrix starts at the first “Boutique · Matrix” and is classified through the end of the names array. Preserve numeric references, family ordering and the Matrix grouping in blocks of 24. Its voicings are PURE, SUB, 5TH, WIDE, MIN7, PHI and articulations are PLUCK, SWELL, DRIFT, DUB. Check saved indices before inserting rows.
+BQ0 is calculated from names.length. Matrix starts at the first “Boutique · Matrix”. Through trial 60 it was classified through the end of the names array; from trial 61, `MXE` ends it at the last Matrix row, so rows appended after it are ordinary voices. Preserve numeric references, family ordering and the Matrix grouping in blocks of 24. Its voicings are PURE, SUB, 5TH, WIDE, MIN7, PHI and articulations are PLUCK, SWELL, DRIFT, DUB. Check saved indices before inserting rows.
 
 BQR is a separate keyed rack table. Each record has title t, wave, mix, MIDI root and an i array. Each i row is [name or numeric formula index, mode, destination, depth, cycle, level, coefficient, pan, direction]. Current racks use wave “harmonic morph” or “formula only”, mix “both” or “lab”, mode “generation” or “modulation”, destination “feedback”, “scan”, “depth” or “filter”, and direction “forward” or “ping-pong”. These are observed rack values. loadBqRack initializes on=true, target=0, tempo=120 and inversion=0, and reads root from the rack. Validate every string reference before auditioning a rack.
 
+## Trials, go-live and sign-offs
+
+The detailed rules are in `docs/cross-agent-protocol/README.md`. In short:
+
+- **The owner decides what goes live.** Never edit root `index.html` on `main`, merge to `main`, push the plugin's `main` (that publishes a Release) or tag a release without his OK in the current conversation. Commit and push only when asked. Work on a branch.
+- **A trial file comes first.** A change is built as `formula-lab/mosaic-formula-trial-NN.html` by `formula-lab/build_trialNN.py` from the previous trial, not by hand-editing a page.
+- **Additions go in marked blocks**, tagged per trial: JS `/*F{*//*TAG*/ … /*}F*/`, HTML `<!--F{--><!--TAG--> … <!--}F-->`. Stripping a trial's blocks must give the previous page byte for byte; the build script checks this. Tags so far: RE, XI, BA, BM, MX, OR (60), DV (61), PC (62).
+- **Saved patches keep sounding the same.**
+  - Append BQ rows after the last one; never insert. Trial 61 closes the Matrix range with `MXE`, so rows after the Matrix are ordinary voices.
+  - New engine parameters default to neutral: the old sound exactly.
+  - Mosaic patches hold at most 8 mod-matrix routes.
+- **Browser and plugin match.** DSP that the plugin also runs uses the engine's own deterministic maths (no `Math.random`; no per-sample `Math.sin`, `Math.cos` or `Math.exp` where the file has its own). C++ ports compile with `-ffp-contract=off` and have parity tests. The plugin's PluginEngine overrides `setState` and `noteOn`, so anything hooked there must also be called from `ui/bridge.js`.
+- **Field names on shared voice objects are unique.** Check before adding `v.something`.
+- **Elements drums stay dark.** Check new noise and buzz layers above 4 kHz against the previous voicing.
+- **Go-live checks scale to the change and the usage budget.** Always run:
+  - the build's strip check
+  - `formula-lab/harness/statcheck.py`
+  - a regression render of each engine touched
+  - the trial's page tests
+
+  Run harness Tier 1 when the voice worklet or the mod matrix changes, and Tier 2 when the FX bus, master or audio graph changes. **Heavy sign-offs run early in a fresh 5-hour or weekly usage window.** Otherwise list them under *Pending sign-offs* in ROLLOUT.md. Skipping is allowed; hiding it is not. Say so in the PR.
+- **If the owner questions or overrides a sign-off,** ask once: "Are you sure?" Name what is skipped and what it guards against.
+  - Yes: carry on, and record the override in the PR and ROLLOUT.md.
+  - No: offer the faster rollout options:
+    - web live now, with the plugin and heavy checks pending
+    - a plugin `trial…` test pre-release first
+    - a staged rollout of the safe part
+    - hand the heavy check to his machine or another agent
+    - hold for the next fresh window
+- **One agent per trial at a time.** Claim it in ROLLOUT.md. Never leave work only in your own session: commit it to the branch.
+
 ## Shared handoff and mirror sync
 
-Codex, Claude and Copilot read ROLLOUT.md before editing and update the same handoff at the end of an authorized feature. Record the active scope, locked modules, completed changes and evidence, then leave one concrete next action. Keep the sample clearly marked until a real feature is authorized.
+Codex, Claude and Copilot read ROLLOUT.md before editing and update the same handoff at the end of an authorized feature or session. Record the active scope, claims, locked modules, completed changes and evidence, and pending sign-offs. Then leave one concrete next action.
 
 Edit AGENTS.md first. From the repository root in PowerShell, rebuild both mirrors with the following commands. The Claude role header is its only extra content.
 
