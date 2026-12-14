@@ -104,7 +104,20 @@ If you're a fresh agent picking this up:
 3. Check out the branch HANDOFF names.
 4. Rebuild the current trial from its script, which must print "identical to trial NN-1".
 
-## 6. Talking to the owner
+## 6. When the owner questions or overrides a sign-off
+
+The owner may question a check or override it: go live without a tier, run a heavy check late in a window, skip the plugin parity, and so on.
+
+1. **Ask once: "Are you sure?"** In one line, name what would be skipped and what it guards against. For example: *"Go live without Tier 1? It's what proves Mosaic's own presets are unchanged after the matrix edit."*
+2. **If yes:** carry on as he said. Record the override in the PR and in HANDOFF.md (what was skipped, his decision, the date). Don't ask again.
+3. **If no:** offer the faster rollout options, so he can pick one:
+   - **Web live now, plugin later:** go live on the web with the cheap checks. The heavy sign-offs and the plugin follow as *pending sign-offs* early in the next window.
+   - **Plugin test build first:** push a `trial…` branch. It publishes a pre-release he can install and play, never marked latest. Go live once he's happy.
+   - **Staged:** go live with only the safe part. Ship what doesn't touch the shared engine now, and hold back the rest.
+   - **Hand the heavy check off:** run it on his machine through the desktop app, or let another agent with budget run it, then go live.
+   - **Hold:** keep the trial ready and go live in the next fresh window, after the full sign-off.
+
+## 7. Talking to the owner
 
 - Say what you're about to do in one line, then do it.
 - Ask before anything costly to undo. Put the question first and make it stand on its own.
