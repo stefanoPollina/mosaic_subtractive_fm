@@ -156,13 +156,30 @@
     const DRO = [['off', 'OFF'], ['tonic', 'TONIC'], ['oct', 'OCT ↓'], ['fifth', 'FIFTH']];
     const dr1 = row('re-stack'); dr1.append(lab('DRONE 1')); tip(segs(dr1, 'elementsLab.drone1', DRO, 're-even'), "The drone pipe's note: the flute's tonic (under the first key), an octave under it, or the fifth.");
     const dr2 = row('re-stack'); dr2.append(lab('DRONE 2')); tip(segs(dr2, 'elementsLab.drone2', DRO, 're-even'), 'The second drone pipe (TRIPLE DRONE FLUTE).');
-    const drL = dials(el('div', ''), ['droneLvl'], 1);
+    const drL = dials(el('div', ''), ['droneLvl'], 1), drK = drL.firstElementChild;   // DRONE LVL joins the BREATH dials' row
     // ENHANCE: the low end and the tone (every instrument; LOW's 808 / KICK / SUB on struck ones)
     const [enh] = panel('re-enh', 'ENHANCE', 'LOW: 808 (a swept sine an octave under), KICK (a fast big sweep), SUB (the octave under, round), BASS (a low shelf). SKIN, PRESENCE, WARMTH, TAIL. All flat by default.');
     const er2 = row('re-stack'); er2.append(lab('LOW')); tip(segs(er2, 'elementsLab.low', [['off', 'OFF'], ['808', '808'], ['kick', 'KICK'], ['sub', 'SUB'], ['bass', 'BASS']], 're-even'), 'What goes under each note.');
     enh.append(er2); dials(enh, ['lowAmt', 'skin', 'presence', 'warmth', 'tail'], 5);
 /*}F*/
-    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ c3.append(enh); brth.append(dr1, dr2, drL);/*}F*/
+    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ { const drw = el('div', 're-drones'); drw.append(dr1, dr2); brth.append(drw); } bDials.append(drK); bDials.style.setProperty('--cols', 6);
+    { // trial 61: the tidier SETUP. BODY one row of 8, EXCITE one row of 6; CONDITIONS: the dials beside FUR and BACK; TONE takes ENHANCE's
+      // LOW row and dials (one panel, 8 dials); the BREATH panel sits under EXCITE (column 1 has the room)
+      const cols = (panelEl, n) => { const d = panelEl.querySelector('.re-dials'); if (d) d.style.setProperty('--cols', n); return d; };
+      cols(body, 8); cols(exc, 6);
+      const cd = cnd.querySelector('.re-dials'), side = el('div', 're-cond-side'), crow = el('div', 're-cond-row');
+      cr.classList.remove('re-stack'); const furB = cr.firstElementChild; const backSegs = cr.querySelector('.segs'); backSegs.classList.remove('re-even');
+      const br = el('div', 're-row'); br.append(furB, lab('BACK')); side.append(br, backSegs); cr.remove(); crow.append(cd, side); cnd.append(crow);
+      const td = tone.querySelector('.re-dials'), ed = enh.querySelector('.re-dials');
+      [...ed.children].forEach((k) => td.append(k)); td.style.setProperty('--cols', 8);
+      er2.classList.remove('re-stack'); er2.classList.add('re-lowrow'); tone.querySelector('h3').textContent = 'TONE · ENHANCE';
+      tone.querySelector('h3').title = 'CUTOFF, RESO, LEVEL; LOW: 808 (a swept sine an octave under), KICK (a fast big sweep), SUB (the octave under), BASS (a low shelf), its amount; SKIN, PRESENCE, WARMTH, TAIL. All flat by default.';
+      td.before(er2); c2.append(brth);
+      // PHRASE folds to its title row while PHRASE is off (the editor opens when it is switched on)
+      widgets.push({ path: 'elementsLab', paint: () => { const m = document.querySelector('.page-elements .re-mouth'); if (!m) return; const on = !!L0().mouth;
+        [...m.children].forEach((c, i) => { if (i > 1) c.style.display = on ? '' : 'none'; }); m.classList.toggle('re-folded', !on); } });
+    }
+/*}F*/
     grid.append(c1, c2, c3);
 
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
@@ -313,7 +330,7 @@
         brth.style.display = blown ? '' : 'none'; const kn = bDials.children; if (kn[3]) kn[3].style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (kn[4]) kn[4].style.display = lip ? '' : 'none'; sr0.style.display = blown && !lip ? '' : 'none';
         const bk = body.querySelector('.re-dials'); if (bk) [1, 6, 7].forEach((i) => { const n = bk.children[i]; if (n) n.style.display = blown ? 'none' : ''; });   // SIZE, BEAT, WATER: struck bodies only
       }
-/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : ''; { const n = (E.INSTRUMENTS[L.inst] || {}).drones || 0; dr1.style.display = n > 0 ? '' : 'none'; dr2.style.display = n > 1 ? '' : 'none'; drL.style.display = n > 0 ? '' : 'none'; }/*}F*/      insH.title = E.ABOUT[L.inst] || '';
+/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : ''; { const n = (E.INSTRUMENTS[L.inst] || {}).drones || 0; dr1.style.display = n > 0 ? '' : 'none'; dr2.style.display = n > 1 ? '' : 'none'; drK.style.display = n > 0 ? '' : 'none'; }/*}F*/      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';

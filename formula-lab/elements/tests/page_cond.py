@@ -66,8 +66,8 @@ with sync_playwright() as p:
     pg.evaluate(SET, {'src': 'off', 'dest': 'elheat', 'amount': 0}); time.sleep(1.2)
     ok(abs(pg.evaluate('() => window.__re.last.heat') - 0.5) < 1e-9, 'route removed: back to the knob')
     # ENHANCE: shown, reaches the engine, sounds; its SEQ lanes
-    txt = pg.evaluate("() => { const e = document.querySelector('.re-enh'); return e && getComputedStyle(e).display !== 'none' ? e.textContent : ''; }")
-    ok(all(w in txt for w in ['ENHANCE', '808', 'KICK', 'SUB', 'BASS', 'SKIN', 'PRESENCE', 'WARMTH', 'TAIL', 'FLAT', 'CLEAN']), 'ENHANCE panel shown, flat by default')
+    txt = pg.evaluate("() => { const e = document.querySelector('.re-tone'); return e && getComputedStyle(e).display !== 'none' ? e.textContent : ''; }")
+    ok(all(w in txt for w in ['ENHANCE', '808', 'KICK', 'SUB', 'BASS', 'SKIN', 'PRESENCE', 'WARMTH', 'TAIL', 'FLAT', 'CLEAN']), 'TONE · ENHANCE panel shown, flat by default')
     pg.evaluate("() => { const E = window.MosaicElements; E.bridge.write(Object.assign(JSON.parse(JSON.stringify(E.S)), { low: '808', lowAmt: 0.8, skin: 0.7, presence: 0.4, warmth: 0.3, tail: 0.7 })); }"); time.sleep(0.4)
     last = pg.evaluate('() => window.__re.last')
     ok([last['low'], last['lowAmt'], last['skin'], last['presence'], last['warmth'], last['tail']] == ['808', 0.8, 0.7, 0.4, 0.3, 0.7], 'ENHANCE reaches the engine')

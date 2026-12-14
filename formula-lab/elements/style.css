@@ -111,4 +111,28 @@
 .re-mouth h3.on{color:var(--re-acc)}
 .tabs [data-page="elements"]{position:relative}
 .tabs [data-page="elements"].re-live::after{content:"\25CF";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:8px;pointer-events:none}
+/*}F*//*F{*//*DV*/
+/* trial 61: a tidier SETUP that fits the frame. Dials sit under their buttons (no centring gaps), no panel stretches to fill its column,
+   BODY on one row of 8, EXCITE on one row of 6, CONDITIONS' dials beside FUR and BACK, TONE and ENHANCE as one panel, shorter room buttons. */
+.re-setup{align-items:start}
+.re-col>.re-panel:last-child{flex:0 0 auto}
+.re-tone .re-dials,.re-body .re-dials,.re-excite .re-dials{margin-top:2px;margin-bottom:0}
+.page-elements .re-panel{gap:6px;padding:8px 10px}
+.re-dials{gap:6px 2px;padding:0}
+.re-dials .knob{width:54px}.re-dials .knob svg{width:36px;height:36px}
+.page-elements .segs.re-grid3 button{height:19px}
+.re-cond .re-cond-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;align-items:center}
+.re-cond .re-cond-side{display:flex;flex-direction:column;gap:6px}
+.re-cond .re-cond-side .segs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.re-cond .re-cond-side .segs button{height:20px;padding:0 4px;min-width:0;font-size:9px}
+.re-cond .re-cond-side .re-lab{margin-right:6px}
+.re-tone .re-lowrow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:center}
+.re-tone .re-dials .knob{width:46px}.re-tone .kl{letter-spacing:0}
+.re-cond .re-cond-side .re-row .switch{height:22px;padding:0 12px;font-size:10px}
+.re-inst canvas.re-modes{height:42px}
+.re-setup>.re-playpanel{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px 12px}
+.re-setup>.re-playpanel .re-row .segs{max-width:none}.re-setup>.re-playpanel .re-meter{padding:3px 6px 5px}
+.re-drones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}.re-drones .re-row.re-stack{grid-template-columns:50px minmax(0,1fr)}.re-drones .segs button{font-size:9px;padding:0 2px}
+.page-elements .re-mouth.re-folded{flex-direction:row;align-items:center;gap:12px}.page-elements .re-mouth.re-folded>h3{flex:0 0 auto}
+.page-elements .segs.re-grid3{gap:2px}.page-elements .segs.re-grid3 button{height:18px}
 /*}F*/
