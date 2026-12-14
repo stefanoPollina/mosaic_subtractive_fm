@@ -1166,14 +1166,14 @@
       if (key !== core.bqKey) {
         core.bqKey = key; const list = [];
         if (P.low === 'bass' && P.lowAmt > 0) list.push(bq('low', 120, 12 * P.lowAmt, 0.7, sr));
-        if (P.warmth > 0) list.push(bq('peak', 250, 3 * P.warmth, 0.8, sr));
+        if (P.warmth > 0) list.push(bq('peak', 250, 2 * P.warmth, 0.8, sr));
         if (P.skin !== 0.5) list.push(bq('peak', 450, (P.skin - 0.5) * 20, 0.9, sr));
         if (P.presence !== 0.5) list.push(bq('high', 3000, (P.presence - 0.5) * 20, 0.7, sr));
         core.bq = list;
       }
       const on = RECore.bodyActive(P); core.bodyOn = on;
       if (!on) { core.bqS.fill(0); return; }
-      const S = core.bqS, w = P.warmth, dr = 1 + 3 * w;
+      const S = core.bqS, w = P.warmth, dr = 1 + 1.5 * w;
       for (let j = 0; j < core.bq.length; j++) {
         const c = core.bq[j], b0 = c[0], b1 = c[1], b2 = c[2], a1 = c[3], a2 = c[4], o = j * 4;
         let zl1 = S[o], zl2 = S[o + 1], zr1 = S[o + 2], zr2 = S[o + 3];
@@ -1186,7 +1186,7 @@
       if (w > 0) for (let i = off; i < off + n; i++) {   // soft saturation, x (27 + x^2) / (27 + 9 x^2), level-matched
         let x = L[i] * dr; if (x > 3) x = 3; else if (x < -3) x = -3; const yl = x * (27 + x * x) / (27 + 9 * x * x);
         let z = R[i] * dr; if (z > 3) z = 3; else if (z < -3) z = -3; const yr = z * (27 + z * z) / (27 + 9 * z * z);
-        L[i] = L[i] + w * (yl / dr * (1 + 0.6 * w) - L[i]); R[i] = R[i] + w * (yr / dr * (1 + 0.6 * w) - R[i]);
+        L[i] = L[i] + w * (yl / dr * (1 + 0.25 * w) - L[i]); R[i] = R[i] + w * (yr / dr * (1 + 0.25 * w) - R[i]);
       }
     };
     RECore.memT = (k, pos) => (k < REV.length ? REV[k] : 1) * Math.pow(2, (pos - 0.5) * 0.9);

@@ -127,7 +127,19 @@
   const BP_DEF_TEXT = PHRASES[0].text;
   Object.assign(DEF, { mouth: false, mName: 'Didj-Speak Groove', mText: BP_DEF_TEXT, mMode: 'beats', mDiv: 3, human: 0.4 });
 /*}F*//*F{*//*DV*/
-  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none' });   // CONDITIONS (trial 61): the drum as voiced
+  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5 });   // + ENHANCE, ROOM reshape: neutral
+  /* ROOM: each SPACE is the room's own preset (its reverb and its early echo); REVERB, DECAY, ECHO and TONE reshape it from there (x1 in the middle).
+     ECHO is the room's feedback echo: more of it also draws the reverb out a little, so the tail follows the echo's style. */
+  const RS_KEYS = ['rsWet', 'rsSize', 'rsEcho', 'rsTone'];
+  function roomShape(fx, lab) {
+    const o = Object.assign({}, fx), k = (v, a) => Math.pow(2, ((v == null ? 0.5 : +v) - 0.5) * a), cl = (v, a, b) => (v < a ? a : v > b ? b : v), e = lab.rsEcho == null ? 0.5 : +lab.rsEcho;
+    if (lab.rsWet !== 0.5 && lab.rsWet != null) o.reverbWet = cl(fx.reverbWet * k(lab.rsWet, 2), 0, 0.9);
+    if ((lab.rsSize !== 0.5 && lab.rsSize != null) || e > 0.5) o.reverbDecay = cl(fx.reverbDecay * k(lab.rsSize, 2.4) * (1 + 0.4 * (e > 0.5 ? e - 0.5 : 0)), 0.2, 12);
+    if (e !== 0.5) { o.delayFb = cl(fx.delayFb * k(e, 1.6), 0, 0.85); o.delayWet = cl(fx.delayWet * k(e, 2) + (fx.delayWet === 0 && e > 0.5 ? (e - 0.5) * 0.16 : 0), 0, 0.6); if (fx.delayWet === 0 && e > 0.5 && !(fx.delayTime > 0.02)) o.delayTime = 0.09; }
+    if (lab.rsTone !== 0.5 && lab.rsTone != null && fx.rvToneOn) { o.rvLp = cl(fx.rvLp * k(lab.rsTone, 2), 1000, 16000); o.rvHp = cl(fx.rvHp * k(lab.rsTone, 1), 20, 800); }
+    return o;
+  }
+   // CONDITIONS (trial 61): the drum as voiced
 /*}F*/  const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
@@ -146,6 +158,7 @@
     { const r = DSP.RECore.parsePhrase(q.mText, q.mMode, q.mDiv); Object.assign(q, { mPos: r.pos, mDur: r.dur, mCode: r.code, mVel: r.vel, mGl: r.gl, mVox: r.vox, mBend: r.bend, mCycle: r.cycle }); }
 /*}F*//*F{*//*DV*/
     d('heat', 0.5, 0, 1); d('wet', 0.5, 0, 1); d('hide', 0.4, 0, 1); q.fur = !!q.fur; if (DSP.RECore.BACKS.indexOf(q.back) < 0) q.back = 'none';
+    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
 /*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -163,7 +176,7 @@
 /*}F*//*F{*//*BM*/
   PKEYS.push('mouth', 'human', 'bpm', 'mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle');
 /*}F*//*F{*//*DV*/
-  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back');
+  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail');
 /*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
@@ -254,7 +267,8 @@
       if (lab) {
         if (!fresh) {   // a change made on the page
           if (lab.inst !== S.inst && INST[lab.inst]) { Object.assign(lab, INST[lab.inst].defaults, { mallet: 'auto', octave: 0 }); if (bridge) setTimeout(() => bridge.paint(), 0); }
-          if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(SPACES[sp].fx), 0); }
+          if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(/*F{*//*DV*/roomShape(/*}F*/SPACES[sp].fx/*F{*//*DV*/, lab)/*}F*/), 0); }/*F{*//*DV*/
+          else if (RS_KEYS.some((k) => lab[k] !== S[k]) && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(roomShape(SPACES[sp].fx, lab)), 0); }/*}F*/
           if (lab.on && !wasOn) presetOn = false;
         }
         // the SEQ SCENE lane (0..5): the SCENES view morphs there (in its MORPH time)

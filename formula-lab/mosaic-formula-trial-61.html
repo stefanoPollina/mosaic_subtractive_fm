@@ -3524,7 +3524,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
 
   // pressure 0..1 and pitch bend -1..1, from the mod wheel / aftertouch and the bend wheel
   RECore.prototype.setExpr = function (m) {
-    if (m.press !== undefined) { this.press = clamp(num(m.press, 0), 0, 1); this.pm = 1 + 1.5 * this.press * this.p.pressDepth; }
+    if (m.press !== undefined) { this.press = clamp(num(m.press, 0), 0, 1); this.pm = 1 + 1.5 * this.press * this.p.pressDepth;/*F{*//*DV*/ if (!this.p.bright && INSTRUMENTS[this.p.inst] && INSTRUMENTS[this.p.inst].core === 'membrane') this.ver++;/*}F*/ }
     if (m.bend !== undefined) { const b = clamp(num(m.bend, 0), -1, 1); if (b !== this.bendPos) { this.bendPos = b; this.ver++; } }
   };
 
@@ -3579,8 +3579,8 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
       const g = I.groups[v.grp[n]], k = v.mk[n], m = g.modes[k], d = v.md[n];
       const f0 = g.base === 'note' ? fNote * (g.mul || 1) : g.base * Math.pow(tune, g.follow || 0);
       const ratio = m[0] > 1 ? Math.pow(m[0], stretch) : m[0];
-      const f = f0/*F{*//*DV*/ * (CN && g.base === 'note' ? CN.pit : 1)/*}F*/ * ratio + (d ? m[3] * split * (0.5 + 0.5 * P.material) : 0)/*F{*//*DV*/ + (d && CN && CN.un && !(m[3] > 0) ? f0 * CN.pit * ratio * CN.un * split : 0)/*}F*/;
-      const T = clamp((g.t1 || I.t1) * tMul/*F{*//*DV*/ * (CN && g.base === 'note' ? CN.ring : 1) * (RV && g.base === 'note' ? RECore.memT(k, pos) : 1)/*}F*/ * m[2] * Math.pow(ratio, -slope/*F{*//*DV*/ - (CN && g.base === 'note' ? CN.slope : 0)/*}F*/) * (d ? 0.9 : 1) * damp, 0.004, 120);
+      const f = f0/*F{*//*DV*/ * (CN && g.base === 'note' ? CN.pit * (RV ? 1 + 0.06 * this.press * P.pressDepth : 1) : 1)/*}F*/ * ratio + (d ? m[3] * split * (0.5 + 0.5 * P.material) : 0)/*F{*//*DV*/ + (d && CN && CN.un && !(m[3] > 0) ? f0 * CN.pit * ratio * CN.un * split : 0)/*}F*/;
+      const T = clamp((g.t1 || I.t1) * tMul/*F{*//*DV*/ * (CN && g.base === 'note' ? CN.ring : 1) * (RV && g.base === 'note' ? RECore.memT(k, pos) / (1 + 1.5 * this.press * P.pressDepth) : 1) * (g.base === 'note' && k < 2 && P.tail != null && P.tail !== 0.5 ? Math.pow(2, (P.tail - 0.5) * 3) : 1)/*}F*/ * m[2] * Math.pow(ratio, -slope/*F{*//*DV*/ - (CN && g.base === 'note' ? CN.slope : 0)/*}F*/) * (d ? 0.9 : 1) * damp, 0.004, 120);
       const R = f >= 0.45 * sr || f <= 10 ? 0 : Math.exp(-6.907755278982137 / (T * sr)), w = TAU * f / sr;
       v.R[n] = R; v.w[n] = w; v.c[n] = R * Math.cos(w); v.s[n] = R * Math.sin(w);
       // where it is struck: the centre favours the low (and a drum's round) modes, the edge the high ones
@@ -3671,7 +3671,8 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     v.slap = v.slap0; v.slapDec = I.slap ? Math.exp(-1 / (I.slap.decay * sr)) : 0; v.slapA = I.slap ? 1 - Math.exp(-TAU * I.slap.hp / sr) : 0;
     v.slapB = I.slap && I.slap.lp ? 1 - Math.exp(-TAU * I.slap.lp / sr) : 0; if (fresh) v.slq = 0;/*F{*//*DV*/ v.bright = P.bright ? 1 : 0; if (fresh) { v.slp2 = 0; v.slq2 = 0; v.slq3 = 0; }
     if (I.core === 'membrane' && !P.bright) RECore.memOn(this, v, P, I, note, v01, fresh, struck);   // open back, the back of the drum, a re-hit damping the ring
-    else v.mb = 0;/*}F*/
+    else v.mb = 0;
+    RECore.lowOn(this, v, P, I, note, v01, struck);/*}F*/
     // water: every hit sloshes it
     if (struck) v.slosh = 1;
     v.sloshDec = Math.exp(-32 / (0.5 * sr));
@@ -3755,7 +3756,9 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
   RECore.prototype.render = function (L, R, off, n) {
     for (let i = 0; i < n; i++) { L[off + i] = 0; R[off + i] = 0; }
     for (const v of this.voices) if (v.active) { if (v.ver !== this.ver) this.tune(v); this.renderVoice(v, L, R, off, n); }
-    // TONE: CUTOFF (60 Hz .. 12 kHz, exponential: every part of the dial is heard) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
+/*F{*//*DV*/
+    if (this.bodyOn || RECore.bodyActive(this.p)) RECore.bodyFx(this, L, R, off, n);
+/*}F*/    // TONE: CUTOFF (60 Hz .. 12 kHz, exponential: every part of the dial is heard) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
     // Wide open with no resonance it is skipped entirely, so the sound is exactly as before.
     const P = this.p, tgt = P.cutoff, sr = this.sr;
     if (tgt < 0.999 || P.reso > 0 || this.fOn) {
@@ -3890,6 +3893,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
         if (v.slapB > 0) { v.slq += (sl - v.slq) * v.slapB; v.slq2 += (v.slq - v.slq2) * v.slapB; v.slq3 += (v.slq2 - v.slq3) * v.slapB; sl = v.slq3 * 1.25; } l += sl; r += sl; v.slap *= v.slapDec; }/*}F*/
 /*F{*//*DV*/
       if (v.mb) { rng = rngStep(rng); RECore.memBack(v, l, r, rng / 2147483648 - 1); l = v.ol; r = v.or; }
+      if (v.lowA > 1e-6) { const y = RECore.lowTick(v); l += y; r += y; }
 /*}F*/      l += air + hiss; r += air + hiss * 0.8;
       if (v.fade > 0) { v.gainNow -= v.gainNow * v.fade; l *= v.gainNow; r *= v.gainNow; }
       L[off + i] += l * 0.25; R[off + i] += r * 0.25;
@@ -3897,7 +3901,7 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     v.vrng = rng;
     for (let k = 0; k < N; k++) energy += (re[k] < 0 ? -re[k] : re[k]) + (im[k] < 0 ? -im[k] : im[k]);
     for (let g = 0; g < G; g++) energy += glp[g] < 0 ? -glp[g] : glp[g];
-    const exciting = v.pulseI < v.pulseN || v.held || v.nenv > 1e-4 || (v.bAmp > 0 && v.b1 > 1e-4) || (v.part && v.pMode === 'strike' && v.g1 > 1e-4) || busy;
+    const exciting = /*F{*//*DV*/v.lowA > 1e-5 || /*}F*/v.pulseI < v.pulseN || v.held || v.nenv > 1e-4 || (v.bAmp > 0 && v.b1 > 1e-4) || (v.part && v.pMode === 'strike' && v.g1 > 1e-4) || busy;
     if ((!exciting && energy < 3e-5) || (v.fade > 0 && v.gainNow < 1e-3)) { v.active = false; v.fade = 0; }
   };
 
@@ -4465,6 +4469,69 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
       }
       return wTab[k];
     };
+    /* BODY (trial 61): the low end and the tone of what Elements plays. LOW under each note: 808 (a sine an octave under the fundamental,
+       swept down from +12 st over ~50 ms, a long boom), KICK (+24 st over ~25 ms, short and punchy), SUB (the octave under, no sweep, a long
+       round tail) or BASS (a low shelf, +12 dB at most, at 120 Hz); LOW sets how much. SKIN: the body of the skin, +-10 dB around 450 Hz.
+       PRESENCE: +-10 dB above 3 kHz. WARMTH: a soft saturation with a little low-mid weight. TAIL: the lowest two modes ring x1/2.8 .. x2.8
+       (the skin's low ring). All neutral by default: nothing is computed and the sound is as before. Own sine and exp: the plugin matches. */
+    DEFAULT_PARAMS.low = 'off'; DEFAULT_PARAMS.lowAmt = 0.5; DEFAULT_PARAMS.skin = 0.5; DEFAULT_PARAMS.presence = 0.5; DEFAULT_PARAMS.warmth = 0; DEFAULT_PARAMS.tail = 0.5;
+    const LOWS = ['off', '808', 'kick', 'sub', 'bass']; RECore.LOWS = LOWS;
+    RECore.lowOn = function (core, v, P, I, note, v01, struck) {
+      const m = P.low === '808' ? 1 : P.low === 'kick' ? 2 : P.low === 'sub' ? 3 : 0;
+      if (!m || !struck || I.core === 'particles' || I.ba) { if (!m) v.lowA = 0; return; }
+      const sr = core.sr, f1 = core.noteHz(I, note) * (I.core === 'membrane' ? RECore.cond(P).pit : 1), sweep = m === 1 ? 12 : m === 2 ? 24 : 0;
+      const dec = (m === 1 ? 0.7 : m === 2 ? 0.28 : 0.9) * Math.pow(2, (P.tail - 0.5) * 1.5);
+      v.lowF = 0.5 * f1 / sr; v.lowSw = sweep * 0.05776226504666211;   // semitones -> ln
+      v.lowS = 1; v.lowSD = baExp(-1 / ((m === 1 ? 0.05 : 0.025) * sr)); v.lowD = baExp(-1 / (dec * sr));
+      v.lowA = v.amp * P.lowAmt * (m === 2 ? 2.2 : 1.6) * (0.35 + 0.65 * v01); v.lowAt = 0; v.lowAtN = Math.max(1, Math.round(0.0015 * sr));
+      if (!(v.lowPh >= 0)) v.lowPh = 0; v.lowC = 0; v.lowR = 1;
+    };
+    RECore.lowTick = function (v) {
+      if ((v.lowC++ & 15) === 0) { v.lowR = v.lowSw > 0 ? baExp(v.lowSw * v.lowS) : 1; }   // the sweep, every 16 samples
+      v.lowS *= v.lowSD; v.lowPh += v.lowF * v.lowR; if (v.lowPh >= 1) v.lowPh -= 1;
+      const at = v.lowAt < v.lowAtN ? ++v.lowAt / v.lowAtN : 1;   // 1.5 ms in: no click
+      const y = v.lowA * at * baSin(6.283185307179586 * v.lowPh); v.lowA *= v.lowD; return y;
+    };
+    RECore.bodyActive = (P) => (P.low === 'bass' && P.lowAmt > 0) || P.skin !== 0.5 || P.presence !== 0.5 || P.warmth > 0;
+    // RBJ biquads (low shelf, peak, high shelf), made only when a control moves
+    function bq(type, f, dB, q, sr) {
+      const A = Math.pow(10, dB / 40), w = TAU * f / sr, cs = Math.cos(w), sn = Math.sin(w);
+      let b0, b1, b2, a0, a1, a2;
+      if (type === 'peak') { const al = sn / (2 * q); b0 = 1 + al * A; b1 = -2 * cs; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cs; a2 = 1 - al / A; }
+      else { const al = sn / 2 * Math.SQRT2, s = 2 * Math.sqrt(A) * al;
+        if (type === 'low') { b0 = A * ((A + 1) - (A - 1) * cs + s); b1 = 2 * A * ((A - 1) - (A + 1) * cs); b2 = A * ((A + 1) - (A - 1) * cs - s); a0 = (A + 1) + (A - 1) * cs + s; a1 = -2 * ((A - 1) + (A + 1) * cs); a2 = (A + 1) + (A - 1) * cs - s; }
+        else { b0 = A * ((A + 1) + (A - 1) * cs + s); b1 = -2 * A * ((A - 1) + (A + 1) * cs); b2 = A * ((A + 1) + (A - 1) * cs - s); a0 = (A + 1) - (A - 1) * cs + s; a1 = 2 * ((A - 1) - (A + 1) * cs); a2 = (A + 1) - (A - 1) * cs - s; } }
+      return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+    }
+    RECore.bodyFx = function (core, L, R, off, n) {
+      const P = core.p, sr = core.sr, key = P.low + ',' + P.lowAmt + ',' + P.skin + ',' + P.presence + ',' + P.warmth;
+      if (!core.bq) { core.bq = []; core.bqS = new Float64Array(32); core.bqKey = ''; }
+      if (key !== core.bqKey) {
+        core.bqKey = key; const list = [];
+        if (P.low === 'bass' && P.lowAmt > 0) list.push(bq('low', 120, 12 * P.lowAmt, 0.7, sr));
+        if (P.warmth > 0) list.push(bq('peak', 250, 2 * P.warmth, 0.8, sr));
+        if (P.skin !== 0.5) list.push(bq('peak', 450, (P.skin - 0.5) * 20, 0.9, sr));
+        if (P.presence !== 0.5) list.push(bq('high', 3000, (P.presence - 0.5) * 20, 0.7, sr));
+        core.bq = list;
+      }
+      const on = RECore.bodyActive(P); core.bodyOn = on;
+      if (!on) { core.bqS.fill(0); return; }
+      const S = core.bqS, w = P.warmth, dr = 1 + 1.5 * w;
+      for (let j = 0; j < core.bq.length; j++) {
+        const c = core.bq[j], b0 = c[0], b1 = c[1], b2 = c[2], a1 = c[3], a2 = c[4], o = j * 4;
+        let zl1 = S[o], zl2 = S[o + 1], zr1 = S[o + 2], zr2 = S[o + 3];
+        for (let i = off; i < off + n; i++) {
+          const x = L[i], y = b0 * x + zl1; zl1 = b1 * x - a1 * y + zl2; zl2 = b2 * x - a2 * y; L[i] = y;
+          const xr = R[i], yr = b0 * xr + zr1; zr1 = b1 * xr - a1 * yr + zr2; zr2 = b2 * xr - a2 * yr; R[i] = yr;
+        }
+        S[o] = zl1; S[o + 1] = zl2; S[o + 2] = zr1; S[o + 3] = zr2;
+      }
+      if (w > 0) for (let i = off; i < off + n; i++) {   // soft saturation, x (27 + x^2) / (27 + 9 x^2), level-matched
+        let x = L[i] * dr; if (x > 3) x = 3; else if (x < -3) x = -3; const yl = x * (27 + x * x) / (27 + 9 * x * x);
+        let z = R[i] * dr; if (z > 3) z = 3; else if (z < -3) z = -3; const yr = z * (27 + z * z) / (27 + 9 * z * z);
+        L[i] = L[i] + w * (yl / dr * (1 + 0.25 * w) - L[i]); R[i] = R[i] + w * (yr / dr * (1 + 0.25 * w) - R[i]);
+      }
+    };
     RECore.memT = (k, pos) => (k < REV.length ? REV[k] : 1) * Math.pow(2, (pos - 0.5) * 0.9);
     /* each hit: the open back (front and back of the head out of phase: below the fundamental they cancel round the shallow rim, a
        12 dB/oct roll-off an octave under it), the mallet resting on a skin still ringing from the last hit (the same key: 5 ms, to half),
@@ -4508,12 +4575,14 @@ return {noteOn(e,id,n,vel,opts){if(!FE.on||!follows(opts&&opts.layer))return;con
     };
     const R0 = RECore.prototype, sp = R0.setParams;
     R0.setParams = function (p) {
-      const q = this.p, b = q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur; sp.call(this, p); p = p || {};
+      const q = this.p, b = q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur + ',' + q.tail; sp.call(this, p); p = p || {};
       const n = (k, def) => { if (p[k] !== undefined && !isNaN(+p[k])) q[k] = Math.min(1, Math.max(0, +p[k])); else if (q[k] == null) q[k] = def; };
       n('heat', 0.5); n('wet', 0.5); n('hide', 0.4);
       if (p.fur !== undefined) q.fur = p.fur ? 1 : 0; else if (q.fur == null) q.fur = 0;
       if (BACKS.indexOf(p.back) >= 0) q.back = p.back; else if (q.back == null) q.back = 'none';
-      if (q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur !== b) this.ver++;   // sounding notes re-tune: warming the drum while it plays
+      if (LOWS.indexOf(p.low) >= 0) q.low = p.low; else if (q.low == null) q.low = 'off';
+      n('lowAmt', 0.5); n('skin', 0.5); n('presence', 0.5); n('warmth', 0); n('tail', 0.5);
+      if (q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur + ',' + q.tail !== b) this.ver++;   // sounding notes re-tune: warming the drum while it plays
     };
   }
 /*}F*/  /* ---------------- AudioWorklet ---------------- */
@@ -4687,7 +4756,19 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   const BP_DEF_TEXT = PHRASES[0].text;
   Object.assign(DEF, { mouth: false, mName: 'Didj-Speak Groove', mText: BP_DEF_TEXT, mMode: 'beats', mDiv: 3, human: 0.4 });
 /*}F*//*F{*//*DV*/
-  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none' });   // CONDITIONS (trial 61): the drum as voiced
+  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5 });   // + ENHANCE, ROOM reshape: neutral
+  /* ROOM: each SPACE is the room's own preset (its reverb and its early echo); REVERB, DECAY, ECHO and TONE reshape it from there (x1 in the middle).
+     ECHO is the room's feedback echo: more of it also draws the reverb out a little, so the tail follows the echo's style. */
+  const RS_KEYS = ['rsWet', 'rsSize', 'rsEcho', 'rsTone'];
+  function roomShape(fx, lab) {
+    const o = Object.assign({}, fx), k = (v, a) => Math.pow(2, ((v == null ? 0.5 : +v) - 0.5) * a), cl = (v, a, b) => (v < a ? a : v > b ? b : v), e = lab.rsEcho == null ? 0.5 : +lab.rsEcho;
+    if (lab.rsWet !== 0.5 && lab.rsWet != null) o.reverbWet = cl(fx.reverbWet * k(lab.rsWet, 2), 0, 0.9);
+    if ((lab.rsSize !== 0.5 && lab.rsSize != null) || e > 0.5) o.reverbDecay = cl(fx.reverbDecay * k(lab.rsSize, 2.4) * (1 + 0.4 * (e > 0.5 ? e - 0.5 : 0)), 0.2, 12);
+    if (e !== 0.5) { o.delayFb = cl(fx.delayFb * k(e, 1.6), 0, 0.85); o.delayWet = cl(fx.delayWet * k(e, 2) + (fx.delayWet === 0 && e > 0.5 ? (e - 0.5) * 0.16 : 0), 0, 0.6); if (fx.delayWet === 0 && e > 0.5 && !(fx.delayTime > 0.02)) o.delayTime = 0.09; }
+    if (lab.rsTone !== 0.5 && lab.rsTone != null && fx.rvToneOn) { o.rvLp = cl(fx.rvLp * k(lab.rsTone, 2), 1000, 16000); o.rvHp = cl(fx.rvHp * k(lab.rsTone, 1), 20, 800); }
+    return o;
+  }
+   // CONDITIONS (trial 61): the drum as voiced
 /*}F*/  const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
@@ -4706,6 +4787,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
     { const r = DSP.RECore.parsePhrase(q.mText, q.mMode, q.mDiv); Object.assign(q, { mPos: r.pos, mDur: r.dur, mCode: r.code, mVel: r.vel, mGl: r.gl, mVox: r.vox, mBend: r.bend, mCycle: r.cycle }); }
 /*}F*//*F{*//*DV*/
     d('heat', 0.5, 0, 1); d('wet', 0.5, 0, 1); d('hide', 0.4, 0, 1); q.fur = !!q.fur; if (DSP.RECore.BACKS.indexOf(q.back) < 0) q.back = 'none';
+    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
 /*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -4723,7 +4805,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
 /*}F*//*F{*//*BM*/
   PKEYS.push('mouth', 'human', 'bpm', 'mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle');
 /*}F*//*F{*//*DV*/
-  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back');
+  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail');
 /*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
@@ -4814,7 +4896,8 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
       if (lab) {
         if (!fresh) {   // a change made on the page
           if (lab.inst !== S.inst && INST[lab.inst]) { Object.assign(lab, INST[lab.inst].defaults, { mallet: 'auto', octave: 0 }); if (bridge) setTimeout(() => bridge.paint(), 0); }
-          if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(SPACES[sp].fx), 0); }
+          if (lab.space !== S.space && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(/*F{*//*DV*/roomShape(/*}F*/SPACES[sp].fx/*F{*//*DV*/, lab)/*}F*/), 0); }/*F{*//*DV*/
+          else if (RS_KEYS.some((k) => lab[k] !== S[k]) && SPACES[lab.space] && bridge) { const sp = lab.space; setTimeout(() => bridge.setFx(roomShape(SPACES[sp].fx, lab)), 0); }/*}F*/
           if (lab.on && !wasOn) presetOn = false;
         }
         // the SEQ SCENE lane (0..5): the SCENES view morphs there (in its MORPH time)
@@ -10183,7 +10266,7 @@ AUTO_DESTS.push(...[['air', 'AIR'], ['overblow', 'OVERBLOW'], ['vibrato', 'VIBRA
   .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));/*}F*//*F{*//*OR*/
 AUTO_DESTS.push(...[['x', 'X', 0, 1], ['y', 'Y', 0, 1], ['size', 'SIZE', 0, 1], ['rot', 'ROTATE', -180, 180], ['tilt', 'TILT', -90, 90], ['chaos', 'CHAOS', 0, 1], ['focus', 'FOCUS', 0, 1], ['osc.ratio', 'OSC RATIO', 0.25, 8], ['osc.index', 'OSC FM', 0, 8], ['osc.pd', 'OSC PD', 0, 1], ['osc.fold', 'OSC FOLD', 0, 1], ['osc.xmod', 'OSC XMOD', 0, 1], ['osc.sub', 'OSC SUB', 0, 1], ['osc.phase', 'OSC PHASE', 0, 1]]
   .map(([k, label, min, max]) => ({ path: 'orb.' + k, label: 'ORB ' + label, min, max, group: 'ORB' })));/*}F*//*F{*//*DV*/
-AUTO_DESTS.push(...[['heat', 'HEAT'], ['wet', 'DAMP'], ['hide', 'HIDE']]
+AUTO_DESTS.push(...[['heat', 'HEAT'], ['wet', 'DAMP'], ['hide', 'HIDE'], ['lowAmt', 'LOW'], ['skin', 'SKIN'], ['presence', 'PRESENCE'], ['warmth', 'WARMTH'], ['tail', 'TAIL'], ['rsWet', 'ROOM REVERB'], ['rsSize', 'ROOM DECAY'], ['rsEcho', 'ROOM ECHO'], ['rsTone', 'ROOM TONE']]
   .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));
 { const m = AUTO_DESTS.find((d) => d.path === 'elementsLab.damp'); if (m) m.label = 'ELEMENTS MUTE'; }/*}F*/
 (function lfoAutoDests() {
@@ -11914,6 +11997,15 @@ function mount(stage, engine) {
     Object.assign(D, {
       heat: { label: 'HEAT', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['COLD', 'COOL', 'MILD', 'WARM', 'HOT', 'TOO HOT']), tip: 'Warming the drum, as by the fire before a ceremony: heat dries and tightens the skin. Up: higher, a firmer attack, a longer ring. Past HOT it turns taut, thin and tinny. Down: cold and slack.' },
       wet: { label: 'DAMP', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['PARCHED', 'DRY', 'NORMAL', 'HUMID', 'WET', 'SOAKED']), tip: 'Moisture in the hide: damp air slackens rawhide and soaks up its highs. Up: flatter, duller, shorter, a bigger sag on hard hits, then a dead thud (a wet paper bag). HEAT dries it out again.' },
+      rsWet: { label: 'REVERB', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: 'How much of the room you hear (its own reverb level x1/2 .. x2).' },
+      rsSize: { label: 'DECAY', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2.4).toFixed(2), tip: 'How long the room rings (x0.44 .. x2.3 of its own decay).' },
+      rsEcho: { label: 'ECHO', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: "The room's feedback echo: its early reflections' repeats and level. More echo also draws the tail out a little." },
+      rsTone: { label: 'TONE', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.45 ? 'DARKER' : v > 0.55 ? 'BRIGHTER' : 'ROOM'), tip: "The room's surfaces: darker (soft, absorbent) .. brighter (hard, reflective)." },
+      lowAmt: { label: 'LOW', min: 0, max: 1, def: 0.5, format: pct, tip: 'How much LOW: the 808, kick or sub under each note, or the BASS shelf (+12 dB at most, 120 Hz).' },
+      skin: { label: 'SKIN', min: 0, max: 1, def: 0.5, format: (v) => (Math.abs(v - 0.5) < 0.02 ? 'FLAT' : (v > 0.5 ? '+' : '') + ((v - 0.5) * 20).toFixed(1) + ' dB'), tip: 'The body of the skin: +-10 dB around 450 Hz.' },
+      presence: { label: 'PRESENCE', min: 0, max: 1, def: 0.5, format: (v) => (Math.abs(v - 0.5) < 0.02 ? 'FLAT' : (v > 0.5 ? '+' : '') + ((v - 0.5) * 20).toFixed(1) + ' dB'), tip: 'The top: +-10 dB above 3 kHz.' },
+      warmth: { label: 'WARMTH', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'CLEAN' : pct(v)), tip: 'Soft saturation and a little low-mid weight.' },
+      tail: { label: 'TAIL', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 3).toFixed(2), tip: 'The low ring after the hit: the lowest modes ring shorter or longer (and the 808 / sub tail with them).' },
       hide: { label: 'HIDE', min: 0, max: 1, def: 0.4, format: (v) => ['DEER', 'GOAT', 'CALF', 'ELK', 'HORSE', 'BUFFALO'][Math.round(v * 5)], tip: 'The skin: deer (thin, quick, airy), goat (bright), calf (warm; the most sensitive to the weather), elk, horse, buffalo (thick: lower, slower, a long round ring, steady in the weather). Between two: a blend.' }
     });
 /*}F*/    const dials = (parent, keys, cols) => {
@@ -11968,7 +12060,9 @@ function mount(stage, engine) {
     // ---- SPACE: sets Mosaic's reverb and delay
     const [sp] = panel('re-space', 'SPACE', 'Sets Mosaic\'s reverb and delay (FX page). The instrument is dry; with BUS off it skips them.');
     segs(sp, 'elementsLab.space', Object.keys(E.SPACES).map((k) => [k, E.SPACES[k].label]), 're-grid3');
-
+/*F{*//*DV*/
+    tip(dials(sp, ['rsWet', 'rsSize', 'rsEcho', 'rsTone'], 4), 'RESHAPE: the chosen room, from its own settings (centre = as the room is).');
+/*}F*/
     // ---- TONE: the filter and the level
     const [tone] = panel('re-tone', 'TONE');
     dials(tone, ['cutoff', 'reso', 'level'], 3);
@@ -11985,8 +12079,12 @@ function mount(stage, engine) {
     cr.append(lab('BACK')); tip(segs(cr, 'elementsLab.back', [['none', 'OPEN'], ['brace', 'BRACE'], ['lacing', 'LACING'], ['rattle', 'RATTLES']], 're-even'),
       'What is on the back of the drum. OPEN: nothing. BRACE: a wooden cross-brace humming along. LACING: rawhide lacing buzzing against the frame on hard hits. RATTLES: hoof or shell rattles clattering after each stroke.');
     cnd.append(cr);
+    // ENHANCE: the low end and the tone (every instrument; LOW's 808 / KICK / SUB on struck ones)
+    const [enh] = panel('re-enh', 'ENHANCE', 'LOW: 808 (a swept sine an octave under), KICK (a fast big sweep), SUB (the octave under, round), BASS (a low shelf). SKIN, PRESENCE, WARMTH, TAIL. All flat by default.');
+    const er2 = row('re-stack'); er2.append(lab('LOW')); tip(segs(er2, 'elementsLab.low', [['off', 'OFF'], ['808', '808'], ['kick', 'KICK'], ['sub', 'SUB'], ['bass', 'BASS']], 're-even'), 'What goes under each note.');
+    enh.append(er2); dials(enh, ['lowAmt', 'skin', 'presence', 'warmth', 'tail'], 5);
 /*}F*/
-    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*/
+    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ c3.append(enh);/*}F*/
     grid.append(c1, c2, c3);
 
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
@@ -12137,7 +12235,7 @@ function mount(stage, engine) {
         brth.style.display = blown ? '' : 'none'; const kn = bDials.children; if (kn[3]) kn[3].style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (kn[4]) kn[4].style.display = lip ? '' : 'none'; sr0.style.display = blown && !lip ? '' : 'none';
         const bk = body.querySelector('.re-dials'); if (bk) [1, 6, 7].forEach((i) => { const n = bk.children[i]; if (n) n.style.display = blown ? 'none' : ''; });   // SIZE, BEAT, WATER: struck bodies only
       }
-/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none';/*}F*/      insH.title = E.ABOUT[L.inst] || '';
+/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : '';/*}F*/      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';

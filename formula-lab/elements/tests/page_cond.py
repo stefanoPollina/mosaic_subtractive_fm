@@ -65,6 +65,28 @@ with sync_playwright() as p:
     ok(len(dd) > 5 and abs(knob - 0.5) < 1e-9, f'LFO 1 -> Elements Heat: {len(hs)} updates, {len(dd)} distinct ({dd[:2]}..{dd[-2:]}); the knob stays at {knob}')
     pg.evaluate(SET, {'src': 'off', 'dest': 'elheat', 'amount': 0}); time.sleep(1.2)
     ok(abs(pg.evaluate('() => window.__re.last.heat') - 0.5) < 1e-9, 'route removed: back to the knob')
+    # ENHANCE: shown, reaches the engine, sounds; its SEQ lanes
+    txt = pg.evaluate("() => { const e = document.querySelector('.re-enh'); return e && getComputedStyle(e).display !== 'none' ? e.textContent : ''; }")
+    ok(all(w in txt for w in ['ENHANCE', '808', 'KICK', 'SUB', 'BASS', 'SKIN', 'PRESENCE', 'WARMTH', 'TAIL', 'FLAT', 'CLEAN']), 'ENHANCE panel shown, flat by default')
+    pg.evaluate("() => { const E = window.MosaicElements; E.bridge.write(Object.assign(JSON.parse(JSON.stringify(E.S)), { low: '808', lowAmt: 0.8, skin: 0.7, presence: 0.4, warmth: 0.3, tail: 0.7 })); }"); time.sleep(0.4)
+    last = pg.evaluate('() => window.__re.last')
+    ok([last['low'], last['lowAmt'], last['skin'], last['presence'], last['warmth'], last['tail']] == ['808', 0.8, 0.7, 0.4, 0.3, 0.7], 'ENHANCE reaches the engine')
+    pg.evaluate('() => { document.activeElement && document.activeElement.blur(); window.__re.peak = 0; }'); pg.keyboard.press('KeyF'); time.sleep(1.0)
+    pk = pg.evaluate('() => window.__re.peak'); ok(0.02 < pk < 1.01, f'808 under the drum sounds: peak {pk:.3f}')
+    pg.screenshot(path='page61_enhance.png')
+    ln = pg.evaluate("() => AUTO_DESTS.filter(d => /elementsLab\\.(lowAmt|skin|presence|warmth|tail)$/.test(d.path)).length")
+    ok(ln == 5, f'ENHANCE SEQ lanes: {ln}')
+    # ROOM: a space is its own preset; RESHAPE scales it; neutral is the room exactly
+    W = "(o) => { const E = window.MosaicElements; E.bridge.write(Object.assign(JSON.parse(JSON.stringify(E.S)), o)); }"
+    FX = "() => { const f = MosaicBank.getState().fx; return [f.reverbWet, f.reverbDecay, f.delayFb, f.delayWet, f.rvLp]; }"
+    pg.evaluate(W, {'space': 'cave'}); time.sleep(0.4); base = pg.evaluate(FX)
+    sp = pg.evaluate("() => { const f = MosaicElements.SPACES.cave.fx; return [f.reverbWet, f.reverbDecay, f.delayFb, f.delayWet, f.rvLp]; }")
+    ok(base == sp, f'GROTTO: its own settings {base}')
+    pg.evaluate(W, {'rsEcho': 1, 'rsTone': 0.2, 'rsSize': 0.8}); time.sleep(0.4); sh = pg.evaluate(FX)
+    ok(sh[2] > base[2] and sh[3] > base[3] and sh[1] > base[1] and sh[4] < base[4], f'RESHAPE (more echo, longer, darker): {sh}')
+    pg.evaluate(W, {'rsEcho': 0.5, 'rsTone': 0.5, 'rsSize': 0.5}); time.sleep(0.4)
+    ok(pg.evaluate(FX) == sp, 'RESHAPE back to the middle: the room exactly')
+    ok('ECHO' in pg.evaluate("() => document.querySelector('.re-space').textContent"), 'RESHAPE dials in SPACE')
     pg.select_option('.re-inst select', 'bowl'); time.sleep(0.5)
     ok(pg.evaluate("() => getComputedStyle(document.querySelector('.re-cond')).display") == 'none', 'singing bowl: CONDITIONS hidden')
     for pid in ['synth', 'fx', 'seq', 'mod', 'orb']:

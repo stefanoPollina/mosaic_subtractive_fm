@@ -69,6 +69,15 @@
     Object.assign(D, {
       heat: { label: 'HEAT', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['COLD', 'COOL', 'MILD', 'WARM', 'HOT', 'TOO HOT']), tip: 'Warming the drum, as by the fire before a ceremony: heat dries and tightens the skin. Up: higher, a firmer attack, a longer ring. Past HOT it turns taut, thin and tinny. Down: cold and slack.' },
       wet: { label: 'DAMP', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['PARCHED', 'DRY', 'NORMAL', 'HUMID', 'WET', 'SOAKED']), tip: 'Moisture in the hide: damp air slackens rawhide and soaks up its highs. Up: flatter, duller, shorter, a bigger sag on hard hits, then a dead thud (a wet paper bag). HEAT dries it out again.' },
+      rsWet: { label: 'REVERB', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: 'How much of the room you hear (its own reverb level x1/2 .. x2).' },
+      rsSize: { label: 'DECAY', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2.4).toFixed(2), tip: 'How long the room rings (x0.44 .. x2.3 of its own decay).' },
+      rsEcho: { label: 'ECHO', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 2).toFixed(2), tip: "The room's feedback echo: its early reflections' repeats and level. More echo also draws the tail out a little." },
+      rsTone: { label: 'TONE', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.45 ? 'DARKER' : v > 0.55 ? 'BRIGHTER' : 'ROOM'), tip: "The room's surfaces: darker (soft, absorbent) .. brighter (hard, reflective)." },
+      lowAmt: { label: 'LOW', min: 0, max: 1, def: 0.5, format: pct, tip: 'How much LOW: the 808, kick or sub under each note, or the BASS shelf (+12 dB at most, 120 Hz).' },
+      skin: { label: 'SKIN', min: 0, max: 1, def: 0.5, format: (v) => (Math.abs(v - 0.5) < 0.02 ? 'FLAT' : (v > 0.5 ? '+' : '') + ((v - 0.5) * 20).toFixed(1) + ' dB'), tip: 'The body of the skin: +-10 dB around 450 Hz.' },
+      presence: { label: 'PRESENCE', min: 0, max: 1, def: 0.5, format: (v) => (Math.abs(v - 0.5) < 0.02 ? 'FLAT' : (v > 0.5 ? '+' : '') + ((v - 0.5) * 20).toFixed(1) + ' dB'), tip: 'The top: +-10 dB above 3 kHz.' },
+      warmth: { label: 'WARMTH', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'CLEAN' : pct(v)), tip: 'Soft saturation and a little low-mid weight.' },
+      tail: { label: 'TAIL', min: 0, max: 1, def: 0.5, format: (v) => '×' + Math.pow(2, (v - 0.5) * 3).toFixed(2), tip: 'The low ring after the hit: the lowest modes ring shorter or longer (and the 808 / sub tail with them).' },
       hide: { label: 'HIDE', min: 0, max: 1, def: 0.4, format: (v) => ['DEER', 'GOAT', 'CALF', 'ELK', 'HORSE', 'BUFFALO'][Math.round(v * 5)], tip: 'The skin: deer (thin, quick, airy), goat (bright), calf (warm; the most sensitive to the weather), elk, horse, buffalo (thick: lower, slower, a long round ring, steady in the weather). Between two: a blend.' }
     });
 /*}F*/    const dials = (parent, keys, cols) => {
@@ -123,7 +132,9 @@
     // ---- SPACE: sets Mosaic's reverb and delay
     const [sp] = panel('re-space', 'SPACE', 'Sets Mosaic\'s reverb and delay (FX page). The instrument is dry; with BUS off it skips them.');
     segs(sp, 'elementsLab.space', Object.keys(E.SPACES).map((k) => [k, E.SPACES[k].label]), 're-grid3');
-
+/*F{*//*DV*/
+    tip(dials(sp, ['rsWet', 'rsSize', 'rsEcho', 'rsTone'], 4), 'RESHAPE: the chosen room, from its own settings (centre = as the room is).');
+/*}F*/
     // ---- TONE: the filter and the level
     const [tone] = panel('re-tone', 'TONE');
     dials(tone, ['cutoff', 'reso', 'level'], 3);
@@ -140,8 +151,12 @@
     cr.append(lab('BACK')); tip(segs(cr, 'elementsLab.back', [['none', 'OPEN'], ['brace', 'BRACE'], ['lacing', 'LACING'], ['rattle', 'RATTLES']], 're-even'),
       'What is on the back of the drum. OPEN: nothing. BRACE: a wooden cross-brace humming along. LACING: rawhide lacing buzzing against the frame on hard hits. RATTLES: hoof or shell rattles clattering after each stroke.');
     cnd.append(cr);
+    // ENHANCE: the low end and the tone (every instrument; LOW's 808 / KICK / SUB on struck ones)
+    const [enh] = panel('re-enh', 'ENHANCE', 'LOW: 808 (a swept sine an octave under), KICK (a fast big sweep), SUB (the octave under, round), BASS (a low shelf). SKIN, PRESENCE, WARMTH, TAIL. All flat by default.');
+    const er2 = row('re-stack'); er2.append(lab('LOW')); tip(segs(er2, 'elementsLab.low', [['off', 'OFF'], ['808', '808'], ['kick', 'KICK'], ['sub', 'SUB'], ['bass', 'BASS']], 're-even'), 'What goes under each note.');
+    enh.append(er2); dials(enh, ['lowAmt', 'skin', 'presence', 'warmth', 'tail'], 5);
 /*}F*/
-    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*/
+    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*//*F{*//*DV*/ c3.append(enh);/*}F*/
     grid.append(c1, c2, c3);
 
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
@@ -292,7 +307,7 @@
         brth.style.display = blown ? '' : 'none'; const kn = bDials.children; if (kn[3]) kn[3].style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (kn[4]) kn[4].style.display = lip ? '' : 'none'; sr0.style.display = blown && !lip ? '' : 'none';
         const bk = body.querySelector('.re-dials'); if (bk) [1, 6, 7].forEach((i) => { const n = bk.children[i]; if (n) n.style.display = blown ? 'none' : ''; });   // SIZE, BEAT, WATER: struck bodies only
       }
-/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none';/*}F*/      insH.title = E.ABOUT[L.inst] || '';
+/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none'; er2.style.display = E.isBreath(L.inst) ? 'none' : '';/*}F*/      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';

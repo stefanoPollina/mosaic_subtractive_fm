@@ -48,7 +48,7 @@ def at(anchor, add):
 for n in ('elements-dsp.js', 'elements-controller.js', 'page-builder.js', 'presets.js'): swap(n)
 # the SEQ knob lanes: HEAT, DAMP, HIDE; BODY's DAMP lane reads MUTE
 at("  .map(([k, label, min, max]) => ({ path: 'orb.' + k, label: 'ORB ' + label, min, max, group: 'ORB' })));/*}F*/",
-   JS("\nAUTO_DESTS.push(...[['heat', 'HEAT'], ['wet', 'DAMP'], ['hide', 'HIDE']]\n"
+   JS("\nAUTO_DESTS.push(...[['heat', 'HEAT'], ['wet', 'DAMP'], ['hide', 'HIDE'], ['lowAmt', 'LOW'], ['skin', 'SKIN'], ['presence', 'PRESENCE'], ['warmth', 'WARMTH'], ['tail', 'TAIL'], ['rsWet', 'ROOM REVERB'], ['rsSize', 'ROOM DECAY'], ['rsEcho', 'ROOM ECHO'], ['rsTone', 'ROOM TONE']]\n"
       "  .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));\n"
       "{ const m = AUTO_DESTS.find((d) => d.path === 'elementsLab.damp'); if (m) m.label = 'ELEMENTS MUTE'; }"))
 
