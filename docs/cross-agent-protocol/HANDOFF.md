@@ -8,6 +8,14 @@ Update this at the end of every session (see [README.md](README.md) §5). Newest
 |---|---|---|---|
 | Trial 61: drums & voicing (Elements) | Claude (cloud session) | 2026-12-14 | `trial-61-drums` (web) |
 
+## Pending sign-offs (run early in a fresh usage window: README §4)
+
+| Trial | Checks | Why they apply |
+|---|---|---|
+| 61 | Tier 1 (harness) | The voice worklet's matrix (route 11) gained three Elements slots, HEAT / DAMP / HIDE. |
+| 61 | States recapture + Tier 2 | New factory presets (4 Mosaic, 2 Elements) change the preset bank. The FX bus is untouched, so Tier 2 is optional. |
+| 61 | Plugin parity (Elements C++) | Every DV change in `elements-dsp.js` must be ported and compared. |
+
 ## Live now
 
 - **Web:** trial 60 (ORB engine morph pad). `index.html` on `main` is the trial 60 build from before the 02:34 Dec 13 changes, so bounce works. PR #7 (`golive-trial-60`) has been superseded by the owner's own upload.

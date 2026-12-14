@@ -78,6 +78,10 @@ The harness is in `formula-lab/harness/` (see its README). Its full run is expen
 | **Tier 1**: `mrender.mjs` renders every preset through Mosaic's voice worklet. Every sha1 must match the live page. | CPU minutes, few tokens | when the trial touches **Mosaic's voice worklet** (`WORKLET_SOURCE`) or the mod matrix |
 | **Tier 2**: `fchain.py` / `run_t2.sh`, the whole chain in Chrome, within its measured noise | ~25 min + baseline | when the trial touches **Mosaic's FX bus, master or audio graph**, or the owner asks |
 
+- **Heavy sign-offs run early in a usage window.** Tier 1, Tier 2, baseline recaptures and full plugin parity runs:
+  - Start them early in a fresh 5-hour window, or early in the week's allowance. Never at the tail of a long build session, where a usage cut can leave a run half-done and unreported.
+  - If the window is already well used, don't start one. List it under **Pending sign-offs** in HANDOFF.md (trial, which checks, why they apply) and finish the build work.
+  - The first agent to start in a fresh window runs the pending sign-offs before new building.
 - **Skipping is allowed, hiding it is not.** If a check that applies is skipped because of the usage ceiling, the PR says so in one line ("Tier 2 not run: usage ceiling; the trial doesn't touch the FX bus"). The owner then decides whether to go live without it, run it later, or have another agent run it.
 - **The harness is a script, not a conversation.** Tier 1 and Tier 2 are long renders that need few tokens. Start them in the background, or hand them to whichever agent or machine has budget (the owner's own machine through the desktop app counts). Report only the pass/fail lines.
 - Recapture `states.json` / `fullstates.json` whenever the live preset bank changes (new factory presets count). The recapture costs about the same as a Tier 2 baseline, so do it in the same run.
