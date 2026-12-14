@@ -50,4 +50,3 @@
 .orb-osc{display:flex;flex-direction:column;gap:6px;padding:6px 0;border-top:1px solid var(--orb-line);border-bottom:1px solid var(--orb-line)}
 .orb-oscdials{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;margin:0}
 .orb-oscdials.linked{opacity:.4}
-.orb-toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;max-width:520px;padding:10px 16px;border-radius:8px;background:#3a1512;border:1px solid #e0503c;color:#ffe9e4;font:12px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}
