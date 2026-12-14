@@ -1,6 +1,6 @@
 import http.server, threading, functools, time, json
 from playwright.sync_api import sync_playwright
-D = __import__('pathlib').Path(__file__).resolve().parents[2].as_posix() + ''; NAME = 'mosaic-formula-trial-60.html'
+D = __import__('pathlib').Path(__file__).resolve().parents[2].as_posix() + ''; NAME = __import__('sys').argv[1] if len(__import__('sys').argv) > 1 else 'mosaic-formula-trial-60.html'
 h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=D); h.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8864), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
 errs = []; fails = 0

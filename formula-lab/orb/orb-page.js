@@ -16,7 +16,8 @@
     const write = (o) => { state.orb = o; schedule(); paintAll(); };
     const put = (o) => { Object.assign(S0(), o); schedule(); paintAll(); };
     window.__orbPut = (o) => put(o || {});   // tests and other pages set ORB through this
-    let qT = 0, qO = null; const putSoon = (o) => { qO = Object.assign(qO || {}, o); if (qT) return; qT = setTimeout(() => { qT = 0; const q = qO; qO = null; put(q); }, 50); };
+/*F{*//*PC*/    window.__orbWriteKey = (k, v) => { state[k] = v; schedule(); paintAll(); };   // PRESET CORNERS: the morph written into the patch
+/*}F*/    let qT = 0, qO = null; const putSoon = (o) => { qO = Object.assign(qO || {}, o); if (qT) return; qT = setTimeout(() => { qT = 0; const q = qO; qO = null; put(q); }, 50); };
     const btn = (cls, text, hint) => { const b = el('button', cls, text); b.type = 'button'; if (hint) b.title = hint; return b; };
     const panel = (cls, title, hint) => { const c = el('section', 'panel orb-panel ' + cls); const h = el('h3', '', title); if (hint) h.title = hint; c.append(h); return [c, h]; };
     const row = (cls) => el('div', 'orb-row' + (cls ? ' ' + cls : ''));
@@ -75,7 +76,41 @@
       c.append(h, sel, what, bar, pc); cards.append(c); return { c, sel, what, fill, pc };
     });
 
-    const [oP] = panel('orb-orbit', 'ORBIT', 'The point travels by itself around the X / Y point, locked to the SEQ (one turn = DIVISION). SIZE 0 = by hand.');
+/*F{*//*PC*/
+    // ---- PRESET CORNERS (trial 62): PRESETS ON and the engine in MORPH; on each corner card its preset (LOAD from the bank, CAPTURE the
+    //      sound as it is now, CLEAR). The share bar shows how much of each corner's preset is in the sound.
+    const PCK = O.PC_KEYS, ENG_NAME = { m: 'MOSAIC', w: 'WT', f: 'FORMULA', e: 'ELEMENTS' };
+    const pcS = () => S0().pc || (S0().pc = { on: false, engine: 'm', slots: [null, null, null, null], names: ['', '', '', ''] });
+    const pcPut = (o) => { const p = Object.assign({}, pcS(), o); put({ pc: p }); };
+    const pr = row('orb-stack'); const pcOn = btn('switch orb-pcon', 'PRESETS ON', 'Each corner holds a preset of one engine; the point morphs between them (numbers glide, everything else comes from the leading corner). ORB ON can stay on too.');
+    pcOn.addEventListener('click', () => pcPut({ on: !pcS().on }));
+    const pcEng = el('select', 'slim'); Object.keys(PCK).forEach((e) => { const o = el('option', '', ENG_NAME[e]); o.value = e; pcEng.append(o); });
+    pcEng.title = 'The engine whose settings the corners hold (changing it empties the corners).';
+    pcEng.addEventListener('change', () => pcPut({ engine: pcEng.value, slots: [null, null, null, null], names: ['', '', '', ''] }));
+    pr.append(pcOn, lab('ENGINE'), pcEng); mP.append(pr);
+    const pcPart = (st, e) => { const v = st && st[PCK[e]]; return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : null; };
+    const usable = (p, e) => e === 'm' || (p[PCK[e]] && p[PCK[e]].on);
+    const pcUI = cEls.map((ce, k) => {
+      const box = el('div', 'orb-pc-slot'); const nm = el('b', 'orb-pc-name', '—');
+      const sel = el('select', 'slim'); sel.title = 'Load a preset into this corner (its ' + 'settings for the chosen engine).';
+      let selFor = '';
+      const fill = () => { const e = pcS().engine; if (selFor === e) return; selFor = e; sel.innerHTML = '';
+        const o0 = el('option', '', 'LOAD…'); o0.value = ''; sel.append(o0);
+        FACTORY.forEach((p) => { if (!usable(p, e)) return; const o = el('option', '', p.name); o.value = p.name; sel.append(o); }); };
+      sel.addEventListener('focus', fill); sel.addEventListener('pointerdown', fill);
+      sel.addEventListener('change', () => { const n = sel.value; sel.value = ''; if (!n) return; const p = FACTORY.find((q) => q.name === n); if (!p) return;
+        const st = normalize(clone(p)), part = pcPart(st, pcS().engine); if (!part) return;
+        const sl = pcS().slots.slice(), na = pcS().names.slice(); sl[k] = part; na[k] = n; pcPut({ slots: sl, names: na }); });
+      const cap = btn('orb-pc-cap', 'CAPTURE', 'Store the sound as it is now (this engine\'s settings) in this corner.');
+      cap.addEventListener('click', () => { const e = pcS().engine, part = pcPart(state, e); if (!part) return; const sl = pcS().slots.slice(), na = pcS().names.slice(); sl[k] = part; na[k] = (loaded(e) || ENG_NAME[e]) + ' · captured'; pcPut({ slots: sl, names: na }); });
+      const clr = btn('orb-pc-clr', '×', 'Empty this corner (its share goes to the others).');
+      clr.addEventListener('click', () => { const sl = pcS().slots.slice(), na = pcS().names.slice(); sl[k] = null; na[k] = ''; pcPut({ slots: sl, names: na }); });
+      const r2 = el('div', 'orb-row'); r2.append(sel, cap, clr); box.append(nm, r2); ce.c.append(box); return { box, nm, sel };
+    });
+    widgets.push({ path: 'orb', paint: () => { const P = pcS(), on = !!P.on; pcOn.classList.toggle('on', on); pcEng.value = P.engine;
+      cEls.forEach((ce, k) => { ce.sel.style.display = on ? 'none' : ''; ce.what.style.display = on ? 'none' : ''; pcUI[k].box.style.display = on ? '' : 'none';
+        pcUI[k].nm.textContent = P.slots[k] ? (P.names[k] || 'preset') : '— empty —'; }); } });
+/*}F*/    const [oP] = panel('orb-orbit', 'ORBIT', 'The point travels by itself around the X / Y point, locked to the SEQ (one turn = DIVISION). SIZE 0 = by hand.');
     const or1 = row(); addSwitch(or1, { path: 'orb.orbit', label: 'ORBIT ON' });
     or1.append(lab('SHAPE'));
     const shSel = el('select', 'slim orb-shape'); C.GROUPS.forEach(([g, ks]) => { const og = el('optgroup', ''); og.label = g; ks.forEach((k) => { const o = el('option', '', C.SHAPE_NAMES[k]); o.value = k; og.append(o); }); shSel.append(og); });
@@ -254,7 +289,12 @@
       // the corners: engine, what it plays, its share
       cl.forEach((d, k) => { const e = s.corners[k], on = L.active[k]; d.children[1].textContent = C.ENGINE_NAMES[e]; d.children[2].textContent = on ? (s.on ? Math.round(L.g[k] * L.g[k] * 100) + '%' : '') + ' · ' + loaded(e) : 'OFF'; d.classList.toggle('dim', !on); d.style.setProperty('--c', COL[k]); });
       cEls.forEach((c, k) => { const e = s.corners[k], sh = s.on ? L.g[k] * L.g[k] : 0; c.what.textContent = loaded(e) || '—'; c.fill.style.width = (sh * 100) + '%'; c.pc.textContent = s.on ? Math.round(sh * 100) + '% of the sound' + (k === nk ? ' · LEADING' : '') : ''; c.c.classList.toggle('lead', s.on && k === nk); c.c.classList.toggle('dim', !L.active[k]); });
-      // the small DRAW box
+/*F{*//*PC*/      if (s.pc && s.pc.on && !s.on) {   // PRESET CORNERS: the corners are presets; the shares are how much of each is in the sound
+        const P = s.pc, sh = [0, 1, 2, 3].map((k) => (P.slots[k] ? L.g[k] * L.g[k] : 0)); let lk = 0; for (let k = 1; k < 4; k++) if (sh[k] > sh[lk]) lk = k;
+        cl.forEach((d, k) => { d.children[1].textContent = P.slots[k] ? (P.names[k] || 'preset') : '— empty —'; d.children[2].textContent = P.slots[k] ? Math.round(sh[k] * 100) + '% · ' + (C.ENGINE_NAMES[P.engine] || '') : ''; d.classList.toggle('dim', !P.slots[k]); });
+        cEls.forEach((c, k) => { c.fill.style.width = (sh[k] * 100) + '%'; c.pc.textContent = P.slots[k] ? Math.round(sh[k] * 100) + '% of the preset' + (k === lk ? ' · LEADING' : '') : ''; c.c.classList.toggle('lead', k === lk && !!P.slots[k]); c.c.classList.toggle('dim', !P.slots[k]); });
+      }
+/*}F*/      // the small DRAW box
       { const [g2, w2, h2] = fit(dcv, dr); g2.clearRect(0, 0, w2, h2); const d = dstroke || s.draw; g2.strokeStyle = dstroke ? '#e2a84a' : 'rgba(239,226,196,.7)'; g2.lineWidth = 1.5; g2.beginPath();
         for (let i = 0; i + 1 < d.length; i += 2) { const X = (d[i] + 1) / 2 * w2, Y = (d[i + 1] + 1) / 2 * h2; if (i) g2.lineTo(X, Y); else g2.moveTo(X, Y); } if (!dstroke && d.length > 2) g2.closePath(); g2.stroke(); }
     })();

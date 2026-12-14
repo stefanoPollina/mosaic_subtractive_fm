@@ -8,7 +8,48 @@
 (function () {
   'use strict';
   const C = window.MosaicORBCore; if (!C) return;
-  const plugin = () => !!window.MosaicPlugin;
+/*F{*//*PC*/
+  /* PRESET CORNERS (trial 62): PRESETS ON puts a preset of ONE engine in each corner (MOSAIC's layers, WT, FORMULA or ELEMENTS) and the
+     point morphs that engine's settings between them: every number glides by the corners' shares (the same equal-power shares as the
+     engine mix, squared: they add up to 1), everything else (instrument, wave, mallet, a switch) comes from the leading corner. The path
+     moves the point as before. The engines' gains are not touched (ORB ON still mixes engines; both can be on), so the plugin's mixer is
+     unaffected; the morph is written into the patch like a knob turning, ~20 times a second, and the plugin plays what the page writes.
+     An empty corner sits out (its share goes to the others). state.orb.pc = { on, engine, slots: [4 settings or null], names: [4] }. */
+  const PC_KEYS = { m: 'layers', w: 'wtLab', f: 'formulaLab', e: 'elementsLab' };
+  // never morphed (they stay as the engine is now): routing, on / mode, counters, phrase data
+  const PC_KEEP = new Set(['on', 'mode', 'bus', 'follow', 'voices', 'choke', 'sceneN', 'gesture', 'audition', 'mix', 'dry', 'volume']);
+  const PC_INT = new Set(['octave', 'semi', 'tonic', 'unison', 'polyphony', 'cycle', 'root', 'f', 'id', 'target']);
+  { const s0 = C.sane; C.sane = (o) => { const s = s0(o); const p = (o && o.pc) || {};
+      const sl = Array.isArray(p.slots) ? p.slots : [], nm = Array.isArray(p.names) ? p.names : [];
+      s.pc = { on: !!p.on, engine: PC_KEYS[p.engine] ? p.engine : 'm', slots: [0, 1, 2, 3].map((k) => (sl[k] && typeof sl[k] === 'object' ? sl[k] : null)), names: [0, 1, 2, 3].map((k) => String(nm[k] || '')) };
+      return s; }; }
+  function pcMix(vals, w, lead, key) {
+    const v0 = vals[lead];
+    if (typeof v0 === 'number' && vals.every((v) => v === undefined || typeof v === 'number')) {
+      if (PC_KEEP.has(key)) return v0;
+      let a = 0, ws = 0; for (let k = 0; k < 4; k++) if (typeof vals[k] === 'number' && isFinite(vals[k])) { a += w[k] * vals[k]; ws += w[k]; }
+      const r = ws > 0 ? a / ws : v0; return PC_INT.has(key) ? Math.round(r) : r;
+    }
+    if (v0 && typeof v0 === 'object' && !Array.isArray(v0)) { const o = {}; for (const k in v0) o[k] = PC_KEEP.has(k) ? v0[k] : pcMix(vals.map((v) => (v && typeof v === 'object' ? v[k] : undefined)), w, lead, k); return o; }
+    if (Array.isArray(v0) && vals.every((v) => v === undefined || (Array.isArray(v) && v.length === v0.length)) && v0.every((x) => typeof x !== 'string'))
+      return v0.map((_, i) => pcMix(vals.map((v) => (v ? v[i] : undefined)), w, lead, key));
+    return v0;   // strings, booleans, arrays of names: the leading corner's
+  }
+  let pcLast = 0; const pcW = [0, 0, 0, 0], pcG = new Float64Array(4);
+  function pcMorph(gn) {
+    const P = S.pc, slots = P.slots; if (!slots.some(Boolean)) return;
+    const now = performance.now(); if (now - pcLast < 50) return;
+    let sum = 0, lead = -1; const w = [0, 0, 0, 0];
+    for (let k = 0; k < 4; k++) if (slots[k]) { w[k] = gn[k] * gn[k]; sum += w[k]; if (lead < 0 || w[k] > w[lead]) lead = k; }
+    if (sum <= 0) return; for (let k = 0; k < 4; k++) w[k] /= sum;
+    let moved = 0; for (let k = 0; k < 4; k++) moved = Math.max(moved, Math.abs(w[k] - pcW[k])); if (moved < 0.003 && pcLast) return;
+    pcLast = now; for (let k = 0; k < 4; k++) pcW[k] = w[k];
+    const key = PC_KEYS[P.engine], m = pcMix(slots.map((x) => x || undefined), w, lead, '');
+    if (!m) return;
+    if (P.engine === 'e') { const E = window.MosaicElements; if (!E || !E.bridge) return; const cur = E.S; E.bridge.write(Object.assign(m, { on: cur.on, mode: cur.mode, bus: cur.bus, follow: cur.follow, voices: cur.voices, choke: cur.choke })); }
+    else if (window.__orbWriteKey) window.__orbWriteKey(key, m);
+  }
+/*}F*/  const plugin = () => !!window.MosaicPlugin;
   let S = C.sane({}), eng = null, bpm = 120, t0 = 0, timer = 0, wasOn = false, lastObj = null, offLeft = 0;
   const G = {};                 // engine key -> its gain (in the audio context it was made in)
   const R = new C.Orbit(), g = new Float64Array(4);
@@ -47,7 +88,7 @@
     return Math.max(0, (t - t0) * bpm / 60);
   }
   function step() {
-    if (!S.on) {
+    if (!S.on/*F{*//*PC*/ && !(S.pc && S.pc.on)/*}F*/) {
       // off: every engine back to full, held there for a moment (the engines re-route as they switch back)
       if (wasOn) offLeft = 40;
       if (offLeft > 0 && eng && eng.ctx && !plugin()) { offLeft--; const t = eng.ctx.currentTime; for (const k in G) if (Math.abs(G[k].gain.value - 1) > 1e-4) { G[k].gain.cancelScheduledValues(t); G[k].gain.setTargetAtTime(1, t, 0.02); } }
@@ -56,12 +97,13 @@
     const ctx = eng && eng.ctx; const t = ctx ? ctx.currentTime + 0.03 : performance.now() / 1000;
     if (!wasOn) { t0 = t; R.reset(0); wasOn = true; }
     const beat = beatAt(t), p = R.at(S, beat);
-    for (let k = 0; k < 4; k++) live.active[k] = engineOn(S.corners[k]);
+    for (let k = 0; k < 4; k++) live.active[k] = engineOn(S.corners[k]);/*F{*//*PC*/ if (!S.on) for (let k = 0; k < 4; k++) live.active[k] = !!S.pc.slots[k];/*}F*/
     C.gains(p[0], p[1], live.active, g, S.focus);
     live.x = p[0]; live.y = p[1]; live.beat = beat; for (let k = 0; k < 4; k++) live.g[k] = g[k];
     // the trail: REPEATS loops of where the point has been (cleared when the path changes)
     live.trail.push(p[0], p[1]); const loopSec = 4 * C.DIVS[S.div] * 60 / bpm, cap = 2 * Math.min(6000, Math.ceil(S.repeats * loopSec / 0.015)); if (live.trail.length > cap) live.trail.splice(0, live.trail.length - cap);
-    if (!ctx || plugin()) return;
+/*F{*//*PC*/    if (S.pc && S.pc.on) { C.gains(p[0], p[1], S.pc.slots.map(Boolean), pcG, S.focus); pcMorph(pcG); }
+/*}F*/    if (!ctx || plugin()/*F{*//*PC*/ || !S.on/*}F*/) return;
     for (let k = 0; k < 4; k++) { const n = G[S.corners[k]]; if (n) n.gain.setTargetAtTime(g[k], t, 0.015); }
   }
   function run() { if (!timer) timer = setInterval(() => { try { step(); } catch (e) { console.error('ORB:', e); } }, 15); }
@@ -85,7 +127,7 @@
   }
 
   const O = {
-    core: C, live, tap, engage, engineOn, gainNodes: G, analysers: A,
+    core: C, live, tap, engage, engineOn, gainNodes: G, analysers: A,/*F{*//*PC*/ PC_KEYS, pcMix,/*}F*/
     get S() { return S; },
     // every state Mosaic sends its engine (presets, projects, the page, SEQ lanes)
     applyState(engine, st) {

@@ -50,3 +50,13 @@
 .orb-osc{display:flex;flex-direction:column;gap:6px;padding:6px 0;border-top:1px solid var(--orb-line);border-bottom:1px solid var(--orb-line)}
 .orb-oscdials{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;margin:0}
 .orb-oscdials.linked{opacity:.4}
+/*F{*//*PC*/
+.page-orb .orb-pc-slot { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.page-orb .orb-pc-slot .orb-pc-name { font-size: 11px; letter-spacing: .06em; color: var(--c, #e2a84a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-orb .orb-pc-slot .orb-row { display: flex; gap: 4px; align-items: center; }
+.page-orb .orb-pc-slot select { flex: 1; min-width: 0; }
+.page-orb .orb-pc-cap, .page-orb .orb-pc-clr { font-size: 10px; padding: 2px 6px; }
+.page-orb .orb-pcon { white-space: nowrap; min-width: 104px; }
+.page-orb .orb-pcon.on { color: #1a1410; background: #e2a84a; }
+.page-orb .orb-stack select.slim { min-width: 116px; }
+/*}F*/
