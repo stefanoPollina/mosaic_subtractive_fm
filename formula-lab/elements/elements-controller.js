@@ -126,6 +126,8 @@
   ];
   const BP_DEF_TEXT = PHRASES[0].text;
   Object.assign(DEF, { mouth: false, mName: 'Didj-Speak Groove', mText: BP_DEF_TEXT, mMode: 'beats', mDiv: 3, human: 0.4 });
+/*}F*//*F{*//*DV*/
+  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none' });   // CONDITIONS (trial 61): the drum as voiced
 /*}F*/  const S = clone(DEF);
   const sane = (o) => {
     const q = Object.assign({}, DEF, o || {});
@@ -142,6 +144,8 @@
     q.mDiv = [1, 2, 3, 4, 6, 8, 12].indexOf(+q.mDiv) >= 0 ? +q.mDiv : 2; d('human', 0.4, 0, 1); if (typeof q.mName !== 'string') q.mName = 'Custom';
     // the phrase, read: what the engine plays (the plugin reads these from the patch too)
     { const r = DSP.RECore.parsePhrase(q.mText, q.mMode, q.mDiv); Object.assign(q, { mPos: r.pos, mDur: r.dur, mCode: r.code, mVel: r.vel, mGl: r.gl, mVox: r.vox, mBend: r.bend, mCycle: r.cycle }); }
+/*}F*//*F{*//*DV*/
+    d('heat', 0.5, 0, 1); d('wet', 0.5, 0, 1); d('hide', 0.4, 0, 1); q.fur = !!q.fur; if (DSP.RECore.BACKS.indexOf(q.back) < 0) q.back = 'none';
 /*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -158,6 +162,8 @@
   PKEYS.push('air', 'overblow', 'vibrato', 'vowel', 'growl', 'snap', 'tonic');
 /*}F*//*F{*//*BM*/
   PKEYS.push('mouth', 'human', 'bpm', 'mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle');
+/*}F*//*F{*//*DV*/
+  PKEYS.push('heat', 'wet', 'hide', 'fur', 'back');
 /*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };

@@ -21,7 +21,13 @@
     P('Frame Drum — Thumb Roll', { inst: 'framedrum', excite: 'rub', force: 0.5, size: 0.5, material: 0.5, decay: 0.45 }, 'room'),
     P('Shamanic Drum — Heartbeat Flam', { inst: 'framedrum', excite: 'flam', mallet: 'felt', force: 0.65, rate: 0.35, size: 0.85, material: 0.3, decay: 0.6, position: 0.2 }, 'open'),
     P('Frame Drum — Thunder Roll', { inst: 'framedrum', excite: 'roll', mallet: 'felt', force: 0.5, rate: 0.6, size: 0.75, material: 0.35, decay: 0.55, position: 0.3 }, 'cave'),
-    P('Ocean Drum — Single Wave', { inst: 'oceandrum', excite: 'strike', force: 0.55, size: 0.55, material: 0.5, decay: 0.5 }, 'open'),
+/*F{*//*DV*/
+    // trial 61: the two ways a shamanic drum is played. MEDITATIVE: slow lub-dub, centre strikes of a felt beater on a thick elk hide warmed by
+    // the fire, a long blooming tail and a cross-brace humming along. JOURNEYING: hold a key and it rolls at ~4.5 hits a second (the journeying
+    // pulse); a thin deer hide, a tighter tail so fast hits stay clear, hoof rattles on the back; accents land nearer the rim.
+    P('Shamanic Drum — Meditative Pulse', { inst: 'framedrum', excite: 'strike', mallet: 'felt', force: 0.6, size: 0.8, material: 0.35, decay: 0.72, position: 0.22, hide: 0.6, heat: 0.58, back: 'brace' }, 'lodge'),
+    P('Shamanic Drum — Journeying', { inst: 'framedrum', excite: 'strike', mallet: 'felt', hold: 'roll', holdT: 0.15, rate: 0.2, force: 0.7, size: 0.65, material: 0.4, decay: 0.38, position: 0.4, hide: 0, heat: 0.65, back: 'rattle' }, 'sweat'),
+/*}F*/    P('Ocean Drum — Single Wave', { inst: 'oceandrum', excite: 'strike', force: 0.55, size: 0.55, material: 0.5, decay: 0.5 }, 'open'),
     P('Ocean Drum — Tide', { inst: 'oceandrum', excite: 'breathe', force: 0.6, size: 0.65, material: 0.5, decay: 0.55 }, 'open'),
     P('Rainstick — Turn', { inst: 'rainstick', excite: 'strike', force: 0.5, size: 0.55, material: 0.5, decay: 0.5 }, 'room'),
     P('Rainstick — Endless Rain', { inst: 'rainstick', excite: 'rub', force: 0.45, size: 0.5, material: 0.5, decay: 0.5 }, 'open'),

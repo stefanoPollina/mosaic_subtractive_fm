@@ -181,7 +181,7 @@
 
   // pressure 0..1 and pitch bend -1..1, from the mod wheel / aftertouch and the bend wheel
   RECore.prototype.setExpr = function (m) {
-    if (m.press !== undefined) { this.press = clamp(num(m.press, 0), 0, 1); this.pm = 1 + 1.5 * this.press * this.p.pressDepth; }
+    if (m.press !== undefined) { this.press = clamp(num(m.press, 0), 0, 1); this.pm = 1 + 1.5 * this.press * this.p.pressDepth;/*F{*//*DV*/ if (!this.p.bright && INSTRUMENTS[this.p.inst] && INSTRUMENTS[this.p.inst].core === 'membrane') this.ver++;/*}F*/ }
     if (m.bend !== undefined) { const b = clamp(num(m.bend, 0), -1, 1); if (b !== this.bendPos) { this.bendPos = b; this.ver++; } }
   };
 
@@ -231,18 +231,18 @@
     const split = P.beat <= 0.5 ? P.beat * 2 : 1 + (P.beat - 0.5) * 6;
     const damp = v.held || v.sustained ? 1 : 1 - 0.97 * P.damp;
     const ex = v.excite, X = ex === 'rub' || ex === 'scrape' ? I.rub : ex === 'breathe' ? I.breathe : null;
-    const pos = clamp(P.position + 0.5 * P.bendDepth * this.bendPos, 0, 1), membrane = I.core === 'membrane';
+    const pos = clamp(P.position/*F{*//*DV*/ + (v.vpo || 0)/*}F*/ + 0.5 * P.bendDepth * this.bendPos, 0, 1), membrane = I.core === 'membrane';/*F{*//*DV*/ const CN = membrane ? RECore.cond(P) : null, RV = membrane && !P.bright;/*}F*/
     for (let n = 0; n < v.n; n++) {
       const g = I.groups[v.grp[n]], k = v.mk[n], m = g.modes[k], d = v.md[n];
       const f0 = g.base === 'note' ? fNote * (g.mul || 1) : g.base * Math.pow(tune, g.follow || 0);
       const ratio = m[0] > 1 ? Math.pow(m[0], stretch) : m[0];
-      const f = f0 * ratio + (d ? m[3] * split * (0.5 + 0.5 * P.material) : 0);
-      const T = clamp((g.t1 || I.t1) * tMul * m[2] * Math.pow(ratio, -slope) * (d ? 0.9 : 1) * damp, 0.004, 120);
+      const f = f0/*F{*//*DV*/ * (CN && g.base === 'note' ? CN.pit * (RV ? 1 + 0.06 * this.press * P.pressDepth : 1) : 1)/*}F*/ * ratio + (d ? m[3] * split * (0.5 + 0.5 * P.material) : 0)/*F{*//*DV*/ + (d && CN && CN.un && !(m[3] > 0) ? f0 * CN.pit * ratio * CN.un * split : 0)/*}F*/;
+      const T = clamp((g.t1 || I.t1) * tMul/*F{*//*DV*/ * (CN && g.base === 'note' ? CN.ring : 1) * (RV && g.base === 'note' ? RECore.memT(k, pos) / (1 + 1.5 * this.press * P.pressDepth) : 1) * (g.base === 'note' && k < 2 && P.tail != null && P.tail !== 0.5 ? Math.pow(2, (P.tail - 0.5) * 3) : 1)/*}F*/ * m[2] * Math.pow(ratio, -slope/*F{*//*DV*/ - (CN && g.base === 'note' ? CN.slope : 0)/*}F*/) * (d ? 0.9 : 1) * damp, 0.004, 120);
       const R = f >= 0.45 * sr || f <= 10 ? 0 : Math.exp(-6.907755278982137 / (T * sr)), w = TAU * f / sr;
       v.R[n] = R; v.w[n] = w; v.c[n] = R * Math.cos(w); v.s[n] = R * Math.sin(w);
       // where it is struck: the centre favours the low (and a drum's round) modes, the edge the high ones
-      const posW = (membrane ? (m[4] ? 1 + (0.5 - pos) * 1.4 : 1 + (pos - 0.5) * 1.2) : 1) * Math.pow(k + 1, (pos - 0.5) * 1.2);
-      const a = R === 0 ? 0 : m[1] * (m[3] > 0 ? (d ? 0.45 : 0.55) : 1) * (g.exc == null ? 1 : g.exc) * posW;
+      const posW = /*F{*//*DV*/RV && g.base === 'note' ? RECore.memW(k, pos) : /*}F*/(membrane ? (m[4] ? 1 + (0.5 - pos) * 1.4 : 1 + (pos - 0.5) * 1.2) : 1) * Math.pow(k + 1, (pos - 0.5) * 1.2);
+      const a = R === 0 ? 0 : m[1] * (m[3] > 0 ? (d ? 0.45 : 0.55) : 1) * (g.exc == null ? 1 : g.exc) * posW/*F{*//*DV*/ * (CN && g.base === 'note' ? (k === 0 ? CN.low : 1 + CN.hi * k / 7) : 1) * (v.dp && v.dp[n] && !(m[3] > 0) ? (d ? 0.45 : 0.55) : 1)/*}F*/;
       v.gi[n] = a;
       const tilt = X && X.tilt ? Math.pow(1 / (k + 1), X.tilt) : 1;
       v.gn[n] = a * Math.sqrt(1 - R * R) * tilt * 40 * (g.noise == null ? 1 : g.noise);
@@ -271,7 +271,10 @@
     const force = P.force, mal = MALLETS[P.mallet === 'auto' ? I.mallet : P.mallet];
     const hard = clamp(force * (0.55 + 0.45 * v01) + (P.material - 0.5) * 0.3 + mal[2], 0, 1);
     const amp = I.gain * (0.15 + 0.85 * force) * Math.pow(0.2 + 0.8 * v01, 1.3);
-    v.force0 = force;
+    v.force0 = force;/*F{*//*DV*/
+    // the stroke: accents land nearer the rim (brighter, more drop, a longer ring), ghost notes nearer the centre (a muted thud)
+    v.vpo = I.core === 'membrane' && !P.bright ? (v01 - 0.65) * 0.6 + ((v.vrng >>> 8) / 16777216 - 0.5) * 0.08 : 0;   // + a hand never lands twice on the same spot
+/*}F*/
     const ex = P.excite, X = ex === 'rub' || ex === 'scrape' ? I.rub : ex === 'breathe' ? I.breathe : null;
     const struck = ex === 'strike' || ex === 'flam' || ex === 'roll';
     const isPart = I.core === 'particles';
@@ -280,10 +283,10 @@
       I.groups.forEach((g, gi) => {
         if (gi >= MAXG) return;
         g.modes.forEach((m, k) => {
-          const pairs = m[3] > 0 ? 2 : 1;
+          const pairs = m[3] > 0/*F{*//*DV*/ || (I.core === 'membrane' && !P.bright && g.base === 'note' && !m[4])/*}F*/ ? 2 : 1;
           for (let d = 0; d < pairs; d++) {
             if (n >= MAXM) return;
-            v.grp[n] = gi; v.mk[n] = k; v.md[n] = d; v.re[n] = 0; v.im[n] = 0;
+            v.grp[n] = gi; v.mk[n] = k; v.md[n] = d;/*F{*//*DV*/ (v.dp || (v.dp = new Uint8Array(MAXM)))[n] = pairs - 1;/*}F*/ v.re[n] = 0; v.im[n] = 0;
             const pp = clamp((g.pan || 0) + I.width * (((n * 0.6180339887498949) % 1) * 2 - 1) * (g.pan ? 0.3 : 1), -1, 1);
             v.pl[n] = Math.sqrt(0.5 * (1 - pp)); v.pr[n] = Math.sqrt(0.5 * (1 + pp));
             n++;
@@ -291,7 +294,7 @@
         });
         v.gimp[gi] = 0; v.glp[gi] = 0;
       });
-      v.n = n; v.ng = Math.min(I.groups.length, MAXG);
+      v.n = n; v.ng = Math.min(I.groups.length, MAXG);/*F{*//*DV*/ v.np2 = 0; for (let j = 0; j < n; j++) if (v.grp[j] === 0 && v.md[j] === 1) v.np2++;/*}F*/
       v.nlp = 0; v.nenv = 0; v.phc = 1; v.phs = 0; v.lfc = 1; v.lfs = 0; v.hlp1 = 0; v.hlp2 = 0; v.slp = 0;
       v.wc1 = 1; v.ws1 = 0; v.wc2 = 1; v.ws2 = 0; v.slosh = 0; v.wCount = 0; v.scc = 1; v.scs = 0; v.gl = 0; v.glN = 0;
     }
@@ -300,7 +303,7 @@
     v.amp = amp; v.active = true; v.fade = 0; v.gainNow = 1;
     // ---- the strike pulse: contact time soft .. hard, never longer than a third of the lowest mode's period (a longer pulse cancels it)
     const g0 = I.groups[0], f1 = g0.base === 'note' ? this.noteHz(I, note) * (g0.mul || 1) : g0.base;
-    const contact = Math.min((I.contact[0] + (I.contact[1] - I.contact[0]) * hard) * mal[0], (0.33 / f1) * (1 - 0.85 * hard));
+    const contact = Math.min((I.contact[0] + (I.contact[1] - I.contact[0]) * hard) * mal[0]/*F{*//*DV*/ * (I.core === 'membrane' ? RECore.cond(P).atk : 1)/*}F*/, (0.33 / f1/*F{*//*DV*/ / (I.core === 'membrane' ? RECore.cond(P).pit : 1)/*}F*/) * (1 - 0.85 * hard));
     v.pulseN = Math.max(2, Math.round(contact * sr)); v.pulseI = 0; v.pulseAmp = amp * (struck && !isPart ? 1 : 0);
     v.pc = Math.cos(TAU / v.pulseN); v.ps = Math.sin(TAU / v.pulseN); v.pxr = 1; v.pxi = 0;
     v.strikeNoise = I.strikeNoise + mal[1];
@@ -318,12 +321,15 @@
       v.bAmp = amp * I.bloom.amt * force * force / (Math.exp(-tp / td) - Math.exp(-tp / ta));
     } else { v.b1 = 0; v.b2 = 0; v.bd1 = 0; v.bd2 = 0; v.bAmp = 0; }
     // membrane: pitch drop and skin slap (again on every hit of a roll)
-    v.glAmt = I.glide && struck ? I.glide.amt * force * (0.4 + 0.6 * v01) : 0;
-    if (v.glAmt > 0) { v.gl = v.glAmt; v.glN = Math.min(I.glide.modes, v.n); }
+    v.glAmt = I.glide && struck ? I.glide.amt * force * (0.4 + 0.6 * v01)/*F{*//*DV*/ * (I.core === 'membrane' ? RECore.cond(P).glide * (1 + 1.5 * (v.vpo || 0)) : 1)/*}F*/ : 0;
+    if (v.glAmt > 0) { v.gl = v.glAmt; v.glN = Math.min(I.glide.modes/*F{*//*DV*/ + (I.core === 'membrane' && !P.bright ? v.np2 || 0 : 0)/*}F*/, v.n); }
     v.glDec = I.glide ? Math.exp(-32 / (I.glide.tau * sr)) : 0;
-    v.slap0 = I.slap && struck ? I.slap.level * amp * (0.3 + 0.7 * hard) * 4 * (1 + mal[1] * 3) : 0;
+    v.slap0 = I.slap && struck ? I.slap.level * amp * (0.3 + 0.7 * hard) * 4 * (1 + mal[1] * 3)/*F{*//*DV*/ * (I.core === 'membrane' && P.fur ? 0.4 : 1)/*}F*/ : 0;
     v.slap = v.slap0; v.slapDec = I.slap ? Math.exp(-1 / (I.slap.decay * sr)) : 0; v.slapA = I.slap ? 1 - Math.exp(-TAU * I.slap.hp / sr) : 0;
-    v.slapB = I.slap && I.slap.lp ? 1 - Math.exp(-TAU * I.slap.lp / sr) : 0; if (fresh) v.slq = 0;
+    v.slapB = I.slap && I.slap.lp ? 1 - Math.exp(-TAU * I.slap.lp / sr) : 0; if (fresh) v.slq = 0;/*F{*//*DV*/ v.bright = P.bright ? 1 : 0; if (fresh) { v.slp2 = 0; v.slq2 = 0; v.slq3 = 0; }
+    if (I.core === 'membrane' && !P.bright) RECore.memOn(this, v, P, I, note, v01, fresh, struck);   // open back, the back of the drum, a re-hit damping the ring
+    else v.mb = 0;
+    RECore.lowOn(this, v, P, I, note, v01, struck);/*}F*/
     // water: every hit sloshes it
     if (struck) v.slosh = 1;
     v.sloshDec = Math.exp(-32 / (0.5 * sr));
@@ -407,7 +413,9 @@
   RECore.prototype.render = function (L, R, off, n) {
     for (let i = 0; i < n; i++) { L[off + i] = 0; R[off + i] = 0; }
     for (const v of this.voices) if (v.active) { if (v.ver !== this.ver) this.tune(v); this.renderVoice(v, L, R, off, n); }
-    // TONE: CUTOFF (60 Hz .. 12 kHz, exponential: every part of the dial is heard) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
+/*F{*//*DV*/
+    if (this.bodyOn || RECore.bodyActive(this.p)) RECore.bodyFx(this, L, R, off, n);
+/*}F*/    // TONE: CUTOFF (60 Hz .. 12 kHz, exponential: every part of the dial is heard) and RESO on everything Elements makes (a TPT state-variable low-pass, glided over ~10 ms).
     // Wide open with no resonance it is skipped entirely, so the sound is exactly as before.
     const P = this.p, tgt = P.cutoff, sr = this.sr;
     if (tgt < 0.999 || P.reso > 0 || this.fOn) {
@@ -526,7 +534,8 @@
       }
       for (let g = 0; g < G; g++) { glp[g] += (gimp[g] - glp[g]) * ga[g]; gimp[g] = 0; gx[g] = glp[g] + grain; }
       // ---- the modes
-      let l = 0, r = 0;
+/*F{*//*DV*/      if (v.chk > 0) { v.chk--; const q = v.chkG; for (let k = 0; k < N; k++) { re[k] *= q; im[k] *= q; } }   // the mallet resting on the skin of a ringing drum
+/*}F*/      let l = 0, r = 0;
       for (let k = 0; k < N; k++) {
         const x = gi[k] * (pulse + gx[grp[k]]) + gn[k] * exN + gb[k] * bl;
         const a = re[k], b = im[k];
@@ -534,15 +543,22 @@
         l += y * pl[k]; r += y * pr[k];
       }
       // ---- skin slap
-      if (v.slap > 1e-6) { v.slp += (nz - v.slp) * v.slapA; let sl = v.slap * (nz - v.slp); if (v.slapB > 0) { v.slq += (sl - v.slq) * v.slapB; sl = v.slq; } l += sl; r += sl; v.slap *= v.slapDec; }
-      l += air + hiss; r += air + hiss * 0.8;
+      if (v.slap > 1e-6/*F{*//*DV*/ && v.bright/*}F*/) { v.slp += (nz - v.slp) * v.slapA; let sl = v.slap * (nz - v.slp); if (v.slapB > 0) { v.slq += (sl - v.slq) * v.slapB; sl = v.slq; } l += sl; r += sl; v.slap *= v.slapDec; }/*F{*//*DV*/
+      // the skin slap, re-voiced (BRIGHT off): the same band, but two filter stages below it and three above, so no noise leaks over it (the old one-pole
+      // slopes let white noise through at about -35 dB above 2 kHz: a hi-hat fizz on every hit)
+      else if (v.slap > 1e-6) { v.slp += (nz - v.slp) * v.slapA; v.slp2 += ((nz - v.slp) - v.slp2) * v.slapA; let sl = v.slap * ((nz - v.slp) - v.slp2);
+        if (v.slapB > 0) { v.slq += (sl - v.slq) * v.slapB; v.slq2 += (v.slq - v.slq2) * v.slapB; v.slq3 += (v.slq2 - v.slq3) * v.slapB; sl = v.slq3 * 1.25; } l += sl; r += sl; v.slap *= v.slapDec; }/*}F*/
+/*F{*//*DV*/
+      if (v.mb) { rng = rngStep(rng); RECore.memBack(v, l, r, rng / 2147483648 - 1); l = v.ol; r = v.or; }
+      if (v.lowA > 1e-6) { const y = RECore.lowTick(v); l += y; r += y; }
+/*}F*/      l += air + hiss; r += air + hiss * 0.8;
       if (v.fade > 0) { v.gainNow -= v.gainNow * v.fade; l *= v.gainNow; r *= v.gainNow; }
       L[off + i] += l * 0.25; R[off + i] += r * 0.25;
     }
     v.vrng = rng;
     for (let k = 0; k < N; k++) energy += (re[k] < 0 ? -re[k] : re[k]) + (im[k] < 0 ? -im[k] : im[k]);
     for (let g = 0; g < G; g++) energy += glp[g] < 0 ? -glp[g] : glp[g];
-    const exciting = v.pulseI < v.pulseN || v.held || v.nenv > 1e-4 || (v.bAmp > 0 && v.b1 > 1e-4) || (v.part && v.pMode === 'strike' && v.g1 > 1e-4) || busy;
+    const exciting = /*F{*//*DV*/v.lowA > 1e-5 || /*}F*/v.pulseI < v.pulseN || v.held || v.nenv > 1e-4 || (v.bAmp > 0 && v.b1 > 1e-4) || (v.part && v.pMode === 'strike' && v.g1 > 1e-4) || busy;
     if ((!exciting && energy < 3e-5) || (v.fade > 0 && v.gainNow < 1e-3)) { v.active = false; v.fade = 0; }
   };
 
@@ -1041,6 +1057,191 @@
   }
   RECore.parsePhrase = parsePhrase; RECore.BP = { STROKES: ['', 'T', 'D', 'K', 'G', 'P', 'B', 'W', 'Y', 'R'], VOWELS: ['', 'OO', 'OH', 'AW', 'UH', 'AH', 'EH', 'IH', 'EE'] };
 
+/*}F*//*F{*//*DV*/
+  /* DRUMS & VOICING (trial 61). BRIGHT: the voicing as it was (trial 60) bit for bit; off (the default), the re-voiced instruments. */
+  {
+    DEFAULT_PARAMS.bright = 0;
+    const R0 = RECore.prototype, sp = R0.setParams;
+    R0.setParams = function (p) { sp.call(this, p); p = p || {}; if (p.bright !== undefined) this.p.bright = p.bright ? 1 : 0; };
+  }
+  /* CONDITIONS (trial 61): the weather on a rawhide head, and the hide itself. A membrane's modes go as sqrt(tension / mass per area)
+     (f1 ~ 0.766 sqrt(T / sigma) / D). HEAT dries and tightens the skin: sharper, a firmer attack, a longer ring, and past warm it turns
+     taut and tinny (the low body thins, the upper ring rises). DAMP slackens it and adds water weight: flatter, the highs soaked up,
+     a short dead thud ('a wet paper bag'), a bigger pitch sag on hard hits; heat dries it out again. HIDE: deer (thin, quick, airy)
+     .. goat (bright) .. calf (the reference; the most weather-sensitive) .. elk .. horse .. buffalo (thick: lower, slower, a long round
+     ring, steadier in the weather). Every dial at its default multiplies by exactly 1: the drum as voiced. */
+  {
+    DEFAULT_PARAMS.heat = 0.5; DEFAULT_PARAMS.wet = 0.5; DEFAULT_PARAMS.hide = 0.4;
+    //            deer  goat  calf  elk   horse buffalo
+    const HIDES = { mass: [0.72, 0.85, 1, 1.3, 1.6, 1.9], ring: [0.72, 0.9, 1, 1.25, 1.45, 1.6], slope: [0.12, -0.05, 0, 0.05, 0.1, 0.14],
+      hi: [-0.1, 0.3, 0, -0.18, -0.3, -0.38], un: [0.003, 0.0035, 0.004, 0.0055, 0.0065, 0.0075], sens: [1.15, 0.85, 1.35, 0.75, 0.6, 0.5], atk: [0.7, 0.82, 1, 1.35, 1.7, 2] };
+    const NAMES = ['DEER', 'GOAT', 'CALF', 'ELK', 'HORSE', 'BUFFALO'];
+    // between two hides: a blend; on one (to 1e-9: 0.4 * 5 is not exactly 2 in floats), that hide exactly
+    const at = (t, h) => { const x0 = h * 5, xr = Math.round(x0), x = Math.abs(x0 - xr) < 1e-9 ? xr : x0, i = x >= 5 ? 4 : Math.floor(x), fr = x - i;
+      return fr === 0 ? t[i] : t[i] + (t[i + 1] - t[i]) * fr; };
+    let ck = '', cv = null;
+    RECore.cond = function (P) {
+      const heat = P.heat == null ? 0.5 : P.heat, wet = P.wet == null ? 0.5 : P.wet, h = P.hide == null ? 0.4 : P.hide;
+      const fur = P.fur ? 1 : 0, rv = P.bright ? 0 : 1, key = heat + ',' + wet + ',' + h + ',' + fur + ',' + rv; if (key === ck) return cv;
+      const x = heat - 0.5, s = at(HIDES.sens, h);
+      // heat drives the water out: a damp skin warmed by the fire comes back
+      const we = wet > 0.5 ? (wet - 0.5) * Math.max(0, 1 - 1.2 * Math.max(0, x)) : wet - 0.5;
+      const soak = we > 0 ? we * 2 : 0, dry = we < 0 ? -we * 2 : 0;
+      const over = heat > 0.75 ? (heat - 0.75) * 4 : 0;               // past warm: too taut
+      const lt = s * (1.2 * x - 0.8 * soak + 0.35 * dry);             // tension, in octaves
+      const sig = at(HIDES.mass, h) * (1 + 0.2 * soak);              // mass per area (water weight)
+      const hi = at(HIDES.hi, h) + 0.9 * over - 0.6 * soak + 0.15 * dry - 0.3 * fur;
+      cv = { pit: Math.pow(2, lt / 2) / Math.sqrt(sig),
+        ring: at(HIDES.ring, h) * Math.pow(2, 0.8 * lt) * Math.pow(2, -1.6 * soak) * (fur ? 0.65 : 1),
+        slope: at(HIDES.slope, h) + 0.5 * soak - 0.15 * dry - 0.15 * over + 0.3 * fur,
+        un: rv ? at(HIDES.un, h) * (1 + 0.8 * soak) : 0,   // a natural hide is never even: its paired modes part (BEAT scales it), more so thick or wet
+        low: 1 - 0.45 * over, hi: hi < -0.9 ? -0.9 : hi,
+        atk: at(HIDES.atk, h) * (1 + 0.5 * soak) * Math.pow(2, -0.4 * lt),
+        glide: Math.pow(2, -0.7 * lt) * (1 + 0.5 * soak) };
+      ck = key; return cv;
+    };
+    RECore.HIDE_NAMES = NAMES;
+    DEFAULT_PARAMS.fur = 0; DEFAULT_PARAMS.back = 'none';
+    const BACKS = ['none', 'brace', 'lacing', 'rattle']; RECore.BACKS = BACKS;
+    /* THE SKIN DRUM, RE-VOICED (BRIGHT off). The whole head moving as a piston, (0,1), radiates best of all its modes: it gives its energy
+       to the air at once and dies first, and (0,2) with it; the split modes (1,1), (2,1) .. radiate poorly and hum on. Struck at the centre
+       the drum is short and deep, at the rim longer and ringing. */
+    const REV = [0.5, 1.7, 1.5, 0.6, 1.25, 1.2, 1.2, 1.1];
+    /* where the head is struck: each mode is excited by its own shape there, J_m(alpha_mn r) (a mallet is not a point: the shape is averaged,
+       rms, over +-0.08 of the radius), relative to the drum as voiced (POSITION at the middle). Centre: the round modes (0,1), (0,2) alone;
+       towards the rim the fundamental fades and (2,1), (3,1), (4,1) come in. J_m by its series (x <= 9: 40 terms are exact to double precision). */
+    const ORD = [0, 1, 2, 0, 3, 1, 4, 2], ALPHA = [2.404825557695773, 3.831705970207512, 5.135622301840683, 5.520078110286311, 6.380161895923984, 7.015586669815619, 7.588342434503805, 8.417244140399865];
+    const besJ = (m, x) => { let f = 1; for (let i = 2; i <= m; i++) f *= i; let term = 1 / f, h = x / 2, hm = 1; for (let i = 0; i < m; i++) hm *= h;
+      let sum = 0; const q = -h * h; for (let k = 0; k < 40; k++) { sum += term; term *= q / ((k + 1) * (k + 1 + m)); } return sum * hm; };
+    const shape = (k, r) => { let e = 0; for (let j = -4; j <= 4; j++) { let rr = r + j * 0.02; if (rr < 0) rr = -rr; if (rr > 0.98) rr = 0.98; const y = besJ(ORD[k], ALPHA[k] * rr); e += y * y; } return Math.sqrt(e / 9); };
+    // each mode against its own peak over the head; the whole set scaled to the energy of the drum as voiced (so the place colours the hit, not its level)
+    const AMP = [1.25, 0.45, 0.28, 0.36, 0.14, 0.1, 0.05, 0.04], PK = ORD.map((m, k) => { let mx = 0; for (let i = 0; i <= 98; i++) { const y = shape(k, i / 100); if (y > mx) mx = y; } return mx; });
+    let EREF = 0; for (let k = 0; k < 8; k++) EREF += AMP[k] * AMP[k];
+    let wKey = -1; const wTab = new Float64Array(8);
+    RECore.memW = (k, pos) => {
+      if (k >= 8) return 1;
+      if (pos !== wKey) {
+        wKey = pos; let e = 0; for (let j = 0; j < 8; j++) { wTab[j] = shape(j, 0.9 * pos) / PK[j]; e += AMP[j] * AMP[j] * wTab[j] * wTab[j]; }
+        let g = Math.sqrt(EREF / (e > 1e-12 ? e : 1e-12)); if (g > 2.5) g = 2.5; for (let j = 0; j < 8; j++) wTab[j] *= g;
+      }
+      return wTab[k];
+    };
+    /* BODY (trial 61): the low end and the tone of what Elements plays. LOW under each note: 808 (a sine an octave under the fundamental,
+       swept down from +12 st over ~50 ms, a long boom), KICK (+24 st over ~25 ms, short and punchy), SUB (the octave under, no sweep, a long
+       round tail) or BASS (a low shelf, +12 dB at most, at 120 Hz); LOW sets how much. SKIN: the body of the skin, +-10 dB around 450 Hz.
+       PRESENCE: +-10 dB above 3 kHz. WARMTH: a soft saturation with a little low-mid weight. TAIL: the lowest two modes ring x1/2.8 .. x2.8
+       (the skin's low ring). All neutral by default: nothing is computed and the sound is as before. Own sine and exp: the plugin matches. */
+    DEFAULT_PARAMS.low = 'off'; DEFAULT_PARAMS.lowAmt = 0.5; DEFAULT_PARAMS.skin = 0.5; DEFAULT_PARAMS.presence = 0.5; DEFAULT_PARAMS.warmth = 0; DEFAULT_PARAMS.tail = 0.5;
+    const LOWS = ['off', '808', 'kick', 'sub', 'bass']; RECore.LOWS = LOWS;
+    RECore.lowOn = function (core, v, P, I, note, v01, struck) {
+      const m = P.low === '808' ? 1 : P.low === 'kick' ? 2 : P.low === 'sub' ? 3 : 0;
+      if (!m || !struck || I.core === 'particles' || I.ba) { if (!m) v.lowA = 0; return; }
+      const sr = core.sr, f1 = core.noteHz(I, note) * (I.core === 'membrane' ? RECore.cond(P).pit : 1), sweep = m === 1 ? 12 : m === 2 ? 24 : 0;
+      const dec = (m === 1 ? 0.7 : m === 2 ? 0.28 : 0.9) * Math.pow(2, (P.tail - 0.5) * 1.5);
+      v.lowF = 0.5 * f1 / sr; v.lowSw = sweep * 0.05776226504666211;   // semitones -> ln
+      v.lowS = 1; v.lowSD = baExp(-1 / ((m === 1 ? 0.05 : 0.025) * sr)); v.lowD = baExp(-1 / (dec * sr));
+      v.lowA = v.amp * P.lowAmt * (m === 2 ? 2.2 : 1.6) * (0.35 + 0.65 * v01); v.lowAt = 0; v.lowAtN = Math.max(1, Math.round(0.0015 * sr));
+      if (!(v.lowPh >= 0)) v.lowPh = 0; v.lowC = 0; v.lowR = 1;
+    };
+    RECore.lowTick = function (v) {
+      if ((v.lowC++ & 15) === 0) { v.lowR = v.lowSw > 0 ? baExp(v.lowSw * v.lowS) : 1; }   // the sweep, every 16 samples
+      v.lowS *= v.lowSD; v.lowPh += v.lowF * v.lowR; if (v.lowPh >= 1) v.lowPh -= 1;
+      const at = v.lowAt < v.lowAtN ? ++v.lowAt / v.lowAtN : 1;   // 1.5 ms in: no click
+      const y = v.lowA * at * baSin(6.283185307179586 * v.lowPh); v.lowA *= v.lowD; return y;
+    };
+    RECore.bodyActive = (P) => (P.low === 'bass' && P.lowAmt > 0) || P.skin !== 0.5 || P.presence !== 0.5 || P.warmth > 0;
+    // RBJ biquads (low shelf, peak, high shelf), made only when a control moves
+    function bq(type, f, dB, q, sr) {
+      const A = Math.pow(10, dB / 40), w = TAU * f / sr, cs = Math.cos(w), sn = Math.sin(w);
+      let b0, b1, b2, a0, a1, a2;
+      if (type === 'peak') { const al = sn / (2 * q); b0 = 1 + al * A; b1 = -2 * cs; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cs; a2 = 1 - al / A; }
+      else { const al = sn / 2 * Math.SQRT2, s = 2 * Math.sqrt(A) * al;
+        if (type === 'low') { b0 = A * ((A + 1) - (A - 1) * cs + s); b1 = 2 * A * ((A - 1) - (A + 1) * cs); b2 = A * ((A + 1) - (A - 1) * cs - s); a0 = (A + 1) + (A - 1) * cs + s; a1 = -2 * ((A - 1) + (A + 1) * cs); a2 = (A + 1) + (A - 1) * cs - s; }
+        else { b0 = A * ((A + 1) + (A - 1) * cs + s); b1 = -2 * A * ((A - 1) + (A + 1) * cs); b2 = A * ((A + 1) + (A - 1) * cs - s); a0 = (A + 1) - (A - 1) * cs + s; a1 = 2 * ((A - 1) - (A + 1) * cs); a2 = (A + 1) - (A - 1) * cs - s; } }
+      return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+    }
+    RECore.bodyFx = function (core, L, R, off, n) {
+      const P = core.p, sr = core.sr, key = P.low + ',' + P.lowAmt + ',' + P.skin + ',' + P.presence + ',' + P.warmth;
+      if (!core.bq) { core.bq = []; core.bqS = new Float64Array(32); core.bqKey = ''; }
+      if (key !== core.bqKey) {
+        core.bqKey = key; const list = [];
+        if (P.low === 'bass' && P.lowAmt > 0) list.push(bq('low', 120, 12 * P.lowAmt, 0.7, sr));
+        if (P.warmth > 0) list.push(bq('peak', 250, 3 * P.warmth, 0.8, sr));
+        if (P.skin !== 0.5) list.push(bq('peak', 450, (P.skin - 0.5) * 20, 0.9, sr));
+        if (P.presence !== 0.5) list.push(bq('high', 3000, (P.presence - 0.5) * 20, 0.7, sr));
+        core.bq = list;
+      }
+      const on = RECore.bodyActive(P); core.bodyOn = on;
+      if (!on) { core.bqS.fill(0); return; }
+      const S = core.bqS, w = P.warmth, dr = 1 + 3 * w;
+      for (let j = 0; j < core.bq.length; j++) {
+        const c = core.bq[j], b0 = c[0], b1 = c[1], b2 = c[2], a1 = c[3], a2 = c[4], o = j * 4;
+        let zl1 = S[o], zl2 = S[o + 1], zr1 = S[o + 2], zr2 = S[o + 3];
+        for (let i = off; i < off + n; i++) {
+          const x = L[i], y = b0 * x + zl1; zl1 = b1 * x - a1 * y + zl2; zl2 = b2 * x - a2 * y; L[i] = y;
+          const xr = R[i], yr = b0 * xr + zr1; zr1 = b1 * xr - a1 * yr + zr2; zr2 = b2 * xr - a2 * yr; R[i] = yr;
+        }
+        S[o] = zl1; S[o + 1] = zl2; S[o + 2] = zr1; S[o + 3] = zr2;
+      }
+      if (w > 0) for (let i = off; i < off + n; i++) {   // soft saturation, x (27 + x^2) / (27 + 9 x^2), level-matched
+        let x = L[i] * dr; if (x > 3) x = 3; else if (x < -3) x = -3; const yl = x * (27 + x * x) / (27 + 9 * x * x);
+        let z = R[i] * dr; if (z > 3) z = 3; else if (z < -3) z = -3; const yr = z * (27 + z * z) / (27 + 9 * z * z);
+        L[i] = L[i] + w * (yl / dr * (1 + 0.6 * w) - L[i]); R[i] = R[i] + w * (yr / dr * (1 + 0.6 * w) - R[i]);
+      }
+    };
+    RECore.memT = (k, pos) => (k < REV.length ? REV[k] : 1) * Math.pow(2, (pos - 0.5) * 0.9);
+    /* each hit: the open back (front and back of the head out of phase: below the fundamental they cancel round the shallow rim, a
+       12 dB/oct roll-off an octave under it), the mallet resting on a skin still ringing from the last hit (the same key: 5 ms, to half),
+       and the BACK: a wooden cross-brace humming along (a free bar's modes, 1 : 2.756), rawhide lacing buzzing against the frame when the
+       skin swings out hard, or rattles (hoof / shell) on the back clattering after the hit. FUR: the fur left on absorbs the highs. */
+    const RATTLE_F = [700, 1150, 1600];   // hoof / shell rattles: a hollow clatter, kept under the hi-hat range
+    RECore.memOn = function (core, v, P, I, note, v01, fresh, struck) {
+      const sr = core.sr, f1 = core.noteHz(I, note) * RECore.cond(P).pit, bk = BACKS.indexOf(P.back);
+      if (fresh || !v.mb) { v.h1l = v.h2l = v.h1r = v.h2r = 0; v.cbA = v.cbB = v.cbC = v.cbD = 0; v.le = 0; v.ln1 = v.ln2 = v.ln3 = v.ln4 = v.ln5 = 0; if (v.rtX) v.rtX.fill(0); else { v.rtX = new Float64Array(6); v.rtc = new Float64Array(3); v.rts = new Float64Array(3); } v.rtE = 0; v.rtl1 = v.rtl2 = 0; v.chk = 0; }   // made once per voice: nothing allocated while playing
+      v.mb = 1; v.hpA = 1 - Math.exp(-TAU * 0.5 * f1 / sr);
+      if (!fresh && struck) { v.chk = Math.max(1, Math.round(0.005 * sr)); v.chkG = Math.exp(Math.log(0.5) / v.chk); }
+      v.bk = bk < 0 ? 0 : bk; v.bAmpRef = v.amp;
+      if (v.bk === 1) { const w1 = TAU * 185 / sr, w2 = TAU * 185 * 2.756 / sr, R1 = Math.exp(-6.907755 / (0.3 * sr)), R2 = Math.exp(-6.907755 / (0.18 * sr));
+        v.bc1 = R1 * Math.cos(w1); v.bs1 = R1 * Math.sin(w1); v.bc2 = R2 * Math.cos(w2); v.bs2 = R2 * Math.sin(w2); }
+      if (v.bk === 2) { v.lA = 1 - Math.exp(-1 / (0.001 * sr)); v.lR = 1 - Math.exp(-1 / (0.03 * sr)); v.lH = 1 - Math.exp(-TAU * 300 / sr); v.lL = 1 - Math.exp(-TAU * 650 / sr); }
+      if (v.bk === 3) {
+        if (struck) { v.rtE = 1; v.rtV = 0.35 + 0.65 * v01; }
+        v.rtLA = 1 - Math.exp(-TAU * 1000 / sr); v.rtD = Math.exp(-1 / (0.12 * sr)); v.rtP = 250 / sr; const Rr = Math.exp(-6.907755 / (0.03 * sr));
+        for (let j = 0; j < 3; j++) { const f = RATTLE_F[j]; v.rtc[j] = Rr * Math.cos(TAU * f / sr); v.rts[j] = Rr * Math.sin(TAU * f / sr); }
+      }
+    };
+    RECore.memBack = function (v, l, r, nz) {
+      // the open back: two one-pole high-passes an octave under the fundamental
+      v.h1l += (l - v.h1l) * v.hpA; let xl = l - v.h1l; v.h2l += (xl - v.h2l) * v.hpA; xl -= v.h2l;
+      v.h1r += (r - v.h1r) * v.hpA; let xr = r - v.h1r; v.h2r += (xr - v.h2r) * v.hpA; xr -= v.h2r;
+      const m = 0.5 * (xl + xr); let add = 0;
+      if (v.bk === 1) {   // cross-brace: driven by the head
+        const a = v.cbA, b = v.cbB; v.cbA = v.bc1 * a - v.bs1 * b + 0.002 * m; v.cbB = v.bs1 * a + v.bc1 * b;
+        const c = v.cbC, d = v.cbD; v.cbC = v.bc2 * c - v.bs2 * d + 0.0012 * m; v.cbD = v.bs2 * c + v.bc2 * d; add = v.cbB + v.cbD;
+      } else if (v.bk === 2) {   // lacing: buzzes while the skin swings out past a third of the hit's size
+        const e = m > 0 ? m : -m; v.le += (e - v.le) * (e > v.le ? v.lA : v.lR);
+        const t = m - 0.6 * v.le; v.ln1 += (nz - v.ln1) * v.lH; const hp = nz - v.ln1; v.ln2 += (hp - v.ln2) * v.lL; v.ln3 += (v.ln2 - v.ln3) * v.lL; v.ln4 += (v.ln3 - v.ln4) * v.lL; v.ln5 += (v.ln4 - v.ln5) * v.lL;   // four poles: the buzz stays under the hi-hat range
+        add = t > 0 ? v.ln5 * t * 5 : 0;
+      } else if (v.bk === 3 && v.rtE > 1e-4) {   // rattles: a cloud of small clattering hits after each stroke
+        v.rtE *= v.rtD; const x = v.rtX; let imp = 0;
+        const u = (nz + 1) * 0.5; if (u < v.rtP * v.rtE) imp = v.bAmpRef * v.rtV * v.rtE * 0.2 * (u * 977 % 1 - 0.5);
+        for (let j = 0; j < 3; j++) { const a = x[2 * j], b = x[2 * j + 1]; x[2 * j] = v.rtc[j] * a - v.rts[j] * b + imp; x[2 * j + 1] = v.rts[j] * a + v.rtc[j] * b; add += x[2 * j + 1] * (j === 0 ? 1 : j === 1 ? 0.7 : 0.45); }
+        v.rtl1 += (add - v.rtl1) * v.rtLA; v.rtl2 += (v.rtl1 - v.rtl2) * v.rtLA; add = v.rtl2 * 2.2;   // a hollow clatter, not a hi-hat
+      }
+      v.ol = (xl + add) * 1.45; v.or = (xr + add) * 1.45;   // the level the shorter thump and the open back took away
+    };
+    const R0 = RECore.prototype, sp = R0.setParams;
+    R0.setParams = function (p) {
+      const q = this.p, b = q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur + ',' + q.tail; sp.call(this, p); p = p || {};
+      const n = (k, def) => { if (p[k] !== undefined && !isNaN(+p[k])) q[k] = Math.min(1, Math.max(0, +p[k])); else if (q[k] == null) q[k] = def; };
+      n('heat', 0.5); n('wet', 0.5); n('hide', 0.4);
+      if (p.fur !== undefined) q.fur = p.fur ? 1 : 0; else if (q.fur == null) q.fur = 0;
+      if (BACKS.indexOf(p.back) >= 0) q.back = p.back; else if (q.back == null) q.back = 'none';
+      if (LOWS.indexOf(p.low) >= 0) q.low = p.low; else if (q.low == null) q.low = 'off';
+      n('lowAmt', 0.5); n('skin', 0.5); n('presence', 0.5); n('warmth', 0); n('tail', 0.5);
+      if (q.heat + ',' + q.wet + ',' + q.hide + ',' + q.fur + ',' + q.tail !== b) this.ver++;   // sounding notes re-tune: warming the drum while it plays
+    };
+  }
 /*}F*/  /* ---------------- AudioWorklet ---------------- */
   if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
     class ResonantElements extends AudioWorkletProcessor {

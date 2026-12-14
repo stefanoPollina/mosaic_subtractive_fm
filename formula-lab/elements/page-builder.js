@@ -62,6 +62,15 @@
       vowel: { label: 'VOWEL', min: 0, max: 1, def: 0.35, format: (v) => ['OO', 'OH', 'AH', 'EH', 'EE'][Math.min(4, Math.round(v * 4))], tip: 'The mouth inside the didgeridoo: oo, oh, ah, eh, ee.' },
       growl: { label: 'GROWL', min: 0, max: 1, def: 0, format: (v) => (v < 0.02 ? 'OFF' : pct(v)), tip: 'A voice sung into the horn, a fifth above the drone.' }
     });
+/*}F*//*F{*//*DV*/
+    // CONDITIONS (trial 61): the weather on a rawhide head, and the hide itself. BODY's DAMP (a hand muting it) reads MUTE now.
+    Object.assign(D.damp, { label: 'MUTE' });
+    const band = (v, names) => names[v < 0.15 ? 0 : v < 0.38 ? 1 : v <= 0.62 ? 2 : v < 0.8 ? 3 : v < 0.92 ? 4 : 5];
+    Object.assign(D, {
+      heat: { label: 'HEAT', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['COLD', 'COOL', 'MILD', 'WARM', 'HOT', 'TOO HOT']), tip: 'Warming the drum, as by the fire before a ceremony: heat dries and tightens the skin. Up: higher, a firmer attack, a longer ring. Past HOT it turns taut, thin and tinny. Down: cold and slack.' },
+      wet: { label: 'DAMP', min: 0, max: 1, def: 0.5, format: (v) => band(v, ['PARCHED', 'DRY', 'NORMAL', 'HUMID', 'WET', 'SOAKED']), tip: 'Moisture in the hide: damp air slackens rawhide and soaks up its highs. Up: flatter, duller, shorter, a bigger sag on hard hits, then a dead thud (a wet paper bag). HEAT dries it out again.' },
+      hide: { label: 'HIDE', min: 0, max: 1, def: 0.4, format: (v) => ['DEER', 'GOAT', 'CALF', 'ELK', 'HORSE', 'BUFFALO'][Math.round(v * 5)], tip: 'The skin: deer (thin, quick, airy), goat (bright), calf (warm; the most sensitive to the weather), elk, horse, buffalo (thick: lower, slower, a long round ring, steady in the weather). Between two: a blend.' }
+    });
 /*}F*/    const dials = (parent, keys, cols) => {
       const box = el('div', 're-dials'); box.style.setProperty('--cols', cols || keys.length);
       keys.forEach((k) => { const s = D[k]; const n = addKnob(box, Object.assign({ path: 'elementsLab.' + k }, s)); if (n && s.tip) n.title = s.tip; });
@@ -124,8 +133,15 @@
     const sr0 = row(); addSwitch(sr0, { path: 'elementsLab.snap', label: 'SNAP' }); tip(sr0.lastElementChild, 'Keys go to the nearest hole of the flute\'s own scale (minor pentatonic).');
     sr0.append(lab('TONIC')); addSelect(sr0, { path: 'elementsLab.tonic', numeric: true, options: [[-1, 'OWN']].concat(['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'].map((n, i) => [i, n])) });
     brth.append(sr0);
+/*}F*//*F{*//*DV*/
+    const [cnd] = panel('re-cond', 'CONDITIONS', 'The weather on the drum\'s rawhide head, and the hide itself (skin drums). Live on sounding notes; each records into a SEQ lane with ARM.');
+    dials(cnd, ['heat', 'wet', 'hide'], 3);
+    const cr = row('re-stack'); addSwitch(cr, { path: 'elementsLab.fur', label: 'FUR' }); tip(cr.lastElementChild, 'Fur left on the hide: it soaks up the highs, for a darker, shorter, muted pulse.');
+    cr.append(lab('BACK')); tip(segs(cr, 'elementsLab.back', [['none', 'OPEN'], ['brace', 'BRACE'], ['lacing', 'LACING'], ['rattle', 'RATTLES']], 're-even'),
+      'What is on the back of the drum. OPEN: nothing. BRACE: a wooden cross-brace humming along. LACING: rawhide lacing buzzing against the frame on hard hits. RATTLES: hoof or shell rattles clattering after each stroke.');
+    cnd.append(cr);
 /*}F*/
-    c1.append(eng, exc); c2.append(ins, body); c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*/
+    c1.append(eng, exc); c2.append(ins, body);/*F{*//*DV*/ c2.append(cnd);/*}F*/ c3.append(sp, tone);/*F{*//*BA*/ c3.append(brth);/*}F*/
     grid.append(c1, c2, c3);
 
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
@@ -276,7 +292,7 @@
         brth.style.display = blown ? '' : 'none'; const kn = bDials.children; if (kn[3]) kn[3].style.display = L.inst === 'didgeridoo' ? '' : 'none'; if (kn[4]) kn[4].style.display = lip ? '' : 'none'; sr0.style.display = blown && !lip ? '' : 'none';
         const bk = body.querySelector('.re-dials'); if (bk) [1, 6, 7].forEach((i) => { const n = bk.children[i]; if (n) n.style.display = blown ? 'none' : ''; });   // SIZE, BEAT, WATER: struck bodies only
       }
-/*}F*/      insH.title = E.ABOUT[L.inst] || '';
+/*}F*//*F{*//*DV*/ cnd.style.display = I.core === 'membrane' ? '' : 'none';/*}F*/      insH.title = E.ABOUT[L.inst] || '';
       canvas.title = 'The modes of ' + I.name + ' at the key C2 (brighter = rings longer; thick = a beating pair)';
       if (chipsFor !== L.inst + '|' + state.name) {
         chipsFor = L.inst + '|' + state.name; chips.innerHTML = '';
