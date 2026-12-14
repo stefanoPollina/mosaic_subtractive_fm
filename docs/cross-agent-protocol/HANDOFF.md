@@ -7,7 +7,7 @@ Update this at the end of every session (see [README.md](README.md) §5). Newest
 | Trial / task | Claimed by | Since | Branch |
 |---|---|---|---|
 | Trial 61: drums & voicing (Elements): build done, sign-offs pending | Claude (cloud session) | 2026-12-14 | `trial-61-drums` (web) |
-| Trial 62: ORB preset corners | Claude (cloud session) | 2026-12-14 | `trial-62-orb-corners` (web) |
+| Trial 62: ORB preset corners: build done, sign-offs pending | Claude (cloud session) | 2026-12-14 | `trial-62-orb-corners` (web) |
 
 ## Pending sign-offs (run early in a fresh usage window: README §4)
 
@@ -65,9 +65,18 @@ Sources: `formula-lab/elements/` (`elements-dsp.js`, `elements-controller.js`, `
 - The plugin port.
 - Go-live, with the owner's OK.
 
-## Queue after trial 61
+## Trial 62: ORB preset corners (tag `PC`): build done
 
-1. **Trial 62: ORB preset corners.** Four presets in the corners, settings morphing. First example: four drum zones (centre heartbeat, wood body, rim slap, rattle & lacing).
+Built from trial 61 by `formula-lab/build_trial62.py`. It checks that stripping PC gives trial 61.
+- **PRESETS ON:** one engine's preset in each corner. Numbers glide by equal-power shares; everything else comes from the leading corner.
+- **Corner cards:** LOAD / CAPTURE / CLEAR.
+- **ORB ON is untouched**, so the plugin needs no C++ change.
+- **Example:** ORB — Shamanic Drum Zones.
+- **Tests:** `formula-lab/orb/tests/page62.py` and the trial 60 ORB test on trial 62 both pass.
+- **Pending sign-offs:** the states recapture (a new factory preset). Tier 1 doesn't apply: the worklet is untouched.
+
+## Queue
+
 2. **Trial 63: a modal membrane source in the Formula engine.**
    - It shares the Elements membrane core; z / SCAN is the strike radius.
    - Fixes from the review of the proposed `ModalMembrane` class:
