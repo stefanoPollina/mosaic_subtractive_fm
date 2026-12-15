@@ -12,7 +12,7 @@
      DEVOTIONAL BLOOM: no drum: a singing bowl, the tanpura and an overtone chant; a six-petal seed breathing over 16 bars. */
   ...(() => {
     const E = window.MosaicElements, J = (o) => JSON.parse(JSON.stringify(o));
-    const C_SHAPE = (n) => ({ seed: 23, flower: 24, metatron: 25, nestedvesica: 26, vesicachain: 27, rosette: 28, pinwheel: 29, goldenspiral: 30, goldenmandala: 31, whirlpool: 32, torus: 33, ribbon: 34, eye: 35 })[n];   // the SACRED shapes' numbers (trial 66)
+    const C_SHAPE = (n) => ({ seed: 23, flower: 24, metatron: 25, nestedvesica: 26, vesicachain: 27, rosette: 28, pinwheel: 29, goldenmandala: 30, whirlpool: 31, torus: 32, ribbon: 33 })[n];   // the SACRED shapes' numbers (trial 66)
     const notes = (m) => { const st = steps(); Object.keys(m).forEach((i) => Object.assign(st[+i], m[i])); return st; };
     const wt = (o) => Object.assign({ on: true, table: 'WT02', scan: 0.5, M1: 0, M2: 0, M3: 0, M4: 0, level: 0.5, attack: 0.3, decay: 0.6, sustain: 0.8, release: 1.2,
       cutoff: 9000, res: 0.8, unison: 1, detune: 12, octave: 0, follow: 'A', poly: 12, mode: 'blend', fmDepth: 0, selfFm: 0, fmRatio: 2 }, o);

@@ -19,7 +19,7 @@ with sync_playwright() as p:
     tab('ORB'); time.sleep(1)
     g = pg.evaluate("() => [...document.querySelectorAll('.orb-shape optgroup')].map((o) => [o.label, [...o.children].map((c) => c.textContent)])")
     names = [n for _, l in g for n in l]
-    ok(g[1][0] == 'SACRED' and len(g[1][1]) == 13 and not any(x in names for x in ['VOGEL SPIRAL (SUNFLOWER)', 'DOYLE SPIRAL', 'HYPERBOLIC SPIRAL', 'HELIX', 'NIELSEN SPIRAL', 'DOPPLER SPIRAL']),
+    ok(g[1][0] == 'SACRED' and len(g[1][1]) == 11 and not any(x in names for x in ['VOGEL SPIRAL (SUNFLOWER)', 'DOYLE SPIRAL', 'HYPERBOLIC SPIRAL', 'HELIX', 'NIELSEN SPIRAL', 'DOPPLER SPIRAL']),
        f'shape menu: SACRED {g[1][1]}, six spirals gone ({[x for x, _ in g]})')
     put = lambda o: pg.evaluate("(o) => window.__orbPut(o)", o)
     put({'shape': 23, 'orbit': True}); time.sleep(0.5)
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     ok(r == ['11', 'HELIX (retired)'], f'a patch with a retired spiral still shows it: {r}')
     # the point moves on each SACRED shape (ORB on)
     moved = []
-    for k in range(23, 36):
+    for k in range(23, 34):
         put({'on': True, 'shape': k, 'orbit': True, 'div': 6, 'size': 1}); time.sleep(0.25)
         xs = []
         for _ in range(6): xs.append(pg.evaluate("() => [window.MosaicORB.live.x, window.MosaicORB.live.y]")); time.sleep(0.12)

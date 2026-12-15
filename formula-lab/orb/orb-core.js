@@ -275,17 +275,18 @@
      NESTED VESICA: concentric 1.5 2.5 3.5 4.5; pairs centred ±1.5 above and below with radius 1 2 3 (each touches a concentric circle
      from inside). VESICA CHAIN: five circles through each other's centres. ROSETTE: the centre circle r held by circles of 2r centred r
      away on the diagonals. PINWHEEL: R, R/2, R/4 circles; each arm half an R/2 out to the rim, half an R/4 back, half an R/4 home.
-     GOLDEN SPIRAL: quarter circles on Fibonacci squares, out and back. GOLDEN MANDALA: arms of golden quarter arcs (×φ each) out to the
+     GOLDEN MANDALA: arms of golden quarter arcs (×φ each) out to the
      circle round them. WHIRLPOOL: golden log spirals (r = φ^(−2θ/π)) in from the rim. TWISTED TORUS: ellipses with one long radius,
      the short one easing in, each turned 1/28 of a half turn further (BLOOM: the hollow). RIBBON WAVE: 24 contour lines of a tapering
-     wave, all from one top point to one bottom point: down one, up the next (BLOOM: the width). */
-  const SACRED_NAMES = ['SEED OF LIFE', 'FLOWER OF LIFE', "METATRON'S CUBE", 'NESTED VESICA', 'VESICA CHAIN', 'ROSETTE', 'PINWHEEL', 'GOLDEN SPIRAL', 'GOLDEN MANDALA', 'WHIRLPOOL', 'TWISTED TORUS', 'RIBBON WAVE', 'CELESTIAL EYE'];
+     wave, all from one top point to one bottom point: down one, up the next (BLOOM: the width).
+     The CELESTIAL EYE is an emblem to look at, never a path: EMBLEMS.eye() gives its lines for the pad to draw. */
+  const SACRED_NAMES = ['SEED OF LIFE', 'FLOWER OF LIFE', "METATRON'S CUBE", 'NESTED VESICA', 'VESICA CHAIN', 'ROSETTE', 'PINWHEEL', 'GOLDEN MANDALA', 'WHIRLPOOL', 'TWISTED TORUS', 'RIBBON WAVE'];
   const SACRED0 = SHAPES.length, SACRED = SACRED_NAMES.map((_, i) => SACRED0 + i), RETIRED = [7, 8, 9, 11, 12, 13];
-  SHAPES.push('seed', 'flower', 'metatron', 'nestedvesica', 'vesicachain', 'rosette', 'pinwheel', 'goldenspiral', 'goldenmandala', 'whirlpool', 'torus', 'ribbon', 'eye');
+  SHAPES.push('seed', 'flower', 'metatron', 'nestedvesica', 'vesicachain', 'rosette', 'pinwheel', 'goldenmandala', 'whirlpool', 'torus', 'ribbon');
   SHAPE_NAMES.push(...SACRED_NAMES);
   GROUPS[1][1] = GROUPS[1][1].filter((k) => RETIRED.indexOf(k) < 0); GROUPS.splice(1, 0, ['SACRED', SACRED.slice()]);
   Object.assign(DEF, { bloom: 0.5, breathe: 0, petals: 0 });
-  const PET_DEF = [6, 0, 0, 0, 0, 4, 4, 0, 4, 5, 0, 0, 0], SC_N = 1024, PHI = (1 + Math.sqrt(5)) / 2;
+  const PET_DEF = [6, 0, 0, 0, 0, 4, 4, 4, 5, 0, 0], SC_N = 1024, PHI = (1 + Math.sqrt(5)) / 2;
   const sPt = (c, a) => [c.x + c.r * cos(a), c.y + c.r * sin(a)], sAng = (c, p) => Math.atan2(p[1] - c.y, p[0] - c.x);
   const sShort = (a0, a1) => { let d = a1 - a0; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return a0 + d; };
   function sArc(out, c, a0, a1, n) { n = n || Math.max(8, Math.ceil(Math.abs(a1 - a0) / TAU * 160)); for (let i = 1; i <= n; i++) out.push(sPt(c, a0 + (a1 - a0) * i / n)); }
@@ -331,22 +332,21 @@
     if (j === 5) { const C = [{ x: 0, y: 0, r: f }]; for (let k = 0; k < pet; k++) { const a = PI / pet + k * TAU / pet; C.push({ x: cos(a), y: sin(a), r: 1 + f }); } return circleTour(C); }
     if (j === 6) { const out = [[0, 0]], h = 0.3 + 0.4 * b, semi = (q0, q1, sg) => { const c = { x: (q0[0] + q1[0]) / 2, y: (q0[1] + q1[1]) / 2, r: Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 2 }, a0 = sAng(c, q0); sArc(out, c, a0, a0 + sg * PI, 90); };
       for (let k = 0; k < pet; k++) { const a = k * TAU / pet - HPI, u = [cos(a), sin(a)], m = [u[0] * h, u[1] * h]; semi([0, 0], u, -1); semi(u, m, -1); semi(m, [0, 0], 1); } return out; }
-    if (j === 7) { const arm = goldArm(8, 1); return arm.concat(arm.slice().reverse()); }
-    if (j === 8 || j === 9) {   // arms in from the circle round them, along the circle to the next
+    if (j === 7 || j === 8) {   // arms in from the circle round them, along the circle to the next
       let arm;
-      if (j === 8) arm = goldArm(14, 0.004);
+      if (j === 7) arm = goldArm(14, 0.004);
       else { const k = Math.log(PHI) / HPI, th1 = Math.log(1 / 0.02) / k; arm = []; for (let q = 0; q <= 240; q++) { const th = th1 * (1 - q / 240), r = Math.exp(-k * th); arm.push([r * cos(-th), r * sin(-th)]); } }
       const e = arm[arm.length - 1], sc = 1 / Math.hypot(e[0], e[1]), ea = Math.atan2(e[1], e[0]), out = [];
       for (let k = 0; k < pet; k++) { const t = k * TAU / pet - HPI - ea, ct = cos(t), st = sin(t), A = arm.map((q) => [sc * (q[0] * ct - q[1] * st), sc * (q[0] * st + q[1] * ct)]);
         out.push(...A.slice().reverse(), ...A); sArc(out, { x: 0, y: 0, r: 1 }, k * TAU / pet - HPI, (k + 1) * TAU / pet - HPI, 60); }
       return out; }
-    if (j === 10) {   // the twisted torus: 29 ellipses (yours), each from its long end, along the outer circle to the next
+    if (j === 9) {   // the twisted torus: 29 ellipses (yours), each from its long end, along the outer circle to the next
       const n = 28, a = 1, bmin = 0.9 - 0.84 * b, tilt = -PI / 5, out = [];
       for (let i = 0; i <= n; i++) { const t = i / n, bb = a - (a - bmin) * sin(t * HPI), rot = tilt + t * PI, cr = cos(rot), sr = sin(rot);
         if (i) sArc(out, { x: 0, y: 0, r: a }, tilt + (t - 1 / n) * PI, rot, 6);
         for (let q = 0; q <= 160; q++) { const u = TAU * q / 160, x = a * cos(u), y = bb * sin(u); out.push([x * cr - y * sr, x * sr + y * cr]); } }
       sArc(out, { x: 0, y: 0, r: a }, tilt + PI, tilt + TAU, 40); return out; }
-    if (j === 12) {   // the celestial eye (yours): the circle R with its 8 concave rays (out and back from the circle), the almond eye whose corners sit on
+    if (j === 'eye') {   // the celestial eye (yours): the circle R with its 8 concave rays (out and back from the circle), the almond eye whose corners sit on
       // the circle at (±R, 0), the iris (a hair inside the lids: the step across is under 2 % of R), the pupil filled by a spiral (one hop in to it)
       const R = 1, out = [], q2 = (p0, c, p1, n) => { for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]); } };
       const circ = { x: 0, y: 0, r: R }, h = 0.45 * R, ar = (R * R + h * h) / (2 * h), off = ar - h, sa = Math.asin(R / ar), iris = h * 0.96, pupil = iris * 0.46 * (0.4 + 1.2 * b);
@@ -376,19 +376,20 @@
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of pts) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, m = Math.max(x1 - x0, y1 - y0) / 2 || 1, n = pts.length, L = new Float64Array(n);
     for (let i = 1; i < n; i++) L[i] = L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    const N = j === 11 || j === 2 || j === 1 ? 4 * SC_N : SC_N, T = new Float64Array(3 * N), tot = L[n - 1] || 1; let k = 0;
+    const N = j === 10 || j === 2 || j === 1 ? 4 * SC_N : SC_N, T = new Float64Array(3 * N), tot = L[n - 1] || 1; let k = 0;
     for (let i = 0; i < N; i++) { const t = tot * i / N; while (k < n - 2 && L[k + 1] < t) k++; const sg = L[k + 1] - L[k], fr = sg > 1e-12 ? (t - L[k]) / sg : 0;
       T[3 * i] = (pts[k][0] + (pts[k + 1][0] - pts[k][0]) * fr - cx) / m; T[3 * i + 1] = (pts[k][1] + (pts[k + 1][1] - pts[k][1]) * fr - cy) / m; T[3 * i + 2] = 0; }
     return T;
   }
   const SCACHE = new Map();
   function sacredTable(j, b, pet) { const key = j + ':' + b + ':' + pet; let T = SCACHE.get(key); if (!T) { if (SCACHE.size > 300) SCACHE.clear(); T = sacredTable0(j, b, pet); SCACHE.set(key, T); } return T; }
+  const EMBLEMS = { eye: () => sacredPts('eye', 0.5, 0) };   // pictures, not paths
   Orbit.prototype.sacred = function (o, k, p, ph) {
     const j = k - SACRED0, b = Math.round(clamp((o.bloom === undefined ? 0.5 : o.bloom) + 0.5 * (o.breathe || 0) * sin(TAU * ph), 0, 1) * 50) / 50;
     const pet = PET_DEF[j] ? (o.petals >= 3 ? Math.round(o.petals) : PET_DEF[j]) : 0, T = sacredTable(j, b, pet);
     this.along(T, T.length / 3, p, true);
   };
 /*}F*/  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
-    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED/*}F*/ };
+    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*/ };
   if (typeof module !== 'undefined' && module.exports) module.exports = ORB; else root.MosaicORBCore = ORB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
