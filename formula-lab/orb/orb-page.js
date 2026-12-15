@@ -55,7 +55,13 @@
     onB.addEventListener('click', () => { O.engage(!S0().on, write); });
     widgets.push({ path: 'orb', paint: () => onB.classList.toggle('on', !!S0().on) });
     mr.append(onB);
-    const kn = el('div', 'orb-dials');
+/*F{*//*SL*/    // the ORB presets (every factory preset in the ORB category), straight from the ORB page
+    { const ps = el('select', 'slim orb-presets'); ps.title = 'ORB presets: load one (the whole patch: every engine, the ORB and the SEQ).';
+      const fillP = () => { ps.innerHTML = ''; const o0 = el('option', '', 'ORB PRESETS…'); o0.value = ''; ps.append(o0);
+        FACTORY.filter((p) => p.category === 'ORB').forEach((p) => { const o = el('option', '', p.name.replace(/^ORB — /, '')); o.value = p.name; ps.append(o); }); };
+      fillP(); ps.addEventListener('change', () => { const n = ps.value; ps.value = ''; if (n) loadPreset('factory:' + n); });
+      widgets.push({ path: 'orb', paint: () => { if (ps.options.length < 2) fillP(); } }); mr.append(ps); }
+/*}F*/    const kn = el('div', 'orb-dials');
     addKnob(kn, { path: 'orb.x', label: 'X', min: 0, max: 1, def: 0.5, format: (v) => Math.round((v - 0.5) * 200) + '%' });
     addKnob(kn, { path: 'orb.y', label: 'Y', min: 0, max: 1, def: 0.5, format: (v) => Math.round((0.5 - v) * 200) + '%' });
     addKnob(kn, { path: 'orb.focus', label: 'FOCUS', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.15 ? 'BLEND' : v > 0.85 ? 'SHARP' : Math.round(v * 100) + '%') });
@@ -118,9 +124,11 @@
     const or1 = row(); addSwitch(or1, { path: 'orb.orbit', label: 'ORBIT ON' });
     or1.append(lab('SHAPE'));
     const shSel = el('select', 'slim orb-shape'); C.GROUPS.forEach(([g, ks]) => { const og = el('optgroup', ''); og.label = g; ks.forEach((k) => { const o = el('option', '', C.SHAPE_NAMES[k]); o.value = k; og.append(o); }); shSel.append(og); });
-    shSel.title = 'The path: shapes, spirals (Archimedean, Fermat, Vogel, Doyle, hyperbolic, logarithmic, helix, Nielsen, Doppler, galactic), attractors (Lorenz, Rössler, Aizawa, Thomas, Chaos), the path you drew, or a wavetable seen in 3D.';
+    shSel.title = 'The path: shapes, spirals (Archimedean, Fermat, Vogel, Doyle, hyperbolic, logarithmic, helix, Nielsen, Doppler, galactic), attractors (Lorenz, Rössler, Aizawa, Thomas, Chaos), the path you drew, or a wavetable seen in 3D.';/*F{*//*SL*/
+    shSel.title = 'The path: shapes; SACRED (Seed of Life, Flower of Life, Metatron\'s Cube, Nested Vesica, Vesica Chain, Rosette, Pinwheel, Golden Spiral, Golden Mandala, Whirlpool, Twisted Torus, Ribbon Wave, Celestial Eye: BLOOM, BREATHE, PETALS); spirals (Archimedean, Fermat, logarithmic, galactic); attractors (Lorenz, Rössler, Aizawa, Thomas, Chaos); the path you drew, a wavetable, an oscillator.';/*}F*/
     shSel.addEventListener('change', () => { const k = +shSel.value, o = { shape: k, orbit: true }; if (k === C.WAVE && !S0().path.length) Object.assign(o, wavePath(S0().wt || firstTable())); put(o); });
-    or1.append(shSel); widgets.push({ path: 'orb.shape', paint: () => { shSel.value = String(S0().shape); } });
+    or1.append(shSel); widgets.push({ path: 'orb.shape', paint: () => { /*F{*//*SL*/const k0 = S0().shape; if (!shSel.querySelector('option[value="' + k0 + '"]')) { const o = el('option', '', C.SHAPE_NAMES[k0] + ' (retired)'); o.value = k0; shSel.append(o); }   // a patch with a retired spiral still shows (and plays) it
+/*}F*/shSel.value = String(S0().shape); } });
     const wtRow = row(); wtRow.append(lab('TABLE')); const wtSel = el('select', 'slim'); wtRow.append(wtSel); wtSel.title = 'The wavetable the path follows: its frames stacked into the pad, read across one after another.';
     const tables = () => { try { return window.MosaicWT.bank.json.tables; } catch (e) { return []; } };
     const firstTable = () => (tables()[0] || {}).id || '';
@@ -142,7 +150,15 @@
       .forEach(([k, l, mn, mx, d, f]) => addKnob(okn2, { path: 'orb.osc.' + k, label: l, min: mn, max: mx, def: d, format: f }));
     [...okn2.children].forEach((n, i) => { n.title = ['Y turns this many times for each turn of X (whole numbers close the picture; others drift).', 'FM: X pushes Y\'s phase (more = tangled loops).', 'Phase distortion: bends the wave\'s speed within each cycle.', 'Folds the wave back on itself.', 'Cross-mod: Y pushes X back.', 'A loop an octave down mixed in (two cycles to close).', 'Where Y starts against X (90° = a circle at ratio 1).'][i]; });
     oscBox.append(os1, okn2);
-    widgets.push({ path: 'orb', paint: () => { const s = S0(); oscBox.style.display = s.shape === C.OSC ? '' : 'none'; okn2.classList.toggle('linked', !!(s.osc && s.osc.link)); } });
+/*F{*//*SL*/
+    // SACRED: BLOOM (open / close the figure), BREATHE (BLOOM swinging once per loop), PETALS (the seed's circles, the whirlpool's and pinwheel's arms)
+    const sacBox = el('div', 'orb-dials orb-sacdials');
+    addKnob(sacBox, { path: 'orb.bloom', label: 'BLOOM', min: 0, max: 1, def: 0.5, format: (v) => Math.round(v * 100) + '%' });
+    addKnob(sacBox, { path: 'orb.breathe', label: 'BREATHE', min: 0, max: 1, def: 0, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
+    addKnob(sacBox, { path: 'orb.petals', label: 'PETALS', min: 0, max: 8, def: 0, step: 1, format: (v) => (Math.round(v) < 3 ? 'AUTO' : String(Math.round(v))) });
+    [...sacBox.children].forEach((n, i) => { n.title = ['50 % is the figure as drawn. Circles grow or shrink about their own centres (Seed, Flower, Metatron, the vesicas, Rosette); the pinwheel\'s curls, the torus\'s hollow, the ribbon\'s width and the eye\'s pupil open and close. (The golden spirals stay as they are.)', 'BLOOM swings by this much, once per loop: the figure breathes in and out.', 'The Seed\'s circles, the Rosette\'s, the Pinwheel\'s, the Golden Mandala\'s and the Whirlpool\'s arms (AUTO: 6, 4, 4, 4, 5).'][i]; });
+    widgets.push({ path: 'orb', paint: () => { if (!sacBox.parentNode && oscBox.parentNode) oscBox.after(sacBox); sacBox.style.display = C.SACRED && C.SACRED.indexOf(S0().shape) >= 0 ? '' : 'none'; } });
+/*}F*/    widgets.push({ path: 'orb', paint: () => { const s = S0(); oscBox.style.display = s.shape === C.OSC ? '' : 'none'; okn2.classList.toggle('linked', !!(s.osc && s.osc.link)); } });
     const mo = row(); mo.append(lab('MOTION')); addSegments(mo, { path: 'orb.motion', options: [[0, 'SMOOTH'], [1, 'SEQ STEPS']] });
     mo.lastElementChild.title = 'SMOOTH: along the curve. SEQ STEPS: on the curve once per step (STEP), gliding to the next (GLIDE), until the loop comes round again.';
     const or2 = row(); or2.append(lab('DIRECTION')); addSegments(or2, { path: 'orb.dir', options: [[0, 'FORWARD'], [1, 'REVERSE'], [2, 'PING-PONG']] });
