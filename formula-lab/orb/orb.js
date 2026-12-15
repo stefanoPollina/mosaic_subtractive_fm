@@ -51,7 +51,7 @@
     else if (window.__orbWriteKey) window.__orbWriteKey(key, m);
   }
 /*}F*/  const plugin = () => !!window.MosaicPlugin;
-  let S = C.sane({}), eng = null, bpm = 120, t0 = 0, timer = 0, wasOn = false, lastObj = null, offLeft = 0;
+  let S = C.sane({}), eng = null, bpm = 120, t0 = 0, timer = 0, wasOn = false, lastObj = null, offLeft = 0/*F{*//*OP*/, mixWas = false/*}F*/;
   const G = {};                 // engine key -> its gain (in the audio context it was made in)
   const R = new C.Orbit(), g = new Float64Array(4);
   // what the page draws: the point, each corner's share, the beat, and the path's recent trail
@@ -104,6 +104,9 @@
     // the trail: REPEATS loops of where the point has been (cleared when the path changes)
     live.trail.push(p[0], p[1]); const loopSec = 4 * C.DIVS[S.div] * 60 / bpm, cap = 2 * Math.min(6000, Math.ceil(S.repeats * loopSec / 0.015)); if (live.trail.length > cap) live.trail.splice(0, live.trail.length - cap);
 /*F{*//*PC*/    if (S.pc && S.pc.on) { C.gains(p[0], p[1], S.pc.slots.map(Boolean), pcG, S.focus); pcMorph(pcG); }
+/*}F*//*F{*//*OP*/    // trial 65: PRESETS on with the ORB mix off (a preset-corners patch after an ORB-on one): every engine back to full, as when ORB goes off
+    if (!S.on && ctx && !plugin()) { if (mixWas) { mixWas = false; offLeft = 40; } if (offLeft > 0) { offLeft--; for (const k in G) if (Math.abs(G[k].gain.value - 1) > 1e-4) { G[k].gain.cancelScheduledValues(t); G[k].gain.setTargetAtTime(1, t, 0.02); } } }
+    else if (S.on) mixWas = true;
 /*}F*/    if (!ctx || plugin()/*F{*//*PC*/ || !S.on/*}F*/) return;
     for (let k = 0; k < 4; k++) { const n = G[S.corners[k]]; if (n) n.gain.setTargetAtTime(g[k], t, 0.015); }
   }

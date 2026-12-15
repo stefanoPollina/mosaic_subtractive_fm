@@ -15,7 +15,9 @@
       Object.assign(s.fx, E.SPACES.lodge.fx);
       s.seq.bpm = 72; s.seq.length = 16; s.seq.division = 0.25; s.seq.target = 'both';
       s.seq.steps = steps({ 0: { on: true, note: 40, vel: 112 }, 2: { on: true, note: 40, vel: 72 }, 8: { on: true, note: 40, vel: 108 }, 10: { on: true, note: 40, vel: 70 }, 14: { on: true, note: 40, vel: 58 } });
-      s.orb = { on: false, x: 0.5, y: 0.5, orbit: true, shape: 4, div: 3, size: 0.9, focus: 0.45, glide: 0.4,
+/*F{*//*OP*/      { const m = { 0: { on: true, note: 40, vel: 112 }, 2: { on: true, note: 40, vel: 72 }, 8: { on: true, note: 40, vel: 108 }, 10: { on: true, note: 40, vel: 70 }, 14: { on: true, note: 40, vel: 58 } };   // trial 65: steps() ignores a map: fill the heartbeat in
+        Object.keys(m).forEach((i) => Object.assign(s.seq.steps[+i], m[i])); }
+/*}F*/      s.orb = { on: false, x: 0.5, y: 0.5, orbit: true, shape: 4, div: 3, size: 0.9, focus: 0.45, glide: 0.4,
         pc: { on: true, engine: 'e', slots: ZONES.map((z) => JSON.parse(JSON.stringify(z))), names: ['Centre heartbeat', 'Wood body', 'Rim slap', 'Rattles on the back'] } };
     })];
   })()
