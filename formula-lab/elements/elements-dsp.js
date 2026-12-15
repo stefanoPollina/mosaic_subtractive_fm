@@ -1287,6 +1287,156 @@
       if (p.droneLvl !== undefined && !isNaN(+p.droneLvl)) q.droneLvl = clamp(+p.droneLvl, 0, 1.5); else if (q.droneLvl == null) q.droneLvl = 0.7;
     };
   }
+/*}F*//*F{*//*RY*/
+  /* RHYTHMS (trial 63): the drum plays itself. Hold a key and a RHYTHM plays on that note, locked to the SEQ (its beat, through the same
+     clock as the breath phrases) or, with no SEQ playing, from the key. Every stroke lands somewhere on the head (the CENTRE, the MID ring,
+     the RIM) at its own loudness, and is placed to the millisecond: a stroke can sit a few ms late or early, a flam's grace note 25 ms
+     ahead, a ruff's three strokes inside one step; HUMAN drifts each stroke by up to +-12 ms and +-10 % (never the same twice, the same in
+     C++). ACCEL: the building wave (the tempo rises to x2 over 60 % of the time, holds, falls back to x0.67, and starts again). TIMER: after
+     that many minutes the session ends with the CALLBACK. CALLBACK (a counter, so the plugin sees it too): 3.8 s of a rolling burst,
+     faster and louder, alternating hands from the centre outwards; then the rhythm goes on (or, at the TIMER, stops).
+     The page parses the text (RECore.parseRhythm); the engine plays the arrays rPos (beats), rMs, rVel, rZone (-1: the POSITION knob), rKind
+     (0 open, 1 muted). The strike itself is the instrument's own (the same key re-strikes the skin that is still ringing). */
+  {
+    const RY_MAX = 64, R0 = RECore.prototype, on = R0.noteOn, off = R0.noteOff, ren = R0.render, sp = R0.setParams, pan = R0.panic;
+    // a rhythm running (or a CALLBACK) counts as sounding, so the worklet goes on rendering between its strokes
+    { const av = R0.activeVoices; R0.activeVoices = function () { const n = av.call(this); return n > 0 ? n : this.ryRun || this.ryCall ? 1 : 0; }; }
+    // strokes: [zone (0 centre .. 1 rim), kind]; DUM a deep open centre bass, DUB a little out, TA the warm mid ring, TI towards the rim,
+    // KA and TEK the crisp rim, M a centre stroke muted by the other hand
+    const STROKES = { DUM: [0.04, 0], DOUM: [0.04, 0], DUB: [0.35, 0], TA: [0.55, 0], TI: [0.75, 0], KA: [0.9, 0], TEK: [0.96, 0], M: [0.1, 1] };
+    RECore.RY_STROKES = Object.keys(STROKES);
+    function parseRhythm(text, mode, div) {
+      const out = { pos: [], ms: [], vel: [], zone: [], kind: [], cycle: 1, bad: [] };
+      const groups = String(text || '').split('|').map((g) => g.trim().split(/\s+/).filter(Boolean));
+      const push = (b, ms, vel, z, k) => { if (out.pos.length < RY_MAX) { out.pos.push(b); out.ms.push(ms); out.vel.push(vel); out.zone.push(z); out.kind.push(k); } };
+      const one = (tok, b, step) => {
+        if (tok === '.' || tok === '-') return;
+        const m = /^(\()?([A-Za-z]+)(\))?((?:[<>]\d+(?:\.\d+)?|[~*_!])*)$/.exec(tok); if (!m) { out.bad.push(tok); return; }
+        const name = m[2], S = STROKES[name.toUpperCase()]; if (!S) { out.bad.push(tok); return; }
+        let vel = m[1] ? 0.35 : name === name.toUpperCase() && name.length > 1 || name === 'M' ? 1 : 0.72, ms = 0, kind = S[1], flam = false, ruff = false;
+        const mods = m[4] || ''; let r; const re = /([<>])(\d+(?:\.\d+)?)|([~*_!])/g;
+        while ((r = re.exec(mods))) { if (r[1]) ms += (r[1] === '>' ? 1 : -1) * Math.min(80, +r[2]); else if (r[3] === '~') flam = true; else if (r[3] === '*') ruff = true; else if (r[3] === '_') kind = 1; else vel = Math.min(1.15, vel + 0.15); }
+        if (flam) push(b, ms - 25, vel * 0.45, Math.min(1, S[0] + 0.1), 0);
+        if (ruff) { push(b, ms, vel * 0.55, S[0], 0); push(b + step / 3, ms, vel * 0.7, S[0], 0); push(b + 2 * step / 3, ms, vel, S[0], kind); return; }
+        push(b, ms, vel, S[0], kind);
+      };
+      if (mode === 'steps') { const d = [1, 2, 3, 4, 6, 8].indexOf(+div) >= 0 ? +div : 2; let i = 0; for (const g of groups) for (const t of g) { one(t, i / d, 1 / d); i++; } out.cycle = Math.max(1, i) / d; }
+      else { groups.forEach((g, gi) => g.forEach((t, j) => one(t, gi + j / g.length, 1 / g.length))); out.cycle = Math.max(1, groups.length); }
+      out.cycle = Math.min(64, out.cycle);
+      return out;
+    }
+    RECore.parseRhythm = parseRhythm;
+    Object.assign(DEFAULT_PARAMS, { rhythm: 0, rHuman: 0.3, rAccel: 0, rTimer: 0, rCall: 0 });
+    // the RHYTHM library (text, BEATS or STEPS, steps per beat): what each is for is in the page's hover text
+    RECore.RHYTHMS = [
+      ['Journey Pulse', 'DUM DUM | DUM DUM', 'beats', 2],              // 8ths: 4 a second at 120 BPM, 4.5 at 135 (the journeying pulse)
+      ['Heartbeat', 'DUM dub>20 . .', 'beats', 4],                      // lub-dub on every beat: set the SEQ to a resting pulse (60-75)
+      ['Callback Ready Pulse', 'DUM dum dum dum', 'beats', 4],
+      ['Spirit Gallop', 'DUM . ka | DUM . ka', 'beats', 3],             // DUM - rest - ka, the drum as the horse
+      ['Gallop (long-short-short)', 'DUM ta ka | DUM ta ka', 'beats', 3],
+      ['Water Flow 6/8', 'DUM ta tek | dum ta tek', 'beats', 3],
+      ['Earth (centre & rim)', 'DUM ka | DUM ka', 'beats', 2],
+      ['Fire (steady centre)', 'DUM DUM DUM DUM', 'beats', 4],
+      ['Odd Meter 5/4', 'DUM | tek | tek | DUM | tek', 'beats', 1],
+      ['Odd Meter 7/8 (2+2+3)', 'DUM tek DUM tek DUM tek tek', 'steps', 2],
+      ['Syncopated Accents', 'dum dum | dum KA! | dum dum | KA! dum', 'beats', 2],
+      ['Call & Response', 'DUM DUM | . DUM | . . | . . | ka ka | . ka | . . | . .', 'beats', 2],
+      ['Ghosted Heartbeat', 'DUM~ (dub) dub>15 (ta)', 'beats', 4],
+      ['Muted Pulse', 'DUM M_ DUM M_', 'beats', 4]
+    ];
+    function hash(i, c, salt) { let u = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(c + 11, 0x85ebca6b) ^ salt) >>> 0; u = rngStep(rngStep(u)); return u / 4294967296; }
+    R0.setParams = function (p) {
+      const q = this.p, call0 = q.rCall; sp.call(this, p); p = p || {};
+      if (p.rhythm !== undefined) q.rhythm = p.rhythm ? 1 : 0;
+      q.rHuman = clamp(num(p.rHuman, q.rHuman), 0, 1); q.rAccel = clamp(num(p.rAccel, q.rAccel), 0, 60); q.rTimer = clamp(num(p.rTimer, q.rTimer), 0, 120);
+      if (p.rCall !== undefined) { q.rCall = num(p.rCall, 0); if (call0 !== undefined && q.rCall !== call0) this.ryCallback(false); }
+      if (p.rPos && p.rMs && p.rVel && p.rZone && p.rKind) {
+        if (!this.rPos) { this.rPos = new Float64Array(RY_MAX); this.rMs = new Float64Array(RY_MAX); this.rVel = new Float64Array(RY_MAX); this.rZone = new Float64Array(RY_MAX); this.rKind = new Int32Array(RY_MAX); }
+        let n = 0; for (let i = 0; i < RY_MAX && i < p.rPos.length; i++) {
+          this.rPos[n] = clamp(num(p.rPos[i], 0), 0, 64); this.rMs[n] = clamp(num(p.rMs[i], 0), -120, 120); this.rVel[n] = clamp(num(p.rVel[i], 0.72), 0, 1.2);
+          const z = num(p.rZone[i], -1); this.rZone[n] = z < 0 ? -1 : clamp(z, 0, 1); this.rKind[n] = Math.round(num(p.rKind[i], 0)) === 1 ? 1 : 0; n++;
+        }
+        this.rN = n; this.rCycle = clamp(num(p.rCycle, 1), 0.25, 64);
+      }
+    };
+    const plays = (core) => { const I = INSTRUMENTS[core.p.inst]; return core.p.rhythm && core.rN > 0 && I && !I.ba && I.core !== 'particles'; };
+    R0.noteOn = function (id, note, vel) {
+      if (!plays(this)) return on.call(this, id, note, vel);
+      if (!this.ryHeld) this.ryHeld = [];
+      const first = this.ryHeld.length === 0; this.ryHeld = this.ryHeld.filter((h) => h[0] !== id); this.ryHeld.push([id, note, clamp(num(vel, 100), 1, 127)]);
+      this.ryNote = note; this.ryKeyVel = clamp(num(vel, 100), 1, 127) / 127;
+      if (first) {
+        this.ryRun = true; this.ryT0 = this.t; this.ryQ = []; this.ryStopAfter = false;
+        // locked to the SEQ while it plays; otherwise the rhythm starts on the key
+        if (this.t - this.mSyncT > 2 * this.sr) { this.mBeat = 0; this.ryBeat = 0; } else this.ryBeat = this.mBeat;
+        this.ryNextCyc = Math.floor(this.ryBeat / this.rCycle); if (this.ryBeat - this.ryNextCyc * this.rCycle > 1e-9) this.ryNextCyc++;
+        this.ryDone = -1;
+      }
+    };
+    R0.noteOff = function (id) {
+      if (this.ryHeld && this.ryHeld.some((h) => h[0] === id)) {
+        this.ryHeld = this.ryHeld.filter((h) => h[0] !== id);
+        if (this.ryHeld.length) { const h = this.ryHeld[this.ryHeld.length - 1]; this.ryNote = h[1]; this.ryKeyVel = h[2] / 127; }
+        else if (!this.ryCall) this.ryRun = false;
+        return;
+      }
+      return off.call(this, id);
+    };
+    if (pan) R0.panic = function () { this.ryHeld = []; this.ryRun = false; this.ryCall = 0; return pan.apply(this, arguments); };
+    // the CALLBACK: a rolling burst for 3.8 s, 9 -> 18 strokes a second, softer to full, the hands alternating centre and mid ring
+    R0.ryCallback = function (stopAfter) {
+      if (this.ryNote === undefined) return;
+      this.ryCall = 1; this.ryCallT0 = this.t; this.ryCallNext = this.t; this.ryCallK = 0; this.ryStopAfter = !!stopAfter; this.ryRun = true;
+    };
+    // the tempo of the ACCEL wave at time u (0..1 of the wave): up to x2 over 60 %, held to 80 %, back down to x0.67
+    const accel = (u) => (u < 0.6 ? 0.67 * Math.pow(2 / 0.67, u / 0.6) : u < 0.8 ? 2 : 2 * Math.pow(0.67 / 2, (u - 0.8) / 0.2));
+    R0.ryRate = function () { const A = this.p.rAccel; if (!(A > 0)) return 1; const u = ((this.t - this.ryT0) / (A * 60 * this.sr)) % 1; return accel(u); };
+    // the strokes of the next cycle, as sample times (ms offsets and HUMAN included), in order
+    R0.ryFill = function () {
+      const P = this.p, inc = this.mInc * this.ryRate(), c = this.ryNextCyc++, hu = P.rHuman, base = c * this.rCycle;
+      for (let i = 0; i < this.rN; i++) {
+        const hm = hu * 12 * (hash(i, c, 0x51) * 2 - 1), hv = 1 + hu * 0.1 * (hash(i, c, 0x52) * 2 - 1), hz = hu * 0.05 * (hash(i, c, 0x53) * 2 - 1);
+        const s = this.t + (base + this.rPos[i] - this.ryBeat) / inc + (this.rMs[i] + hm) * this.sr / 1000;
+        this.ryQ.push([Math.round(s), this.rVel[i] * hv, this.rZone[i] < 0 ? -1 : clamp(this.rZone[i] + hz, 0, 1), this.rKind[i]]);
+      }
+      this.ryQ.sort((a, b) => a[0] - b[0]);
+    };
+    // one stroke: the instrument's own strike of the held note, at that place and loudness; a muted one is damped by the hand at once
+    R0.ryStrike = function (vel, zone, kind) {
+      const P = this.p, kp = P.position, ke = P.excite, kh = P.hold, kr = P.repeat;
+      if (zone >= 0) P.position = zone; P.excite = 'strike'; P.hold = 'none'; P.repeat = 0;   // the rhythm's own strokes: never a HOLD gesture or a repeat roll
+      on.call(this, 'ry', this.ryNote, clamp(Math.round(127 * clamp(vel * (0.35 + 0.65 * this.ryKeyVel), 0, 1)), 1, 127));
+      off.call(this, 'ry');
+      P.position = kp; P.excite = ke; P.hold = kh; P.repeat = kr;
+      if (kind === 1) for (const v of this.voices) if (v.active && v.id === 'ry') { v.chk = Math.round(0.04 * this.sr); v.chkG = Math.exp(Math.log(0.08) / v.chk); }
+    };
+    // render, cut at each stroke (to the sample)
+    R0.render = function (L, R, off2, n) {
+      if (!this.ryRun || !(this.rN > 0 || this.ryCall)) return ren.call(this, L, R, off2, n);
+      if (!this.ryCall && this.p.rTimer > 0 && this.t - this.ryT0 >= this.p.rTimer * 60 * this.sr) this.ryCallback(true);
+      let pos = 0;
+      while (pos < n) {
+        if (this.ryCall) {   // the CALLBACK's own strokes
+          const el = (this.t - this.ryCallT0) / this.sr;
+          if (el >= 3.8) { this.ryCall = 0; if (this.ryStopAfter || !this.ryHeld || !this.ryHeld.length) { this.ryRun = false; ren.call(this, L, R, off2 + pos, n - pos); return; }
+            this.ryQ = []; this.ryBeat = this.mBeat; this.ryNextCyc = Math.ceil(this.ryBeat / this.rCycle - 1e-9); continue; }
+          const k = this.ryCallNext - this.t;
+          if (k >= n - pos) { ren.call(this, L, R, off2 + pos, n - pos); return; }
+          if (k > 0) { ren.call(this, L, R, off2 + pos, k); pos += k; }
+          const u = el / 3.8, j = this.ryCallK++;
+          this.ryStrike(0.45 + 0.55 * u, j & 1 ? 0.5 : 0.12, 0);
+          this.ryCallNext = this.t + Math.max(16, Math.round(this.sr / (9 + 9 * u)));
+          continue;
+        }
+        if (this.rN > 0 && (!this.ryQ.length || this.ryQ[this.ryQ.length - 1][0] < this.t + (n - pos))) this.ryFill();
+        // follow the SEQ's beat while it plays (no ACCEL): the next cycles start where its beat says
+        const nx = this.ryQ.length ? this.ryQ[0][0] - this.t : n;
+        if (nx > 0) { const k = Math.min(nx, n - pos); ren.call(this, L, R, off2 + pos, k); pos += k; this.ryBeat += k * this.mInc * this.ryRate(); if (pos >= n) break; continue; }
+        const e = this.ryQ.shift(); this.ryStrike(e[1], e[2], e[3]);
+      }
+      if (!(this.p.rAccel > 0) && this.t - this.mSyncT < 2 * this.sr) this.ryBeat = this.mBeat;
+    };
+  }
 /*}F*/  /* ---------------- AudioWorklet ---------------- */
   if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
     class ResonantElements extends AudioWorkletProcessor {

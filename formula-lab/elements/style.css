@@ -135,4 +135,11 @@
 .re-drones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}.re-drones .re-row.re-stack{grid-template-columns:50px minmax(0,1fr)}.re-drones .segs button{font-size:9px;padding:0 2px}
 .page-elements .re-mouth.re-folded{flex-direction:row;align-items:center;gap:12px}.page-elements .re-mouth.re-folded>h3{flex:0 0 auto}
 .page-elements .segs.re-grid3{gap:2px}.page-elements .segs.re-grid3 button{height:18px}
+/*}F*//*F{*//*RY*/
+/* trial 63: the RHYTHM band (one line folded, the text below when on) */
+.page-elements .re-rhythm{flex-direction:column}.page-elements .re-rhythm.re-folded{flex-direction:row;align-items:center;gap:12px}
+.re-ryrow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.re-ryrest{display:flex;align-items:center;gap:6px 8px;flex:1 1 auto;flex-wrap:wrap}
+.re-rysel{min-width:180px}.re-rytext{width:100%;box-sizing:border-box;font-family:var(--mono,monospace);font-size:12px;padding:4px 8px;background:var(--re-well);color:var(--re-text);border:1px solid var(--line,#2a2c30);border-radius:5px}
+.re-callback{height:24px;padding:0 12px;border-radius:12px;border:1px solid var(--amber,#e2a84a);color:var(--amber,#e2a84a);background:transparent;font-size:10px;letter-spacing:.1em;cursor:pointer}.re-callback:active{background:var(--amber,#e2a84a);color:#111}
+.re-ryrest .re-hum{margin-left:auto}
 /*}F*/

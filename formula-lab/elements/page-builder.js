@@ -206,7 +206,51 @@
     };
     const setupPlay = playPanel(); setupPlay.classList.add('re-span');
     grid.append(setupPlay);
-/*F{*//*BM*/
+/*F{*//*RY*/
+    // ---- RHYTHM (trial 63, struck instruments): hold a key and the drum plays a rhythm, every stroke placed on the head and to the ms
+    {
+      const RC = window.ResonantElementsDSP && window.ResonantElementsDSP.RECore;
+      const [ry] = panel('re-rhythm re-span', 'RHYTHM', 'Hold a key: the drum plays the rhythm on that note, locked to the SEQ while it plays (from the key when it does not). Each stroke lands on its own place on the head.');
+      const r1 = row('re-ryrow');
+      addSwitch(r1, { path: 'elementsLab.rhythm', label: 'RHYTHM' }); tip(r1.lastElementChild, 'On: a held key plays the rhythm.');
+      const rSel = el('select', 're-rysel'); r1.append(rSel);
+      const TIPS = { 'Journey Pulse': 'The monotonous journeying beat: even strokes, 4 a second at 120 BPM (4.5 at 135). For deep trance and guided journeys, 15-30 minutes.',
+        'Heartbeat': 'Lub-dub: a deep centre stroke, then a softer one further out, on every beat. Set the SEQ to a resting pulse (60-75 BPM) for grounding and calm.',
+        'Spirit Gallop': 'DUM - rest - ka in triplets: the drum as the horse that carries the journey.', 'Gallop (long-short-short)': 'DUM-ta-ka, the hooves: forward drive.',
+        'Water Flow 6/8': 'Rolling threes from the centre outwards: smooth and swaying, for sound baths.', 'Earth (centre & rim)': 'Alternating centre and rim: stability.',
+        'Fire (steady centre)': 'A forceful even centre beat: transformation and energy.', 'Odd Meter 5/4': '1-2-3, 1-2: slightly off balance, quiets a busy mind.',
+        'Odd Meter 7/8 (2+2+3)': '2 + 2 + 3: asymmetric, meditative.', 'Syncopated Accents': 'A steady pulse with sudden off-beat rim accents: shifts stagnant energy.',
+        'Call & Response': 'Two bars called at the centre, two answered at the rim.', 'Ghosted Heartbeat': 'The heartbeat with a flam and ghost notes between.', 'Muted Pulse': 'Open and hand-muted centre strokes.',
+        'Callback Ready Pulse': 'A steady pulse to play the CALLBACK from.' };
+      (RC ? RC.RHYTHMS : []).forEach(([n]) => { const o = el('option', '', n); o.value = n; o.title = TIPS[n] || ''; rSel.append(o); });
+      { const o = el('option', '', 'Custom'); o.value = 'Custom'; rSel.append(o); }
+      rSel.addEventListener('change', () => { const f = RC && RC.RHYTHMS.find((x) => x[0] === rSel.value); if (f) put({ rhythm: true, rName: f[0], rText: f[1], rMode: f[2], rDiv: f[3] }); });
+      const rest = el('div', 're-ryrest');
+      rest.append(lab('GRID')); tip(segs(rest, 'elementsLab.rMode', [['beats', 'BEATS'], ['steps', 'STEPS']]), 'BEATS: each | group fills one beat (2 strokes = 8ths, 3 = triplets, 4 = 16ths). STEPS: every stroke is one STEP.');
+      rest.append(lab('STEP')); tip(segs(rest, 'elementsLab.rDiv', [[1, '1/4'], [2, '1/8'], [3, '1/8T'], [4, '1/16'], [6, '1/16T'], [8, '1/32']]), 'STEPS: how long a step is.');
+      rest.append(lab('ACCEL')); const acc = el('select', 'slim'); [[0, 'OFF'], [2, '2 MIN'], [5, '5 MIN'], [10, '10 MIN'], [20, '20 MIN']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; acc.append(o); });
+      acc.title = 'The building wave: the tempo rises to double over 60 % of this time, holds, falls back to two thirds, and starts again (80 -> 240 BPM at 120).'; acc.addEventListener('change', () => put({ rAccel: +acc.value })); rest.append(acc);
+      rest.append(lab('TIMER')); const tim = el('select', 'slim'); [[0, 'OFF'], [5, '5 MIN'], [10, '10 MIN'], [15, '15 MIN'], [20, '20 MIN'], [30, '30 MIN']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; tim.append(o); });
+      tim.title = 'A session: after this long the CALLBACK plays and the rhythm stops.'; tim.addEventListener('change', () => put({ rTimer: +tim.value })); rest.append(tim);
+      const cbk = el('button', 're-callback', 'CALLBACK'); cbk.type = 'button'; cbk.title = 'The callback: 3.8 s of a rolling burst, faster and louder, to call the journey back. The rhythm goes on after it (at the TIMER it stops).';
+      cbk.addEventListener('click', () => put({ rCall: (+L0().rCall || 0) + 1 })); rest.append(cbk);
+      const hb = el('div', 're-hum'); rest.append(hb);
+      { const n = addKnob(hb, { path: 'elementsLab.rHuman', label: 'HUMAN', min: 0, max: 1, def: 0.3, format: (v) => '±' + Math.round(v * 12) + ' ms' }); if (n) n.title = 'Each stroke up to this many ms early or late, and a little louder or softer, never the same twice: a long pulse stays alive.'; }
+      r1.append(rest);
+      const rIn = el('input', 're-rytext'); rIn.type = 'text'; rIn.spellcheck = false; rIn.setAttribute('aria-label', 'Rhythm');
+      rIn.title = 'Strokes: DUM (centre bass) DUB (a little out) TA (mid ring) TI KA TEK (towards the rim) M (muted). CAPITALS accent, lower case softer, (ghost). '
+        + 'After a stroke: >15 = 15 ms late, <10 = 10 ms early, ~ flam (a grace note 25 ms ahead), * ruff (three strokes in the step), _ hand-muted, ! extra accent. . or - = rest. | = the next beat (BEATS).';
+      let rT = 0; const commit = () => { clearTimeout(rT); if (rIn.value !== L0().rText) put({ rText: rIn.value, rName: 'Custom', rhythm: true }); };
+      rIn.addEventListener('input', () => { clearTimeout(rT); rT = setTimeout(commit, 450); }); rIn.addEventListener('change', commit); rIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') commit(); });
+      ry.append(r1, rIn); grid.insertBefore(ry, setupPlay);
+      widgets.push({ path: 'elementsLab', paint: () => {
+        const L = L0(), I = E.INSTRUMENTS[L.inst] || {}, struck = !E.isBreath(L.inst) && I.core !== 'particles', onR = !!L.rhythm;
+        ry.style.display = struck ? '' : 'none'; rest.style.display = onR ? '' : 'none'; rIn.style.display = onR ? '' : 'none'; ry.classList.toggle('re-folded', !onR);
+        rSel.value = RC && RC.RHYTHMS.some((x) => x[0] === L.rName) ? L.rName : 'Custom'; acc.value = String(+L.rAccel || 0); tim.value = String(+L.rTimer || 0);
+        if (document.activeElement !== rIn) rIn.value = L.rText || '';
+      } });
+    }
+/*}F*//*F{*//*BM*/
     // ---- PHRASE (every breath instrument): Didj-Speak. Type it, pick one, or edit it on the grid; the mChips show what it reads
     const [mth, mthH] = panel('re-mouth re-span', 'PHRASE', 'Articulate the breath like drum bols, at the SEQ tempo (locked to the SEQ while it plays; from the note when it does not).');
     const mr0 = row('re-mouthrow');

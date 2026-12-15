@@ -27,6 +27,12 @@
     // pulse); a thin deer hide, a tighter tail so fast hits stay clear, hoof rattles on the back; accents land nearer the rim.
     P('Shamanic Drum — Meditative Pulse', { inst: 'framedrum', excite: 'strike', mallet: 'felt', force: 0.6, size: 0.8, material: 0.35, decay: 0.72, position: 0.22, hide: 0.6, heat: 0.58, back: 'brace' }, 'lodge'),
     P('Shamanic Drum — Journeying', { inst: 'framedrum', excite: 'strike', mallet: 'felt', hold: 'roll', holdT: 0.15, rate: 0.2, force: 0.7, size: 0.65, material: 0.4, decay: 0.38, position: 0.4, hide: 0, heat: 0.65, back: 'rattle' }, 'sweat'),
+/*}F*//*F{*//*RY*/
+    // trial 63: the drum's own rhythms
+    P('Shamanic Drum — Journey Pulse (rhythm)', { inst: 'framedrum', excite: 'strike', mallet: 'felt', force: 0.66, size: 0.72, material: 0.4, decay: 0.42, position: 0.25, hide: 0.6, heat: 0.6, rhythm: true, rName: 'Journey Pulse', rText: 'DUM DUM | DUM DUM', rMode: 'beats', rDiv: 2, rHuman: 0.35, rTimer: 15 }, 'lodge'),
+    P('Shamanic Drum — Heartbeat (rhythm)', { inst: 'framedrum', excite: 'strike', mallet: 'felt', force: 0.62, size: 0.8, material: 0.36, decay: 0.7, position: 0.2, hide: 0.8, heat: 0.55, low: 'sub', lowAmt: 0.3, rhythm: true, rName: 'Heartbeat', rText: 'DUM dub>20 . .', rMode: 'beats', rDiv: 4, rHuman: 0.25 }, 'sweat'),
+    P('Shamanic Drum — Spirit Gallop (rhythm)', { inst: 'framedrum', excite: 'strike', mallet: 'felt', force: 0.7, size: 0.65, material: 0.42, decay: 0.45, position: 0.4, hide: 0.2, heat: 0.62, back: 'rattle', rhythm: true, rName: 'Spirit Gallop', rText: 'DUM . ka | DUM . ka', rMode: 'beats', rDiv: 3, rHuman: 0.3 }, 'open'),
+    P('Shamanic Drum — Water Flow 6/8 (rhythm)', { inst: 'framedrum', excite: 'strike', mallet: 'felt', force: 0.58, size: 0.7, material: 0.4, decay: 0.6, position: 0.35, hide: 0.4, rhythm: true, rName: 'Water Flow 6/8', rText: 'DUM ta tek | dum ta tek', rMode: 'beats', rDiv: 3, rHuman: 0.3 }, 'temple'),
 /*}F*/    P('Ocean Drum — Single Wave', { inst: 'oceandrum', excite: 'strike', force: 0.55, size: 0.55, material: 0.5, decay: 0.5 }, 'open'),
     P('Ocean Drum — Tide', { inst: 'oceandrum', excite: 'breathe', force: 0.6, size: 0.65, material: 0.5, decay: 0.55 }, 'open'),
     P('Rainstick — Turn', { inst: 'rainstick', excite: 'strike', force: 0.5, size: 0.55, material: 0.5, decay: 0.5 }, 'room'),

@@ -134,7 +134,10 @@
   const BP_DEF_TEXT = PHRASES[0].text;
   Object.assign(DEF, { mouth: false, mName: 'Didj-Speak Groove', mText: BP_DEF_TEXT, mMode: 'beats', mDiv: 3, human: 0.4 });
 /*}F*//*F{*//*DV*/
-  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5, drone1: 'tonic', drone2: 'fifth', droneLvl: 0.7 });   // + ENHANCE, ROOM reshape: neutral
+  Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5, drone1: 'tonic', drone2: 'fifth', droneLvl: 0.7 });/*F{*//*RY*/
+  // RHYTHMS (trial 63): the drum plays a rhythm on a held key (the engine reads rPos .. rKind; the page keeps the text)
+  Object.assign(DEF, { rhythm: false, rName: 'Journey Pulse', rText: 'DUM DUM | DUM DUM', rMode: 'beats', rDiv: 2, rHuman: 0.3, rAccel: 0, rTimer: 0, rCall: 0 });
+/*}F*/   // + ENHANCE, ROOM reshape: neutral
   /* ROOM: each SPACE is the room's own preset (its reverb and its early echo); REVERB, DECAY, ECHO and TONE reshape it from there (x1 in the middle).
      ECHO is the room's feedback echo: more of it also draws the reverb out a little, so the tail follows the echo's style. */
   const RS_KEYS = ['rsWet', 'rsSize', 'rsEcho', 'rsTone'];
@@ -165,7 +168,11 @@
     { const r = DSP.RECore.parsePhrase(q.mText, q.mMode, q.mDiv); Object.assign(q, { mPos: r.pos, mDur: r.dur, mCode: r.code, mVel: r.vel, mGl: r.gl, mVox: r.vox, mBend: r.bend, mCycle: r.cycle }); }
 /*}F*//*F{*//*DV*/
     d('heat', 0.5, 0, 1); d('wet', 0.5, 0, 1); d('hide', 0.4, 0, 1); q.fur = !!q.fur; if (DSP.RECore.BACKS.indexOf(q.back) < 0) q.back = 'none';
-    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); ['drone1', 'drone2'].forEach((k, i) => { if (DSP.RECore.DRONES.indexOf(q[k]) < 0) q[k] = i ? 'fifth' : 'tonic'; }); d('droneLvl', 0.7, 0, 1.5); if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
+    RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); ['drone1', 'drone2'].forEach((k, i) => { if (DSP.RECore.DRONES.indexOf(q[k]) < 0) q[k] = i ? 'fifth' : 'tonic'; }); d('droneLvl', 0.7, 0, 1.5);/*F{*//*RY*/
+    q.rhythm = !!q.rhythm; if (typeof q.rText !== 'string') q.rText = DEF.rText; q.rText = q.rText.slice(0, 600); if (q.rMode !== 'steps') q.rMode = 'beats';
+    q.rDiv = [1, 2, 3, 4, 6, 8].indexOf(+q.rDiv) >= 0 ? +q.rDiv : 2; if (typeof q.rName !== 'string') q.rName = 'Custom'; d('rHuman', 0.3, 0, 1); d('rAccel', 0, 0, 60); d('rTimer', 0, 0, 120); q.rCall = +q.rCall || 0;
+    { const r = DSP.RECore.parseRhythm(q.rText, q.rMode, q.rDiv); Object.assign(q, { rPos: r.pos, rMs: r.ms, rVel: r.vel, rZone: r.zone, rKind: r.kind, rCycle: r.cycle }); }
+/*}F*/ if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
 /*}F*/    q.octave = clamp(Math.round(+q.octave || 0), -3, 2);
     q.level = clamp(+q.level || 0, 0, 1.5); q.voices = clamp(Math.round(+q.voices || 6), 1, 8);
     if (DSP.HOLDS.indexOf(q.hold) < 0) q.hold = 'auto'; q.repeat = q.repeat !== false;
@@ -184,7 +191,9 @@
   PKEYS.push('mouth', 'human', 'bpm', 'mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle');
 /*}F*//*F{*//*DV*/
   PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail', 'drone1', 'drone2', 'droneLvl');
-/*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
+/*F{*//*RY*/
+  PKEYS.push('rhythm', 'rHuman', 'rAccel', 'rTimer', 'rCall', 'rPos', 'rMs', 'rVel', 'rZone', 'rKind', 'rCycle');
+/*}F*//*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };
   const press = () => Math.max(live.wheel, live.touch/*F{*//*BA*/, live.breath || 0/*}F*/);
@@ -257,7 +266,7 @@
     PHRASES, parsePhrase: DSP.RECore.parsePhrase, BP: DSP.RECore.BP,
     // every SEQ step (the hooks see its gate): at a downbeat, the engine learns which beat it is, at that sample
     seqStep(engine, time) {
-      if (!S.on || !S.mouth || !node || time === undefined) return;
+      if (!S.on || !S.mouth/*F{*//*RY*/ && !S.rhythm/*}F*/ || !node || time === undefined) return;
       const a = engine.l8anchor; if (!(a > 0)) return;
       const beat = (time - a) * (S.bpm || 120) / 60, r = Math.round(beat);
       if (r >= 0 && Math.abs(beat - r) < 0.02) { post({ type: 'sync', beat: r, time }); E.syncAt = performance.now(); E.syncBeat = r; E.syncTime = time; }
@@ -290,6 +299,7 @@
         if (lab.gesture !== undefined && g !== S.gesture && DSP.EXCITES[g] && lab.excite === S.excite) lab.excite = DSP.EXCITES[g];
         Object.assign(S, sane(lab)); lab.gesture = S.gesture;
 /*F{*//*BM*/        if (lab.mText !== undefined || lab.mouth) ['mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle'].forEach((k) => { lab[k] = S[k]; });   // the read phrase travels with the patch (the plugin plays it)
+/*}F*//*F{*//*RY*/        if (lab.rText !== undefined || lab.rhythm) ['rPos', 'rMs', 'rVel', 'rZone', 'rKind', 'rCycle'].forEach((k) => { lab[k] = S[k]; });   // the read rhythm travels with the patch (the plugin plays it)
 /*}F*/        if (fresh) presetOn = S.on;
       } else if (fresh && presetOn) { S.on = false; presetOn = false; }
       else if (fresh && S.on) st.elementsLab = clone(S);   // on by hand, kept: this patch (and a project or preset saved from it) carries it

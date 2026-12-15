@@ -17,7 +17,7 @@
      An empty corner sits out (its share goes to the others). state.orb.pc = { on, engine, slots: [4 settings or null], names: [4] }. */
   const PC_KEYS = { m: 'layers', w: 'wtLab', f: 'formulaLab', e: 'elementsLab' };
   // never morphed (they stay as the engine is now): routing, on / mode, counters, phrase data
-  const PC_KEEP = new Set(['on', 'mode', 'bus', 'follow', 'voices', 'choke', 'sceneN', 'gesture', 'audition', 'mix', 'dry', 'volume']);
+  const PC_KEEP = new Set(['on', 'mode', 'bus', 'follow', 'voices', 'choke', 'sceneN', 'gesture', 'audition', 'mix', 'dry', 'volume'/*F{*//*RY*/, 'rPos', 'rMs', 'rVel', 'rZone', 'rKind', 'rCycle'/*}F*/]);
   const PC_INT = new Set(['octave', 'semi', 'tonic', 'unison', 'polyphony', 'cycle', 'root', 'f', 'id', 'target']);
   { const s0 = C.sane; C.sane = (o) => { const s = s0(o); const p = (o && o.pc) || {};
       const sl = Array.isArray(p.slots) ? p.slots : [], nm = Array.isArray(p.names) ? p.names : [];
@@ -46,7 +46,7 @@
     pcLast = now; for (let k = 0; k < 4; k++) pcW[k] = w[k];
     const key = PC_KEYS[P.engine], m = pcMix(slots.map((x) => x || undefined), w, lead, '');
     if (!m) return;
-    if (P.engine === 'e') { const E = window.MosaicElements; if (!E || !E.bridge) return; const cur = E.S; E.bridge.write(Object.assign(m, { on: cur.on, mode: cur.mode, bus: cur.bus, follow: cur.follow, voices: cur.voices, choke: cur.choke })); }
+    if (P.engine === 'e') { const E = window.MosaicElements; if (!E || !E.bridge) return; const cur = E.S; E.bridge.write(Object.assign(m, { on: cur.on, mode: cur.mode, bus: cur.bus, follow: cur.follow, voices: cur.voices, choke: cur.choke/*F{*//*RY*/, rCall: cur.rCall/*}F*/ })); }
     else if (window.__orbWriteKey) window.__orbWriteKey(key, m);
   }
 /*}F*/  const plugin = () => !!window.MosaicPlugin;
