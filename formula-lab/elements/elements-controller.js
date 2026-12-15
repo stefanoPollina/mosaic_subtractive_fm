@@ -136,7 +136,7 @@
 /*}F*//*F{*//*DV*/
   Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5, drone1: 'tonic', drone2: 'fifth', droneLvl: 0.7 });/*F{*//*RY*/
   // RHYTHMS (trial 63): the drum plays a rhythm on a held key (the engine reads rPos .. rKind; the page keeps the text)
-  Object.assign(DEF, { rhythm: false, rName: 'Journey Pulse', rText: 'DUM DUM | DUM DUM', rMode: 'beats', rDiv: 2, rHuman: 0.3, rAccel: 0, rTimer: 0, rCall: 0, rSel: 0 });/*F{*//*GS*/ Object.assign(DEF, { rGhost: 0, rGhLvl: 0.25, rGhFeel: 0, rGhDiv: 4 });/*}F*/
+  Object.assign(DEF, { rhythm: false, rName: 'Journey Pulse', rText: 'DUM DUM | DUM DUM', rMode: 'beats', rDiv: 2, rHuman: 0.3, rAccel: 0, rTimer: 0, rCall: 0, rSel: 0 });/*F{*//*GS*/ Object.assign(DEF, { rGhost: 0, rGhLvl: 0.25, rGhFeel: 0, rGhDiv: 4 });/*}F*//*F{*//*Q9*/ Object.assign(DEF, { rSeq: false, rNote: 40, rLowC: false });/*}F*/
 /*}F*/   // + ENHANCE, ROOM reshape: neutral
   /* ROOM: each SPACE is the room's own preset (its reverb and its early echo); REVERB, DECAY, ECHO and TONE reshape it from there (x1 in the middle).
      ECHO is the room's feedback echo: more of it also draws the reverb out a little, so the tail follows the echo's style. */
@@ -171,7 +171,8 @@
     RS_KEYS.forEach((k) => d(k, 0.5, 0, 1)); ['drone1', 'drone2'].forEach((k, i) => { if (DSP.RECore.DRONES.indexOf(q[k]) < 0) q[k] = i ? 'fifth' : 'tonic'; }); d('droneLvl', 0.7, 0, 1.5);/*F{*//*RY*/
     q.rhythm = !!q.rhythm; if (typeof q.rText !== 'string') q.rText = DEF.rText; q.rText = q.rText.slice(0, 600); if (q.rMode !== 'steps') q.rMode = 'beats';
     q.rDiv = [1, 2, 3, 4, 6, 8].indexOf(+q.rDiv) >= 0 ? +q.rDiv : 2; if (typeof q.rName !== 'string') q.rName = 'Custom'; d('rHuman', 0.3, 0, 1); d('rAccel', 0, 0, 60); d('rTimer', 0, 0, 120); q.rCall = +q.rCall || 0;
-/*F{*//*GS*/    d('rGhost', 0, 0, 1); d('rGhLvl', 0.25, 0, 1); d('rGhFeel', 0, -40, 40); q.rGhDiv = [2, 3, 4, 6, 8].indexOf(+q.rGhDiv) >= 0 ? +q.rGhDiv : 4;
+/*F{*//*Q9*/    q.rSeq = !!q.rSeq; q.rLowC = !!q.rLowC; q.rNote = clamp(Math.round(+q.rNote || 40), 12, 96);
+/*}F*//*F{*//*GS*/    d('rGhost', 0, 0, 1); d('rGhLvl', 0.25, 0, 1); d('rGhFeel', 0, -40, 40); q.rGhDiv = [2, 3, 4, 6, 8].indexOf(+q.rGhDiv) >= 0 ? +q.rGhDiv : 4;
 /*}F*/    { const r = DSP.RECore.parseRhythm(q.rText, q.rMode, q.rDiv); Object.assign(q, { rPos: r.pos, rMs: r.ms, rVel: r.vel, rZone: r.zone, rKind: r.kind, rCycle: r.cycle }); }
 /*}F*/ if (DSP.RECore.LOWS.indexOf(q.low) < 0) q.low = 'off'; d('lowAmt', 0.5, 0, 1); d('skin', 0.5, 0, 1); d('presence', 0.5, 0, 1); d('warmth', 0, 0, 1); d('tail', 0.5, 0, 1);
 /*}F*//*F{*//*EQ*/    { const e = {}; if (q.enh && typeof q.enh === 'object') Object.keys(q.enh).forEach((i) => { const x = q.enh[i]; if (!INST[i] || !x || typeof x !== 'object') return; const c = (k, lo, hi, d0) => clamp(Number.isFinite(+x[k]) ? +x[k] : d0, lo, hi);
@@ -196,7 +197,7 @@
 /*}F*//*F{*//*DV*/
   PKEYS.push('heat', 'wet', 'hide', 'fur', 'back', 'low', 'lowAmt', 'skin', 'presence', 'warmth', 'tail', 'drone1', 'drone2', 'droneLvl');
 /*F{*//*RY*/
-  PKEYS.push('rhythm', 'rHuman', 'rAccel', 'rTimer', 'rCall', 'rPos', 'rMs', 'rVel', 'rZone', 'rKind', 'rCycle');/*F{*//*GS*/ PKEYS.push('rGhost', 'rGhLvl', 'rGhFeel', 'rGhDiv');/*}F*/
+  PKEYS.push('rhythm', 'rHuman', 'rAccel', 'rTimer', 'rCall', 'rPos', 'rMs', 'rVel', 'rZone', 'rKind', 'rCycle');/*F{*//*GS*/ PKEYS.push('rGhost', 'rGhLvl', 'rGhFeel', 'rGhDiv');/*}F*//*F{*//*Q9*/ PKEYS.push('rSeq', 'rNote', 'rLowC');/*}F*/
 /*}F*//*}F*/  const params = () => { const p = {}; PKEYS.forEach((k) => { p[k] = S[k]; }); p.repeat = S.repeat ? 1 : 0; return p; };
   // what the player is doing now (the page's PLAYING strip): pressure (mod wheel / aftertouch), bend, the last key's velocity and when it went down
   const live = { wheel: 0, touch: 0, bend: 0, vel: 0, down: 0, note: -1 };

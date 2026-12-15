@@ -1572,6 +1572,30 @@
       this.eqBusy = busy;
     };
   }
+/*}F*//*F{*//*Q9*/
+  /* RUN WITH SEQ (trial 69): the RHYTHM plays whenever the SEQ plays, on the drum's own NOTE, with no key held (the keys and the SEQ's notes
+     leave the drum alone: they are another part's). KICK ON CENTRE: LOW's 808 / KICK / SUB only under the strokes near the centre (DUM, DOUM),
+     so a whole kit can come off one drum: the kick under the DUM, not under the hats and claps. */
+  {
+    const R0 = RECore.prototype, sp = R0.setParams, on = R0.noteOn, off = R0.noteOff, ren = R0.render, av = R0.activeVoices, strike = R0.ryStrike;
+    Object.assign(DEFAULT_PARAMS, { rSeq: 0, rNote: 40, rLowC: 0 });
+    R0.setParams = function (p) { sp.call(this, p); const q = this.p; p = p || {}; if (p.rSeq !== undefined) q.rSeq = p.rSeq ? 1 : 0; if (p.rLowC !== undefined) q.rLowC = p.rLowC ? 1 : 0; q.rNote = clamp(Math.round(num(p.rNote, q.rNote)), 12, 96); };
+    const seqRun = (c) => c.p.rSeq && c.p.rhythm && c.rN > 0;
+    const synced = (c) => c.t - c.mSyncT < 1.25 * c.sr;
+    R0.noteOn = function (id, note, vel) { if (seqRun(this) && id !== 'seq' && !INSTRUMENTS[this.p.inst].ba) return; return on.call(this, id, note, vel); };
+    R0.noteOff = function (id) { if (seqRun(this) && id !== 'seq' && !INSTRUMENTS[this.p.inst].ba) return; return off.call(this, id); };
+    R0.activeVoices = function () { const n = av.call(this); return n > 0 ? n : seqRun(this) && synced(this) ? 1 : 0; };
+    R0.render = function (L, R, o, n) {
+      const held = this.ryHeld && this.ryHeld.some((h) => h[0] === 'seq');
+      if (seqRun(this) && synced(this)) { if (!held) on.call(this, 'seq', this.p.rNote, 100); else if (this.ryNote !== this.p.rNote) this.ryNote = this.p.rNote; }
+      else if (held) off.call(this, 'seq');
+      return ren.call(this, L, R, o, n);
+    };
+    R0.ryStrike = function (vel, zone, kind) {
+      if (!this.p.rLowC || zone < 0 || zone <= 0.2) return strike.call(this, vel, zone, kind);
+      const la = this.p.lowAmt; this.p.lowAmt = 0; try { return strike.call(this, vel, zone, kind); } finally { this.p.lowAmt = la; }
+    };
+  }
 /*}F*/  /* ---------------- AudioWorklet ---------------- */
   if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
     class ResonantElements extends AudioWorkletProcessor {

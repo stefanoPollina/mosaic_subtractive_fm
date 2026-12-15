@@ -236,7 +236,12 @@
       cbk.addEventListener('click', () => put({ rCall: (+L0().rCall || 0) + 1 })); rest.append(cbk);
       const hb = el('div', 're-hum'); rest.append(hb);
       { const n = addKnob(hb, { path: 'elementsLab.rHuman', label: 'HUMAN', min: 0, max: 1, def: 0.3, format: (v) => '±' + Math.round(v * 12) + ' ms' }); if (n) n.title = 'Each stroke up to this many ms early or late, and a little louder or softer, never the same twice: a long pulse stays alive.'; }
-      r1.append(rest);
+/*F{*//*Q9*/      { const sq = el('div', 're-ryseq-sw'); addSwitch(sq, { path: 'elementsLab.rSeq', label: 'RUN WITH SEQ' }); tip(sq.lastElementChild, 'The rhythm plays whenever the SEQ plays, on NOTE, with no key held (the keys and the SEQ\'s notes leave the drum alone).');
+        addSwitch(sq, { path: 'elementsLab.rLowC', label: 'KICK ON CENTRE' }); tip(sq.lastElementChild, 'LOW (808 / KICK / SUB) only under the centre strokes (DUM): a whole kit off one drum.');
+        sq.append(lab('NOTE')); const ns = el('select', 'slim'); for (let n = 24; n <= 60; n++) { const o = el('option', '', ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + (Math.floor(n / 12) - 1)); o.value = n; ns.append(o); }
+        ns.addEventListener('change', () => put({ rNote: +ns.value })); sq.append(ns); rest.append(sq);
+        widgets.push({ path: 'elementsLab', paint: () => { const L = L0(); ns.value = String(+L.rNote || 40); ns.disabled = !L.rSeq; } }); }
+/*}F*/      r1.append(rest);
       const rIn = el('input', 're-rytext'); rIn.type = 'text'; rIn.spellcheck = false; rIn.setAttribute('aria-label', 'Rhythm');
       rIn.title = 'Strokes: DUM (centre bass) DUB (a little out) TA (mid ring) TI KA TEK (towards the rim) M (muted). CAPITALS accent, lower case softer, (ghost). '
         + 'After a stroke: >15 = 15 ms late, <10 = 10 ms early, ~ flam (a grace note 25 ms ahead), * ruff (three strokes in the step), _ hand-muted, ! extra accent. . or - = rest. | = the next beat (BEATS).';

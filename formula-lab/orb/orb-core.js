@@ -413,7 +413,50 @@
     '#f08a3c': { pts: 16, rays: 128, maxR: 0.63, width: 2.4, freq: 16, dir: 1 }, '#e0503c': { pts: 4, rays: 76, maxR: 0.447, width: 2.8, freq: 8, dir: -1 } };
   Object.assign(DEF, { stWave: 0.5, stSpin: 0, stDepth: 0.54, eye: true, kFolds: 8, kDepth: 0.55, kTrails: true, dSharp: 0.28, dSpread: 1.05, dNest: true });
   function starR(th, n, inner) { const sec = TAU / n, half = sec / 2, l = Math.abs((((th % sec) + sec) % sec) - half); return inner / (inner * cos(l) + ((1 - inner * cos(half)) / sin(half)) * sin(l)); }
+/*}F*//*F{*//*Q9*/
+  /* trial 69: the QUADRUPLE SPIRAL as a path (a SACRED shape): the same four arms as the pad's skin, the point coiling from the middle into each
+     well's eye (NORTH, EAST, SOUTH, WEST: deeper into each element) and unwinding back out through ETHER to the next. At SIZE 100 % and the
+     point in the middle it lies exactly on the skin (pad coordinates, not fitted). */
+  const QUAD = SHAPES.length; SHAPES.push('quadspiral'); SHAPE_NAMES.push('QUADRUPLE SPIRAL'); SACRED.push(QUAD); GROUPS[1][1].push(QUAD);
+  const quadTable = (() => { const pts = [];
+    for (const k of [0, 1, 3, 2]) { const ex = WELL_POS[k][0], ey = WELL_POS[k][1], a0 = Math.atan2(0.5 - ey, 0.5 - ex), arm = [];
+      for (let i = 0; i <= 240; i++) { const t = i / 240, r = WELL_R * Math.pow(1 - t, 1.1) + 0.012 * t, a = a0 + 1.35 * TAU * t; arm.push([2 * (ex + r * cos(a) - 0.5), 2 * (ey + r * sin(a) - 0.5)]); }
+      pts.push(...arm, ...arm.slice().reverse()); }
+    const n = pts.length, L = new Float64Array(n); for (let i = 1; i < n; i++) L[i] = L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const N = 2048, T = new Float64Array(3 * N), tot = L[n - 1]; let j = 0;
+    for (let i = 0; i < N; i++) { const t = tot * i / N; while (j < n - 2 && L[j + 1] < t) j++; const g = L[j + 1] - L[j], f = g > 1e-12 ? (t - L[j]) / g : 0;
+      T[3 * i] = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f; T[3 * i + 1] = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f; }
+    return T; })();
+  /* the SACRED figures as their true primitives (circles, arcs, lines, ellipses), for the pad to draw exactly at any size: the same figures as
+     the paths (the same BLOOM and PETALS), in the same frame (centred, the larger side to -1..1). null for the ones drawn from their curve. */
+  function sacredFigure(k, o) {
+    const j = k - SACRED0, b = o.bloom === undefined ? 0.5 : o.bloom, f = 0.6 + 0.8 * b, pdef = [6, 0, 0, 0, 0, 4, 4, 4, 5, 0, 0][j], pet = pdef ? (o.petals >= 3 ? Math.round(o.petals) : pdef) : 0, P = [];
+    const C0 = (x, y, r) => P.push({ c: [x, y, r] }), A0 = (x, y, r, a0, a1) => P.push({ a: [x, y, r, a0, a1] }), L0 = (x0, y0, x1, y1) => P.push({ l: [x0, y0, x1, y1] }), E0 = (x, y, rx, ry, rot) => P.push({ e: [x, y, rx, ry, rot] });
+    if (j === 0) { C0(0, 0, f); for (let i = 0; i < pet; i++) C0(cos(i * TAU / pet), sin(i * TAU / pet), f); }
+    else if (j === 1) { for (let q = -2; q <= 2; q++) for (let w = -2; w <= 2; w++) { if (Math.max(Math.abs(q), Math.abs(w), Math.abs(q + w)) > 2) continue; C0(q + w / 2, w * Math.sqrt(3) / 2, f); } C0(0, 0, 2 + f); }
+    else if (j === 2) { const Q = [[0, 0]]; for (let i = 0; i < 6; i++) { const a = i * PI / 3 - HPI; Q.push([2 * cos(a), 2 * sin(a)], [4 * cos(a), 4 * sin(a)]); }
+      const r = Math.min(1.4, f); Q.forEach((q) => C0(q[0], q[1], r)); for (let i = 0; i < 13; i++) for (let m = i + 1; m < 13; m++) L0(Q[i][0], Q[i][1], Q[m][0], Q[m][1]); }
+    else if (j === 3) { [1.5, 2.5, 3.5, 4.5].forEach((r) => C0(0, 0, r)); [1, 2, 3].forEach((r) => { C0(0, -1.5, r * f); C0(0, 1.5, r * f); }); }
+    else if (j === 4) { for (let x = -2; x <= 2; x++) C0(x, 0, f); }
+    else if (j === 5) { C0(0, 0, f); for (let i = 0; i < pet; i++) { const a = PI / pet + i * TAU / pet; C0(cos(a), sin(a), 1 + f); } }
+    else if (j === 6) { const h = 0.3 + 0.4 * b, semi = (p0, p1, sg) => { const cx = (p0[0] + p1[0]) / 2, cy = (p0[1] + p1[1]) / 2, r = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 2, a0 = Math.atan2(p0[1] - cy, p0[0] - cx); A0(cx, cy, r, a0, a0 + sg * PI); };
+      for (let i = 0; i < pet; i++) { const a = i * TAU / pet - HPI, u = [cos(a), sin(a)], m = [u[0] * h, u[1] * h]; semi([0, 0], u, -1); semi(u, m, -1); semi(m, [0, 0], 1); } }
+    else if (j === 7) {   // the golden mandala: each arm's quarter arcs (each φ times the last), turned and scaled as the path's arms; the circle round them
+      const arcs = []; let cx = 0, cy = 0, a = 0, r = 0.004; const PH = (1 + Math.sqrt(5)) / 2;
+      for (let q = 0; q < 14; q++) { if (q) { const px = cx + r * cos(a), py = cy + r * sin(a); r *= PH; cx = px - r * cos(a); cy = py - r * sin(a); } arcs.push([cx, cy, r, a, a + HPI]); a += HPI; }
+      const L = arcs[arcs.length - 1], ex = L[0] + L[2] * cos(L[4]), ey = L[1] + L[2] * sin(L[4]), sc = 1 / Math.hypot(ex, ey), ea = Math.atan2(ey, ex);
+      for (let i = 0; i < pet; i++) { const t = i * TAU / pet - HPI - ea, ct = cos(t), st = sin(t); for (const q of arcs) A0(sc * (q[0] * ct - q[1] * st), sc * (q[0] * st + q[1] * ct), sc * q[2], q[3] + t, q[4] + t); }
+      C0(0, 0, 1); }
+    else if (j === 9) { const n = 28, bmin = 0.9 - 0.84 * b, tilt = -PI / 5; for (let i = 0; i <= n; i++) { const t = i / n; E0(0, 0, 1, 1 - (1 - bmin) * sin(t * HPI), tilt + t * PI); } C0(0, 0, 1); }
+    else return null;
+    // the frame: centred on the figure, its larger side to -1..1 (as the path's table)
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const grow = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
+    for (const q of P) { if (q.l) { grow(q.l[0], q.l[1]); grow(q.l[2], q.l[3]); continue; } const g = q.c || q.a || q.e, n = 96, aa = q.a ? q.a[3] : 0, ab = q.a ? q.a[4] : TAU;
+      for (let i = 0; i <= n; i++) { const t = aa + (ab - aa) * i / n; if (q.e) { const ca = cos(g[4]), sa = sin(g[4]), ux = g[2] * cos(t), uy = g[3] * sin(t); grow(g[0] + ux * ca - uy * sa, g[1] + ux * sa + uy * ca); } else grow(g[0] + g[2] * cos(t), g[1] + g[2] * sin(t)); } }
+    return { prims: P, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, m: Math.max(x1 - x0, y1 - y0) / 2 || 1 };
+  }
+  { const sac = Orbit.prototype.sacred; Orbit.prototype.sacred = function (o, k, p, ph) { if (k === QUAD) return this.along(quadTable, quadTable.length / 3, p, true); return sac.call(this, o, k, p, ph); }; }
 /*}F*/  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
-    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*//*F{*//*S8*/, SOLAR, starR/*}F*/ };
+    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*//*F{*//*S8*/, SOLAR, starR/*}F*//*F{*//*Q9*/, QUAD, sacredFigure/*}F*/ };
   if (typeof module !== 'undefined' && module.exports) module.exports = ORB; else root.MosaicORBCore = ORB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

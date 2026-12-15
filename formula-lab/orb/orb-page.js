@@ -50,7 +50,8 @@
 
     // ---- the right column: MORPH, the corners, ORBIT
     const right = el('div', 'orb-right'); grid.append(right);
-    const [mP] = panel('orb-morph', 'MORPH', 'ORB ON: every engine plays (in BLEND) and the point mixes them. Off: the engines go back to how they were.');
+/*F{*//*Q9*/    { const st = document.createElement('style'); st.textContent = '.page-orb .orb-viewrow .segs{min-width:132px;flex:0 0 auto}.page-orb .orb-viewrow{gap:6px 10px}'; document.head.append(st); }   // trial 69: room for the FOLDS buttons
+/*}F*/    const [mP] = panel('orb-morph', 'MORPH', 'ORB ON: every engine plays (in BLEND) and the point mixes them. Off: the engines go back to how they were.');
     const mr = row(); const onB = btn('switch orb-on', 'ORB ON', 'Every engine plays every key; the point mixes them.');
     onB.addEventListener('click', () => { O.engage(!S0().on, write); });
     widgets.push({ path: 'orb', paint: () => onB.classList.toggle('on', !!S0().on) });
@@ -397,6 +398,21 @@
       const dx = L.x - 0.5, dy = L.y - 0.5, m = Math.hypot(dx, dy), t = m > 1e-6 ? [dx / Math.max(m, 0.25), dy / Math.max(m, 0.25)] : [0, 0];
       x.save(); x.strokeStyle = 'rgba(239,226,196,.5)'; x.fillStyle = 'rgba(239,226,196,.5)'; x.lineWidth = 1; eyeAt(x, W / 2, H / 2, W * 0.03, 0, t); x.restore();
     }
+/*}F*//*F{*//*Q9*/
+    // a SACRED figure drawn from its true primitives (real circles, arcs, lines, ellipses), placed as the path is (the point, SIZE, ROTATE)
+    function drawFigure(x, s, px, py) {
+      const F = C.sacredFigure(s.shape, s); if (!F) return false;
+      const k = 0.5 * s.size / F.m, rr = s.rot * Math.PI / 180, cr = Math.cos(rr), sr = Math.sin(rr), W = px(1), H = py(1);
+      const T = (u, v) => { const ox = (u - F.cx) * k, oy = (v - F.cy) * k; return [px(s.x + ox * cr - oy * sr), py(s.y + ox * sr + oy * cr)]; };
+      for (const q of F.prims) {
+        if (q.l) { const a = T(q.l[0], q.l[1]), b = T(q.l[2], q.l[3]); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); continue; }
+        const g = q.c || q.a || q.e, c = T(g[0], g[1]);
+        if (q.e) { x.moveTo(c[0] + g[2] * k * W * Math.cos(g[4] + rr), c[1] + g[2] * k * H * Math.sin(g[4] + rr)); x.ellipse(c[0], c[1], g[2] * k * W, g[3] * k * H, g[4] + rr, 0, 2 * Math.PI); continue; }
+        const a0 = q.a ? g[3] + rr : 0, a1 = q.a ? g[4] + rr : 2 * Math.PI, r = g[2] * k * W;
+        x.moveTo(c[0] + r * Math.cos(a0), c[1] + r * Math.sin(a0)); x.arc(c[0], c[1], r, a0, a1, a1 < a0);
+      }
+      return true;
+    }
 /*}F*/    const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a.toFixed(3)})`;
     (function draw() {
       requestAnimationFrame(draw); if (!pageNode.classList.contains('on')) return;
@@ -462,7 +478,8 @@
       if (s.orbit && s.size > 0.005) {
         x.strokeStyle = 'rgba(239,226,196,.55)'; x.lineWidth = 1.3; x.beginPath();
         const whole = C.ATT.indexOf(s.shape) < 0 && s.shape !== C.CHAOS, loop = 4 * C.DIVS[s.div];
-        if (whole) { path.setDraw(s.draw); path.setPath(s.path); const o = Object.assign({}, s, { dir: 0, motion: 0, chaos: 0, osc: C.linkOsc(s.osc, state) }), nl = s.shape === C.OSC ? Math.min(8, s.repeats) : 1, np = 400 * nl;
+/*F{*//*Q9*/        const fig9 = whole && !s.tilt && C.DEEP.indexOf(s.shape) < 0 && C.sacredFigure && C.SACRED.indexOf(s.shape) >= 0 && drawFigure(x, s, px, py);
+/*}F*/        if (whole) { path.setDraw(s.draw); path.setPath(s.path); const o = Object.assign({}, s, { dir: 0, motion: 0, chaos: 0, osc: C.linkOsc(s.osc, state) }), nl = s.shape === C.OSC ? Math.min(8, s.repeats) : 1, np = /*F{*//*Q9*/(fig9 ? 0 /* the SACRED figures: their true primitives, or 8x the points */ : C.SACRED && C.SACRED.indexOf(s.shape) >= 0 ? 8 : 1) * /*}F*/400 * nl;
           for (let i = 0; i <= np; i++) { const p = path.at(o, loop * nl * i / np * 0.9999); if (i) x.lineTo(px(p[0]), py(p[1])); else x.moveTo(px(p[0]), py(p[1])); } }
         else {
           // an attractor: its whole form, faint (worked out once per setting), then the trail it has left
