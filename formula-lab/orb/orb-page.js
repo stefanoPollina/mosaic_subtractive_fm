@@ -73,9 +73,9 @@
     vr.lastElementChild.title = 'How much of the path stays drawn (the attractors, Chaos, the knobs moving).';
 /*F{*//*S8*/    { const sr = row('orb-stack orb-starrow2'), dk = el('div', 'orb-dials');
       addKnob(dk, { path: 'orb.stWave', label: 'WAVE', min: 0, max: 1, def: 0.5, format: (v) => Math.round(v * 100) + '%' });
-      addKnob(dk, { path: 'orb.stSpin', label: 'SPIN', min: 0, max: 1, def: 0.18, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
+      addKnob(dk, { path: 'orb.stSpin', label: 'SPIN', min: 0, max: 1, def: 0, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
       addKnob(dk, { path: 'orb.stDepth', label: 'DEPTH', min: 0.3, max: 0.85, def: 0.54, format: (v) => Math.round(v * 100) + '%' });
-      [...dk.children].forEach((n, i) => { n.title = ['How far the wave round each star swings (it runs only while that engine sounds).', 'How fast the stars turn while they play (alternate layers each way; still when quiet).', 'How deep the stars\' valleys are.'][i]; });
+      [...dk.children].forEach((n, i) => { n.title = ['How far the wave round each star swings (it runs only while that engine sounds).', 'How far the stars turn while they play (alternate layers each way); they settle back onto the X / Y axes as the sound quiets.', 'How deep the stars\' valleys are.'][i]; });
       sr.append(lab('STAR'), dk); mP.append(sr); widgets.push({ path: 'orb', paint: () => { sr.style.display = S0().view === 'star' ? '' : 'none'; } }); }
 /*}F*//*F{*//*Q4*/    vr.append(lab('SKIN')); addSegments(vr, { path: 'orb.skin', options: [['grid', 'GRID'], ['spiral4', 'QUADRUPLE SPIRAL']] });
     vr.lastElementChild.title = 'QUADRUPLE SPIRAL: the pad turned into four wells (NORTH, EAST, WEST, SOUTH: corners 1-4), each the eye of a spiral. Toward an eye is DEPTH (that element plays harder); the diamond in the middle is ETHER (all four). Double-tap the middle: CALLBACK.';
@@ -283,7 +283,7 @@
     /* the CELESTIAL EYE at ETHER (the QUADRUPLE SPIRAL pad): it changes nothing; it looks back. Its iris follows the point; inside the pupil
        the whole emblem again, and again (three deep), each looking a little behind the one outside it: eyes looking back at eyes looking on. */
     /* the STAR view (trial 68): the SOLAR SPECTROSCOPE. One star of rays per corner, layered outer to inner by its colour (cream 8 points,
-       gold 6, tangerine 10, crimson 4); every ray from the hub to the star's outline (valleys DEPTH deep), dark at the hub and full at the tip.
+       gold 12, tangerine 16, crimson 4: tips on the X / Y axes); every ray from the hub to the star's outline (valleys DEPTH deep), dark at the hub and full at the tip.
        It moves only with the sound: each layer reaches out as far as its engine is loud (times its share), a WAVE runs round its edge while
        the engine sounds (alternate layers each way), and it turns (SPIN) only while it plays; at rest when everything is quiet. */
     const solar = [0, 1, 2, 3].map(() => ({ lv: 0, ph: 0, rot: 0 }));
@@ -293,13 +293,14 @@
         const Y = C.SOLAR[COL[k]], eng = pc ? s.pc.engine : s.corners[k]; if (!pc && !L.active[k]) continue; if (pc && !s.pc.slots[k]) continue;
         const bk = bands(O.analysers[eng]); if (!bk) continue; let v = 0; for (let q = 0; q < 72; q++) v = Math.max(v, bk[q]);
         const share = L.g[k] * L.g[k], st = solar[k], lvl = Math.min(1, v * (0.35 + 0.65 * Math.sqrt(share)) * 1.15); st.lv += (lvl - st.lv) * 0.3;
-        st.ph += 0.045 * (0.15 + 1.85 * st.lv); st.rot += 0.01 * s.stSpin * st.lv * Y.dir;
+        st.ph += 0.045 * (0.15 + 1.85 * st.lv); st.rot += 0.01 * s.stSpin * st.lv * Y.dir; st.rot *= 1 - 0.04 * (1 - st.lv);   // SPIN drifts while it plays and eases back onto the axes as it quiets
         if (st.lv < 0.01) continue;
         const R = Rmax * Y.maxR, amp = Rmax * 0.06 * s.stWave * 2 * Y.maxR * st.lv, g = x.createRadialGradient(cx, cy, hub, cx, cy, R * 1.1);
         g.addColorStop(0, rgba(Y === C.SOLAR['#efe2c4'] ? '#efe2c4' : COL[k], 0)); g.addColorStop(0.28, rgba(COL[k], 0.27)); g.addColorStop(0.75, rgba(COL[k], 0.8)); g.addColorStop(1, rgba(COL[k], 1));
         x.strokeStyle = g; x.lineWidth = Y.width; x.lineCap = 'round'; x.globalAlpha = 0.85 + 0.13 * (1 - Y.maxR); x.beginPath();
-        for (let i = 0; i < Y.rays; i++) { const th = i / Y.rays * 2 * Math.PI - Math.PI / 2, env = C.starR(th + Math.PI / 2, Y.pts, s.stDepth), wv = amp * Math.sin(Y.freq * th - st.ph * Y.dir);
-          const out = Math.max(hub + Rr * 0.03, hub + R * env * (0.25 + 0.75 * st.lv) + wv), a = th + st.rot + Y.offset;
+        for (let i = 0; i < Y.rays; i++) { const th = i / Y.rays * 2 * Math.PI - Math.PI / 2, env = C.starR(th + Math.PI / 2 + Math.PI / Y.pts, Y.pts, s.stDepth),   // a tip straight up (and so on both axes)
+             wv = amp * Math.sin(Y.freq * th - st.ph * Y.dir);
+          const out = Math.max(hub + Rr * 0.03, hub + R * env * (0.25 + 0.75 * st.lv) + wv), a = th + st.rot;
           x.moveTo(cx + hub * Math.cos(a), cy + hub * Math.sin(a)); x.lineTo(cx + out * Math.cos(a), cy + out * Math.sin(a)); }
         x.stroke(); x.globalAlpha = 1; x.lineCap = 'butt';
       }

@@ -106,7 +106,7 @@
 /*}F*//*F{*//*SL*/    q.bloom = clamp(num(+q.bloom, 0.5), 0, 1); q.breathe = clamp(num(+q.breathe, 0), 0, 1); q.petals = q.petals >= 3 ? clamp(Math.round(num(+q.petals, 0)), 3, 8) : 0;
 /*}F*/    if (['star', 'rings', 'off'].indexOf(q.view) < 0) q.view = 'star';/*F{*//*S8*/
     // trial 68: the STAR view as the SOLAR SPECTROSCOPE (WAVE, SPIN, DEPTH); the eye at ETHER
-    q.stWave = clamp(num(+q.stWave, 0.5), 0, 1); q.stSpin = clamp(num(+q.stSpin, 0.18), 0, 1); q.stDepth = clamp(num(+q.stDepth, 0.54), 0.3, 0.85); q.eye = q.eye !== false;
+    q.stWave = clamp(num(+q.stWave, 0.5), 0, 1); q.stSpin = clamp(num(+q.stSpin, 0), 0, 1); q.stDepth = clamp(num(+q.stDepth, 0.54), 0.3, 0.85); q.eye = q.eye !== false;
 /*}F*/ q.repeats = clamp(Math.round(num(+q.repeats, 4)), 1, 16);
     return q;
   }
@@ -403,11 +403,12 @@
   const wellDepth = (x, y, k) => clamp(1 - Math.hypot(x - WELL_POS[k][0], y - WELL_POS[k][1]) / WELL_R, 0, 1);
   const inEther = (x, y) => Math.abs(x - 0.5) + Math.abs(y - 0.5) < ETHER_R;
 /*}F*//*F{*//*S8*/
-  // trial 68: the STAR view's SOLAR SPECTROSCOPE: one star layer of rays per corner (outer to inner by colour: cream 8 points, gold 6, tangerine 10,
-  // crimson 4), each grown and waved by its engine; starR is a straight-edged regular star's outline (tips at 1, valleys at `inner`)
-  const SOLAR = { '#efe2c4': { pts: 8, rays: 160, maxR: 1, width: 1.5, freq: 16, dir: 1, offset: 0 }, '#e2a84a': { pts: 6, rays: 120, maxR: 0.817, width: 2, freq: 12, dir: -1, offset: 0.52 },
-    '#f08a3c': { pts: 10, rays: 100, maxR: 0.63, width: 2.4, freq: 14, dir: 1, offset: 0.22 }, '#e0503c': { pts: 4, rays: 76, maxR: 0.447, width: 2.8, freq: 10, dir: -1, offset: 0.63 } };
-  Object.assign(DEF, { stWave: 0.5, stSpin: 0.18, stDepth: 0.54, eye: true });
+  // trial 68: the STAR view's SOLAR SPECTROSCOPE: one star layer of rays per corner (outer to inner by colour: cream 8 points, gold 12, tangerine 16,
+  // crimson 4: every count a multiple of 4, so every star has its tips on the X and Y axes, top / bottom / left / right), each grown and waved by its
+  // engine; starR is a straight-edged regular star's outline (tips at 1, valleys at `inner`)
+  const SOLAR = { '#efe2c4': { pts: 8, rays: 160, maxR: 1, width: 1.5, freq: 16, dir: 1 }, '#e2a84a': { pts: 12, rays: 144, maxR: 0.817, width: 2, freq: 12, dir: -1 },
+    '#f08a3c': { pts: 16, rays: 128, maxR: 0.63, width: 2.4, freq: 16, dir: 1 }, '#e0503c': { pts: 4, rays: 76, maxR: 0.447, width: 2.8, freq: 8, dir: -1 } };
+  Object.assign(DEF, { stWave: 0.5, stSpin: 0, stDepth: 0.54, eye: true });
   function starR(th, n, inner) { const sec = TAU / n, half = sec / 2, l = Math.abs((((th % sec) + sec) % sec) - half); return inner / (inner * cos(l) + ((1 - inner * cos(half)) / sin(half)) * sin(l)); }
 /*}F*/  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
     sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*//*F{*//*S8*/, SOLAR, starR/*}F*/ };
