@@ -435,7 +435,7 @@
       [grid.querySelector('.re-rhythm'), grid.querySelector('.re-mouth')].forEach((p) => { if (p) { p.classList.remove('re-span'); main.append(p); } });
       const none = el('div', 're-ry-none', 'This instrument plays no rhythm or phrase here: RHYTHM is for the struck instruments, PHRASE (Didj-Speak) for the breath ones.'); main.append(none);
       const [sq] = panel('re-ryseq', 'STEP SEQUENCER', 'The rhythm as steps. A cell: click = next stroke, Shift-click = back, Alt-click = clear the step, drag up/down = its loudness. '
-        + 'The lane under it: every stroke and ghost to the ms. Click an empty place = a fingertip ghost there (higher = louder), drag one to move it (time and loudness), double-click = remove it (a main stroke: back on the step).');
+        + 'The lane under it: every stroke and ghost to the ms. Click an empty place = a fingertip ghost there (higher = louder), drag one to move it (time and loudness), double-click = remove it (a main stroke: back on the step).'/*F{*//*SG*/ + ' GRID 16/8/4/2: the lane snaps to that many slots per step; click a slot = a ghost, click it again = gone. FREE: to the ms.'/*}F*/);
       const top = row('re-sqrow');
       top.append(lab('LEN')); const len = el('select', 'slim'); [4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 24, 32].forEach((n) => { const o = el('option', '', String(n)); o.value = n; len.append(o); }); top.append(len);
       len.title = 'Steps in the cycle (5, 7, 9 ... for the odd meters).';
@@ -447,7 +447,15 @@
         ['rGhFeel', 'G-FEEL', -40, 40, 0, (x) => (x > 0 ? '+' : '') + Math.round(x) + ' ms', 'The GHOST ghosts lean late (+) or early (-): the drum pushes or lays back.']].forEach(([k, n, lo, hi, d0, f, t]) => {
         const kn = addKnob(gk, { path: 'elementsLab.' + k, label: n, min: lo, max: hi, def: d0, format: f }); if (kn) kn.title = t; });
       top.append(lab('G-DIV')); tip(segs(top, 'elementsLab.rGhDiv', [[2, '1/8'], [3, '1/8T'], [4, '1/16'], [6, '1/16T'], [8, '1/32']]), 'The slots GHOST may fill.');
-      const cells = el('div', 're-sqcells'), lane = el('div', 're-sqlane'), cv = el('canvas', ''), info = el('div', 're-sqinfo', '');
+/*F{*//*SG*/
+      // trial 70: the GRID: each step split into 2, 4, 8 or 16 slots; the lane snaps to them (click a slot = a ghost there, click it again = gone). FREE = the free groove (to the ms).
+      let snapN = 4; try { const v = +localStorage.getItem('re-sq-grid'); if ([0, 2, 4, 8, 16].indexOf(v) >= 0 && localStorage.getItem('re-sq-grid') != null) snapN = v; } catch (e) { /* no storage */ }
+      top.append(lab('GRID')); const gridSeg = el('div', 'segs re-sqgrid'); top.append(gridSeg);
+      const gridBs = [[16, '16'], [8, '8'], [4, '4'], [2, '2'], [0, 'FREE']].map(([k, n]) => { const b = btn('', n, k ? k + ' slots in every step: the lane snaps to them' : 'No grid: place and drag to the ms (the free groove)');
+        b.addEventListener('click', () => { snapN = k; try { localStorage.setItem('re-sq-grid', String(k)); } catch (e) { /* no storage */ } gridBs.forEach(([kk, bb]) => bb.classList.toggle('on', kk === snapN)); }); gridSeg.append(b); return [k, b]; });
+      gridBs.forEach(([kk, bb]) => bb.classList.toggle('on', kk === snapN));
+      const qz = btn('re-sqq', 'QUANTISE', 'Move every stroke and ghost onto the nearest GRID slot'); qz.style.cssText = 'padding:3px 8px;font:inherit;font-size:9px;letter-spacing:.06em;background:#18191b;color:var(--re-dim);border:1px solid var(--re-line);border-radius:3px;cursor:pointer'; gridSeg.after(qz);
+/*}F*/      const cells = el('div', 're-sqcells'), lane = el('div', 're-sqlane'), cv = el('canvas', ''), info = el('div', 're-sqinfo', '');
       lane.append(cv); sq.append(top, cells, lane, info); main.append(sq);
       const STK = ['', 'DUM', 'dub', 'ta', 'ti', 'ka', 'tek', 'M'];
       const pPart = (t) => { const m = RC && RC.RY_PART.exec(t); if (!m || RC.RY_STROKES.indexOf(m[2].toUpperCase()) < 0) return null; const q = { g: !!m[1], name: m[2], ms: 0, at: null, fl: '' };
@@ -473,7 +481,14 @@
       };
       const writeSoon = () => { if (wT) return; wT = requestAnimationFrame(() => { wT = 0; write(); }); };
       const stepMs = () => 60000 / Math.max(20, +(state.seq && state.seq.bpm) || 120) / M.div;
-      len.addEventListener('change', () => { if (!M) return; const n = +len.value; while (M.steps.length < n) M.steps.push({ main: null, gh: [] }); M.steps.length = n; write(); });
+/*F{*//*SG*/      const slotOf = (t) => { const i = Math.floor(t), k = Math.min(snapN - 1, Math.floor((t - i) * snapN)); return [i, k, i + k / snapN]; };
+      let hov = -1;
+      qz.addEventListener('click', () => { if (!M || !snapN) return; const sm = stepMs(), n = M.steps.length, moved = [];
+        M.steps.forEach((x, i) => { if (x.main) x.main.ms = Math.max(-0.5, Math.min(0.5, Math.round(x.main.ms / sm * snapN) / snapN)) * sm;
+          x.gh.forEach((g) => { const t = Math.min(n - 1 / snapN, Math.round((i + g.ms / sm) * snapN) / snapN), ni = Math.floor(t + 1e-9); g.ms = (t - ni) * sm; moved.push([ni, g]); }); x.gh = []; });
+        moved.forEach(([ni, g]) => { const st = M.steps[ni]; if (st.gh.some((o) => Math.abs(o.ms - g.ms) < 0.5) || (st.main && Math.abs(st.main.ms - g.ms) < 0.5)) return; st.gh.push(g); });
+        write(); });
+/*}F*/      len.addEventListener('change', () => { if (!M) return; const n = +len.value; while (M.steps.length < n) M.steps.push({ main: null, gh: [] }); M.steps.length = n; write(); });
       let cellEls = [];
       const paintCells = () => {
         cells.innerHTML = ''; cells.style.setProperty('--n', M.steps.length);
@@ -499,30 +514,41 @@
         M.steps.forEach((x, i) => { if (x.main) out.push({ i, q: x.main, main: true, t: i + x.main.ms / sm }); x.gh.forEach((g, j) => out.push({ i, j, q: g, main: false, t: i + g.ms / sm })); }); return out; };
       const xOf = (t) => (t / M.steps.length) * W(), tOf = (x) => (x / W()) * M.steps.length, yOf = (v2) => H - 6 - Math.min(1, v2) * (H - 14);
       const hit = (x, y) => { let best = null, bd = 9; items().forEach((it) => { const d = Math.hypot(xOf(it.t) - x, it.main ? Math.max(0, Math.abs(y - (yOf(velOf(it.q)) + H - 6) / 2) - (H - 6 - yOf(velOf(it.q))) / 2) : yOf(velOf(it.q)) - y); if (d < bd) { bd = d; best = it; } }); return best; };
-      const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const pos = (e) => { const r = cv.getBoundingClientRect(); /*F{*//*SG*/const sx = cv.clientWidth / (r.width || 1), sy = cv.clientHeight / (r.height || 1); /*}F*/return [/*F{*//*SG*/(/*}F*/e.clientX - r.left/*F{*//*SG*/) * sx/*}F*/, /*F{*//*SG*/(/*}F*/e.clientY - r.top/*F{*//*SG*/) * sy/*}F*/]; };
       const say = (it) => { const ms = Math.round(it.q.ms); info.textContent = 'STEP ' + (it.i + 1) + ' · ' + it.q.name.toUpperCase() + (it.main ? '' : ' ghost') + ' · ' + (ms >= 0 ? '+' : '') + ms + ' ms · ' + Math.round(velOf(it.q) * 100) + ' %'; };
       cv.addEventListener('pointerdown', (e) => {
-        if (!M || !M.steps.length) return; cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); let it = hit(x, y);
+/*F{*//*SG*/        if (snapN && M && M.steps.length) { cv.setPointerCapture(e.pointerId); const [x, y] = pos(e), t = Math.max(0, Math.min(M.steps.length - 1e-6, tOf(x))), [i, k, ts] = slotOf(t), half = 0.5 / snapN;
+          let it = items().filter((o) => Math.abs(o.t - ts) < half).sort((a, b) => Math.abs(a.t - ts) - Math.abs(b.t - ts))[0] || null, made = false;
+          if (!it) { const q = { g: true, name: gst.value, ms: k / snapN * stepMs(), at: Math.max(3, Math.min(100, Math.round((H - 6 - y) / (H - 14) * 100))), fl: '' };
+            M.steps[i].gh.push(q); it = { i, j: M.steps[i].gh.length - 1, q, main: false, t: ts }; made = true; write(); }
+          drag = { it, x0: x, t0: it.t, px: x, py: y, made, moved: false }; say(it); return; }
+/*}F*/        if (!M || !M.steps.length) return; cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); let it = hit(x, y);
         if (!it) { const t = Math.max(0, Math.min(M.steps.length - 1e-6, tOf(x))), i = Math.floor(t), q = { g: true, name: gst.value, ms: (t - i) * stepMs(), at: Math.max(3, Math.min(100, Math.round((H - 6 - y) / (H - 14) * 100))), fl: '' };
           M.steps[i].gh.push(q); it = { i, j: M.steps[i].gh.length - 1, q, main: false, t }; write(); }
         drag = { it, x0: x, t0: it.t }; say(it);
       });
       cv.addEventListener('pointermove', (e) => {
         const [x, y] = pos(e);
-        if (!drag || drag === 'cell') { const it = M && hit(x, y); cv.style.cursor = it ? 'grab' : 'crosshair'; if (it) say(it); return; }
-        const it = drag.it, sm = stepMs(); let t = drag.t0 + tOf(x - drag.x0);
-        if (it.main) { t = Math.max(it.i - 0.5, Math.min(it.i + 0.5, t)); it.q.ms = Math.max(-1000, Math.min(1000, (t - it.i) * sm)); }
+/*F{*//*SG*/        hov = snapN && M ? slotOf(Math.max(0, Math.min(M.steps.length - 1e-6, tOf(x))))[2] : -1;
+/*}F*/        if (!drag || drag === 'cell') { const it = M && hit(x, y); cv.style.cursor = it ? 'grab' : 'crosshair'; if (it) say(it); return; }
+/*F{*//*SG*/        if (drag.px != null && !drag.moved) { if (Math.hypot(x - drag.px, y - drag.py) < 4) return; drag.moved = true; }
+/*}F*/        const it = drag.it, sm = stepMs(); let t = drag.t0 + tOf(x - drag.x0);
+/*F{*//*SG*/        if (snapN) t = Math.min(M.steps.length - 1 / snapN, Math.round(t * snapN) / snapN);
+/*}F*/        if (it.main) { t = Math.max(it.i - 0.5, Math.min(it.i + 0.5, t)); it.q.ms = Math.max(-1000, Math.min(1000, (t - it.i) * sm)); }
         else { t = Math.max(0, Math.min(M.steps.length - 1e-6, t)); const ni = Math.floor(t); if (ni !== it.i) { M.steps[it.i].gh.splice(M.steps[it.i].gh.indexOf(it.q), 1); M.steps[ni].gh.push(it.q); it.i = ni; } it.q.ms = (t - ni) * sm; }
         it.q.at = Math.max(3, Math.min(it.main ? 120 : 100, Math.round((H - 6 - y) / (H - 14) * 100))); it.t = t; say(it); writeSoon();
       });
-      const end = () => { if (drag && drag !== 'cell') { drag = null; write(); } };
-      cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-      cv.addEventListener('dblclick', (e) => { const [x, y] = pos(e), it = M && hit(x, y); if (!it) return; if (it.main) it.q.ms = 0; else M.steps[it.i].gh.splice(M.steps[it.i].gh.indexOf(it.q), 1); write(); });
+      const end = () => { /*F{*//*SG*/if (drag && drag !== 'cell' && drag.px != null && !drag.moved && !drag.made && !drag.it.main) { const g = M.steps[drag.it.i].gh, j = g.indexOf(drag.it.q); if (j >= 0) g.splice(j, 1); } /*}F*/if (drag && drag !== 'cell') { drag = null; write(); } };
+      cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);/*F{*//*SG*/ cv.addEventListener('pointerleave', () => { hov = -1; });/*}F*/
+      cv.addEventListener('dblclick', (e) => { /*F{*//*SG*/if (snapN) return; /*}F*/const [x, y] = pos(e), it = M && hit(x, y); if (!it) return; if (it.main) it.q.ms = 0; else M.steps[it.i].gh.splice(M.steps[it.i].gh.indexOf(it.q), 1); write(); });
       const draw = () => {
         const w = W(), dpr = window.devicePixelRatio || 1; if (!w || !M) return; if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
         const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H); const n = M.steps.length;
         for (let i = 0; i <= n; i++) { c.fillStyle = i % M.div === 0 ? '#5a5d64' : '#2c2e32'; c.fillRect(Math.round(xOf(i)), 0, 1, H); }
-        items().forEach((it) => { const x = xOf(it.t), v2 = velOf(it.q), y = yOf(v2);
+/*F{*//*SG*/        if (snapN) { const sw = xOf(1 / snapN);
+          if (hov >= 0) { c.fillStyle = '#e2a84a1c'; c.fillRect(xOf(hov), 0, Math.max(1, sw), H); }
+          if (sw >= 2) for (let i = 0; i < n; i++) for (let k = 1; k < snapN; k++) { c.fillStyle = snapN >= 8 && k % (snapN / 4) === 0 ? '#26282c' : '#1d1f22'; c.fillRect(Math.round(xOf(i + k / snapN)), 0, 1, H); } }
+/*}F*/        items().forEach((it) => { const x = xOf(it.t), v2 = velOf(it.q), y = yOf(v2);
           if (it.main) { c.fillStyle = it.q.fl.indexOf('_') >= 0 ? '#8a8d94' : it.q.g ? '#7fc4b8' : '#e2a84a'; c.fillRect(x - 2, y, 4, H - 6 - y); }
           else { c.strokeStyle = '#7fc4b8aa'; c.beginPath(); c.moveTo(x, H - 6); c.lineTo(x, y); c.stroke(); c.fillStyle = '#7fc4b8'; c.beginPath(); c.arc(x, y, 3.5, 0, 6.2832); c.fill(); } });
         if (head >= 0) { c.fillStyle = '#efe2c4'; c.fillRect(xOf(head) - 0.5, 0, 1, H); }
