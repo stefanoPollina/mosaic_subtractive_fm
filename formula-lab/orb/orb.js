@@ -46,7 +46,8 @@
     pcLast = now; for (let k = 0; k < 4; k++) pcW[k] = w[k];
     const key = PC_KEYS[P.engine], m = pcMix(slots.map((x) => x || undefined), w, lead, '');
     if (!m) return;
-    if (P.engine === 'e') { const E = window.MosaicElements; if (!E || !E.bridge) return; const cur = E.S; E.bridge.write(Object.assign(m, { on: cur.on, mode: cur.mode, bus: cur.bus, follow: cur.follow, voices: cur.voices, choke: cur.choke/*F{*//*RY*/, rCall: cur.rCall/*}F*/ })); }
+/*F{*//*RY*/    if (window.__orbLaneHold) window.__orbLaneHold(key, m);
+/*}F*/    if (P.engine === 'e') { const E = window.MosaicElements; if (!E || !E.bridge) return; const cur = E.S; E.bridge.write(Object.assign(m, { on: cur.on, mode: cur.mode, bus: cur.bus, follow: cur.follow, voices: cur.voices, choke: cur.choke/*F{*//*RY*/, rCall: cur.rCall/*}F*/ })); }
     else if (window.__orbWriteKey) window.__orbWriteKey(key, m);
   }
 /*}F*/  const plugin = () => !!window.MosaicPlugin;

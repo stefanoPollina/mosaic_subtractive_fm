@@ -17,6 +17,10 @@
     const put = (o) => { Object.assign(S0(), o); schedule(); paintAll(); };
     window.__orbPut = (o) => put(o || {});   // tests and other pages set ORB through this
 /*F{*//*PC*/    window.__orbWriteKey = (k, v) => { state[k] = v; schedule(); paintAll(); };   // PRESET CORNERS: the morph written into the patch
+/*}F*//*F{*//*RY*/    // a key with a live SEQ lane belongs to the lane: the morph leaves it as it is
+    window.__orbLaneHold = (k, m) => { const A = state.seq && state.seq.auto; if (!A || !A.on || !A.lanes || !m) return m; const cur = state[k];
+      Object.keys(A.lanes).forEach((d) => { if (d.indexOf(k + '.') || !A.lanes[d].some((v) => v != null)) return; const p = d.slice(k.length + 1).split('.'); let a = m, b = cur;
+        for (let i = 0; i < p.length - 1; i++) { a = a && a[p[i]]; b = b && b[p[i]]; } const l = p[p.length - 1]; if (a && b && b[l] !== undefined) a[l] = b[l]; }); return m; };
 /*}F*/    let qT = 0, qO = null; const putSoon = (o) => { qO = Object.assign(qO || {}, o); if (qT) return; qT = setTimeout(() => { qT = 0; const q = qO; qO = null; put(q); }, 50); };
     const btn = (cls, text, hint) => { const b = el('button', cls, text); b.type = 'button'; if (hint) b.title = hint; return b; };
     const panel = (cls, title, hint) => { const c = el('section', 'panel orb-panel ' + cls); const h = el('h3', '', title); if (hint) h.title = hint; c.append(h); return [c, h]; };

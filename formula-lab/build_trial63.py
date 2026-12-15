@@ -33,7 +33,7 @@ def at(anchor, add):
     src = src.replace(anchor, anchor + add, 1)
 EL = D / 'elements'
 for n in ('elements-dsp.js', 'elements-controller.js', 'page-builder.js', 'presets.js', 'style.css'): swap(EL / n)
-swap(OB / 'orb.js')
+swap(OB / 'orb.js'); swap(OB / 'orb-page.js')
 # the RHYTHM lanes: on/off and HUMAN record into SEQ knob lanes; CALLBACK is a counter (any lane step that moves it calls back)
 at("  .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));\n{ const m = AUTO_DESTS.find((d) => d.path === 'elementsLab.damp'); if (m) m.label = 'ELEMENTS MUTE'; }/*}F*/", JS("\nAUTO_DESTS.push({ path: 'elementsLab.rHuman', label: 'ELEMENTS RHYTHM HUMAN', min: 0, max: 1, group: 'Elements' }, { path: 'elementsLab.rhythm', label: 'ELEMENTS RHYTHM ON', min: 0, max: 1, step: 1, group: 'Elements' }, { path: 'elementsLab.rSel', label: 'ELEMENTS RHYTHM', min: 0, max: 13, step: 1, group: 'Elements' });"))
 RP = (D / 'elements' / 'rhythm_presets.js').read_text(encoding='utf-8')
