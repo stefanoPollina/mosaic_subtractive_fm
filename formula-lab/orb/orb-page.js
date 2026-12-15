@@ -71,24 +71,25 @@
     vr.lastElementChild.title = 'The middle of the pad: the sound now as a star (SPECTRUM) or spreading rings. (In the plugin the page does not hear the audio: no picture.)';
     vr.append(lab('REPEATS')); addSelect(vr, { path: 'orb.repeats', numeric: true, options: [1, 2, 4, 8, 16].map((n) => [n, n + (n === 1 ? ' TURN' : ' TURNS')]) });
     vr.lastElementChild.title = 'How much of the path stays drawn (the attractors, Chaos, the knobs moving).';
-/*F{*//*S8*/    { const sr = row('orb-stack orb-starrow2'), dk = el('div', 'orb-dials');
+/*F{*//*S8*/    vr.style.gridTemplateColumns = '52px minmax(0,1fr)'; vr.style.rowGap = '6px';   // VIEW, REPEATS, SKIN: a line each (five VIEW buttons need the width)
+/*}F*//*F{*//*S8*/    { const sr = row('orb-viewrow'), dk = el('div', 'orb-dials');
       addKnob(dk, { path: 'orb.stWave', label: 'WAVE', min: 0, max: 1, def: 0.5, format: (v) => Math.round(v * 100) + '%' });
       addKnob(dk, { path: 'orb.stSpin', label: 'SPIN', min: 0, max: 1, def: 0, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
       addKnob(dk, { path: 'orb.stDepth', label: 'DEPTH', min: 0.3, max: 0.85, def: 0.54, format: (v) => Math.round(v * 100) + '%' });
       [...dk.children].forEach((n, i) => { n.title = ['How far the wave round each star swings (it runs only while that engine sounds).', 'How far the stars turn while they play (alternate layers each way); they settle back onto the X / Y axes as the sound quiets.', 'How deep the stars\' valleys are.'][i]; });
-      sr.append(lab('STAR'), dk); mP.append(sr); widgets.push({ path: 'orb', paint: () => { sr.style.display = S0().view === 'star' ? '' : 'none'; } }); }
-/*}F*//*F{*//*S8*/    { const kr = row('orb-stack orb-kalrow'); kr.append(lab('FOLDS')); addSegments(kr, { path: 'orb.kFolds', options: [[4, '4'], [8, '8'], [12, '12']] });
+      sr.append(lab('STAR'), dk); queueMicrotask(() => vr.after(sr)); widgets.push({ path: 'orb', paint: () => { sr.style.display = S0().view === 'star' ? '' : 'none'; } }); }
+/*}F*//*F{*//*S8*/    { const kr = row('orb-viewrow'); kr.append(lab('FOLDS')); addSegments(kr, { path: 'orb.kFolds', options: [[4, '4'], [8, '8'], [12, '12']] });
       const dk = el('div', 'orb-dials'); addKnob(dk, { path: 'orb.kDepth', label: 'DEPTH', min: 0.2, max: 0.9, def: 0.55, format: (v) => Math.round(v * 100) + '%' }); kr.append(dk);
       addKnob(dk, { path: 'orb.stSpin', label: 'SPIN', min: 0, max: 1, def: 0, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
       addSwitch(kr, { path: 'orb.kTrails', label: 'TRAILS' });
       kr.title = 'KALEIDO: each engine a layer of mirrored star wedges (FOLDS of them, on the X / Y axes), swelling and waving with its engine; TRAILS leave a fading echo.';
-      mP.append(kr); widgets.push({ path: 'orb', paint: () => { kr.style.display = S0().view === 'kaleido' ? '' : 'none'; } }); }
-/*}F*//*F{*//*S8*/    { const dr2 = row('orb-stack orb-dustrow'), dk = el('div', 'orb-dials');
+      queueMicrotask(() => vr.after(kr)); widgets.push({ path: 'orb', paint: () => { kr.style.display = S0().view === 'kaleido' ? '' : 'none'; } }); }
+/*}F*//*F{*//*S8*/    { const dr2 = row('orb-viewrow'), dk = el('div', 'orb-dials');
       addKnob(dk, { path: 'orb.dSharp', label: 'SHARP', min: 0.2, max: 0.55, def: 0.28, format: (v) => Math.round((0.75 - v) / 0.55 * 100) + '%' });
       addKnob(dk, { path: 'orb.dSpread', label: 'SPREAD', min: 0.4, max: 2.2, def: 1.05, format: (v) => v.toFixed(1) });
       dr2.append(dk); addSwitch(dr2, { path: 'orb.dNest', label: 'NEST' });
       dr2.title = 'DUST: each engine throws star dust off its own 8-point star, more and faster the louder it plays. NEST: every other star turned 22.5° so each sits in the valleys of the one outside it (off: all on the X / Y axes).';
-      mP.append(dr2); widgets.push({ path: 'orb', paint: () => { dr2.style.display = S0().view === 'dust' ? '' : 'none'; } }); }
+      queueMicrotask(() => vr.after(dr2)); widgets.push({ path: 'orb', paint: () => { dr2.style.display = S0().view === 'dust' ? '' : 'none'; } }); }
 /*}F*//*F{*//*Q4*/    vr.append(lab('SKIN')); addSegments(vr, { path: 'orb.skin', options: [['grid', 'GRID'], ['spiral4', 'QUADRUPLE SPIRAL']] });
     vr.lastElementChild.title = 'QUADRUPLE SPIRAL: the pad turned into four wells (NORTH, EAST, WEST, SOUTH: corners 1-4), each the eye of a spiral. Toward an eye is DEPTH (that element plays harder); the diamond in the middle is ETHER (all four). Double-tap the middle: CALLBACK.';
 /*}F*/    mP.append(mr, vr); right.append(mP);
