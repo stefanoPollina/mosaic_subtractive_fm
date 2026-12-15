@@ -71,7 +71,13 @@
     vr.lastElementChild.title = 'The middle of the pad: the sound now as a star (SPECTRUM) or spreading rings. (In the plugin the page does not hear the audio: no picture.)';
     vr.append(lab('REPEATS')); addSelect(vr, { path: 'orb.repeats', numeric: true, options: [1, 2, 4, 8, 16].map((n) => [n, n + (n === 1 ? ' TURN' : ' TURNS')]) });
     vr.lastElementChild.title = 'How much of the path stays drawn (the attractors, Chaos, the knobs moving).';
-/*F{*//*Q4*/    vr.append(lab('SKIN')); addSegments(vr, { path: 'orb.skin', options: [['grid', 'GRID'], ['spiral4', 'QUADRUPLE SPIRAL']] });
+/*F{*//*S8*/    { const sr = row('orb-stack orb-starrow2'), dk = el('div', 'orb-dials');
+      addKnob(dk, { path: 'orb.stWave', label: 'WAVE', min: 0, max: 1, def: 0.5, format: (v) => Math.round(v * 100) + '%' });
+      addKnob(dk, { path: 'orb.stSpin', label: 'SPIN', min: 0, max: 1, def: 0.18, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
+      addKnob(dk, { path: 'orb.stDepth', label: 'DEPTH', min: 0.3, max: 0.85, def: 0.54, format: (v) => Math.round(v * 100) + '%' });
+      [...dk.children].forEach((n, i) => { n.title = ['How far the wave round each star swings (it runs only while that engine sounds).', 'How fast the stars turn while they play (alternate layers each way; still when quiet).', 'How deep the stars\' valleys are.'][i]; });
+      sr.append(lab('STAR'), dk); mP.append(sr); widgets.push({ path: 'orb', paint: () => { sr.style.display = S0().view === 'star' ? '' : 'none'; } }); }
+/*}F*//*F{*//*Q4*/    vr.append(lab('SKIN')); addSegments(vr, { path: 'orb.skin', options: [['grid', 'GRID'], ['spiral4', 'QUADRUPLE SPIRAL']] });
     vr.lastElementChild.title = 'QUADRUPLE SPIRAL: the pad turned into four wells (NORTH, EAST, WEST, SOUTH: corners 1-4), each the eye of a spiral. Toward an eye is DEPTH (that element plays harder); the diamond in the middle is ETHER (all four). Double-tap the middle: CALLBACK.';
 /*}F*/    mP.append(mr, vr); right.append(mP);
 
@@ -87,16 +93,7 @@
       const bar = el('div', 'orb-bar'); const fill = el('i', ''); bar.append(fill); const pc = el('span', 'orb-pc', '');
       c.append(h, sel, what, bar, pc); cards.append(c); return { c, sel, what, fill, pc };
     });
-/*F{*//*S8*/
-    // STAR SHAPE: each corner's star in the STAR view ({n/m}); a warning when two corners' stars stand on the same points (they pile up again)
-    cEls.forEach((ce, k) => { const r = el('div', 'orb-row orb-starrow'), ss = el('select', 'slim'); C.STAR_SHAPES.forEach((v) => { const o = el('option', '', C.STAR_NAMES[v]); o.value = v; ss.append(o); });
-      ss.title = 'This corner\'s star in the STAR view: {n/m} joins every m-th of n points (one line, or gcd(n, m) polygons woven together).';
-      ss.addEventListener('change', () => { const st = S0().stars.slice(); st[k] = ss.value; put({ stars: st }); });
-      const warn = el('small', 'orb-starwarn', ''); r.append(lab('STAR'), ss, warn); ce.c.append(r);
-      widgets.push({ path: 'orb', paint: () => { const s0 = S0(), st = s0.stars, n = +st[k].split('/')[0]; ss.value = st[k]; r.style.display = s0.view === 'star' ? '' : 'none';
-        const clash = st.map((v, q) => [q, +v.split('/')[0]]).filter(([q, m]) => q !== k && (n % m === 0 || m % n === 0)).map(([q]) => q + 1);
-        warn.textContent = clash.length ? 'shares points with ' + clash.join(', ') : ''; } }); });
-/*}F*/
+
 /*F{*//*PC*/
     // ---- PRESET CORNERS (trial 62): PRESETS ON and the engine in MORPH; on each corner card its preset (LOAD from the bank, CAPTURE the
     //      sound as it is now, CLEAR). The share bar shows how much of each corner's preset is in the sound.
@@ -285,7 +282,29 @@
 /*}F*//*F{*//*S8*/
     /* the CELESTIAL EYE at ETHER (the QUADRUPLE SPIRAL pad): it changes nothing; it looks back. Its iris follows the point; inside the pupil
        the whole emblem again, and again (three deep), each looking a little behind the one outside it: eyes looking back at eyes looking on. */
-    const live8 = [0, 1, 2, 3].map(() => ({ slow: 0, hit: 0, lv: 0, w: new Float32Array(90) })), wbuf = new Float32Array(1024);   // the living stars: each corner's slow level, its hit, its level, its wave
+    /* the STAR view (trial 68): the SOLAR SPECTROSCOPE. One star of rays per corner, layered outer to inner by its colour (cream 8 points,
+       gold 6, tangerine 10, crimson 4); every ray from the hub to the star's outline (valleys DEPTH deep), dark at the hub and full at the tip.
+       It moves only with the sound: each layer reaches out as far as its engine is loud (times its share), a WAVE runs round its edge while
+       the engine sounds (alternate layers each way), and it turns (SPIN) only while it plays; at rest when everything is quiet. */
+    const solar = [0, 1, 2, 3].map(() => ({ lv: 0, ph: 0, rot: 0 }));
+    function drawSolar(x, s, L, cx, cy, Rr) {
+      const pc = s.pc && s.pc.on && !s.on, hub = Rr * 0.025, Rmax = Rr * 0.42, order = [0, 1, 2, 3].sort((p, q) => C.SOLAR[COL[q]].maxR - C.SOLAR[COL[p]].maxR);
+      for (const k of order) {
+        const Y = C.SOLAR[COL[k]], eng = pc ? s.pc.engine : s.corners[k]; if (!pc && !L.active[k]) continue; if (pc && !s.pc.slots[k]) continue;
+        const bk = bands(O.analysers[eng]); if (!bk) continue; let v = 0; for (let q = 0; q < 72; q++) v = Math.max(v, bk[q]);
+        const share = L.g[k] * L.g[k], st = solar[k], lvl = Math.min(1, v * (0.35 + 0.65 * Math.sqrt(share)) * 1.15); st.lv += (lvl - st.lv) * 0.3;
+        st.ph += 0.045 * (0.15 + 1.85 * st.lv); st.rot += 0.01 * s.stSpin * st.lv * Y.dir;
+        if (st.lv < 0.01) continue;
+        const R = Rmax * Y.maxR, amp = Rmax * 0.06 * s.stWave * 2 * Y.maxR * st.lv, g = x.createRadialGradient(cx, cy, hub, cx, cy, R * 1.1);
+        g.addColorStop(0, rgba(Y === C.SOLAR['#efe2c4'] ? '#efe2c4' : COL[k], 0)); g.addColorStop(0.28, rgba(COL[k], 0.27)); g.addColorStop(0.75, rgba(COL[k], 0.8)); g.addColorStop(1, rgba(COL[k], 1));
+        x.strokeStyle = g; x.lineWidth = Y.width; x.lineCap = 'round'; x.globalAlpha = 0.85 + 0.13 * (1 - Y.maxR); x.beginPath();
+        for (let i = 0; i < Y.rays; i++) { const th = i / Y.rays * 2 * Math.PI - Math.PI / 2, env = C.starR(th + Math.PI / 2, Y.pts, s.stDepth), wv = amp * Math.sin(Y.freq * th - st.ph * Y.dir);
+          const out = Math.max(hub + Rr * 0.03, hub + R * env * (0.25 + 0.75 * st.lv) + wv), a = th + st.rot + Y.offset;
+          x.moveTo(cx + hub * Math.cos(a), cy + hub * Math.sin(a)); x.lineTo(cx + out * Math.cos(a), cy + out * Math.sin(a)); }
+        x.stroke(); x.globalAlpha = 1; x.lineCap = 'butt';
+      }
+      x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(cx, cy, 3, 0, 7); x.fill();   // the hub (no glow)
+    }
     const gaze = [[0, 0], [0, 0], [0, 0]];
     function eyeAt(x, cx, cy, R, lvl, tgt) {
       const g = gaze[lvl]; g[0] += (tgt[0] - g[0]) * (0.22 / (lvl + 1)); g[1] += (tgt[1] - g[1]) * (0.22 / (lvl + 1));
@@ -322,7 +341,7 @@
       const cx = px(s.x), cy = py(s.y), Rr = Math.min(W, H);
       if (s.view !== 'off' && s.on) {
         const b = s.view === 'rings' ? bands() : null;
-        if (s.view === 'star' && !window.MosaicPlugin) {
+        if (s.view === 'star'/*F{*//*S8*/ && false/*}F*/ && !window.MosaicPlugin) {
           // four stars over each other: each engine's own spectrum, in its corner's colour, its size following its share. The
           // spectrum shapes one arm (lows on its centre line, highs to its sides), mirrored and repeated round K points (symmetric
           // across every axis); the four share the same points, so it stays one star made of four coloured layers that add where they overlap.
@@ -335,27 +354,7 @@
             const share = L.g[k] * L.g[k], prof = [];
             for (let j = 0; j < M; j++) { const lo = Math.floor(j * 72 / M), hi = Math.floor((j + 1) * 72 / M); let v = 0; for (let q = lo; q < hi; q++) v = Math.max(v, bk[q]); prof.push(r0 + Rr * 0.32 * Math.pow(v, 1.4) * (1 - 0.1 * j)); }
             if (prof.every((r) => r < r0 * 1.2)) continue;
-/*F{*//*S8*/            { // trial 68: LIVING STARS. Each corner's star {n/m}, filled, growing and receding with its engine, and its edge a WAVE: the engine's own
-              // waveform (what it is playing now) wrapped round the star's outline (mirrored: balanced), eased from frame to frame. The outline is the {n/m}
-              // star's own (its valleys sharper on a hit); the size its loudness and share. The woven {n/m} lines faintly inside it.
-              const SP = String(s.stars && s.stars[k] || C.STAR_DEF[k]).split('/').map(Number), n = SP[0], m = SP[1], gcd = (a, b) => (b ? gcd(b, a % b) : a), comps = gcd(n, m);
-              let lv = 0; for (let q = 0; q < 72; q++) lv = Math.max(lv, bk[q]);
-              const st = live8[k]; st.slow += (lv - st.slow) * 0.08; st.hit = Math.max(st.hit * 0.82, Math.max(0, lv - st.slow) * 2.5); st.lv += (lv - st.lv) * 0.25;
-              { const a2 = O.analysers[s.corners[k]]; if (a2) { a2.getFloatTimeDomainData(wbuf); let mx = 1e-4; for (let q = 0; q < 720; q++) mx = Math.max(mx, Math.abs(wbuf[q]));
-                  for (let q = 0; q < 90; q++) st.w[q] += (wbuf[q * 8] / mx - st.w[q]) * 0.5; } }   // the waveform, normalised, eased
-              const Rb = r0 * 2 + Rr * 0.2 * (0.3 + 0.7 * Math.pow(st.lv, 1.1)) * (0.55 + 0.45 * Math.sqrt(share)), innerG = Math.cos(Math.PI * m / n) / Math.cos(Math.PI * (m - 1) / n);
-              const inner = Math.max(0.15, Math.min(0.92, innerG * (1 - 0.35 * Math.min(1, st.hit)))), sec = 2 * Math.PI / n, hs = sec / 2, N = 360, amp = 0.22 * Math.min(1, st.lv * 1.5);
-              const outline = (l) => inner / (inner * Math.cos(l) + ((1 - inner * Math.cos(hs)) / Math.sin(hs)) * Math.sin(l));   // a straight-edged star, tip at l = 0
-              const wave = (u) => { const d = Math.min(u, 1 - u) * 2 * 89, i0 = Math.floor(d), f = d - i0; return st.w[i0] + (st.w[Math.min(89, i0 + 1)] - st.w[i0]) * f; };
-              x.beginPath();
-              for (let i = 0; i <= N; i++) { const u = i / N, th = u * 2 * Math.PI, l = Math.abs(((th % sec) + sec) % sec - hs), r = Rb * outline(hs - l) * (1 + amp * wave(u)), a = th - Math.PI / 2;
-                if (i) x.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); else x.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
-              x.closePath(); x.fillStyle = rgba(COL[k], 0.07 + 0.22 * share); x.fill(); x.strokeStyle = rgba(COL[k], 0.45 + 0.55 * share); x.lineWidth = 1.2; x.stroke();
-              const tip = []; for (let j = 0; j < n; j++) { const a = -Math.PI / 2 + j * sec, r = Rb * (1 + amp * wave(j / n)); tip.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
-              x.beginPath(); for (let c0 = 0; c0 < comps; c0++) { let j = c0; x.moveTo(tip[j][0], tip[j][1]); for (let i = 0; i < n / comps; i++) { j = (j + m) % n; x.lineTo(tip[j][0], tip[j][1]); } x.closePath(); }
-              x.strokeStyle = rgba(COL[k], 0.15 + 0.2 * share); x.lineWidth = 0.8; x.stroke();
-              continue; }
-/*}F*//*F{*//*ST*/            { // trial 67: each engine a true star polygon {n/m}: MOSAIC {8/3} octagram, WT {6/2} hexagram (two triangles, the Seed of Life's grid),
+/*F{*//*ST*/            { // trial 67: each engine a true star polygon {n/m}: MOSAIC {8/3} octagram, WT {6/2} hexagram (two triangles, the Seed of Life's grid),
               // FORMULA {10/3} decagram, ELEMENTS {12/5} dodecagram. Regular: every point as long as its engine is loud (the spectrum a slight
               // shimmer on the points), the whole star with its share; drawn as lines (no light added up in the middle)
               const SP = [[8, 3], [6, 2], [10, 3], [12, 5]][k], n = SP[0], m = SP[1], gcd = (a, b) => (b ? gcd(b, a % b) : a), comps = gcd(n, m), half = n / 2 + 1, V = [];
@@ -383,7 +382,8 @@
           hist.forEach((h, age) => { const r0 = Rr * (0.06 + age * 0.016); for (let i = 0; i < 72; i++) { const v = h[i]; if (v < 0.08) continue; const a = -Math.PI / 2 + i / 72 * Math.PI; for (const sgn of [1, -1]) { const aa = -Math.PI / 2 + sgn * (a + Math.PI / 2); x.strokeStyle = rgba(col, v * (1 - age / 28) * 0.8); x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx + r0 * Math.cos(aa), cy + r0 * Math.sin(aa)); x.lineTo(cx + (r0 + 3 + 9 * v) * Math.cos(aa), cy + (r0 + 3 + 9 * v) * Math.sin(aa)); x.stroke(); } } });
         }
       }
-/*F{*//*S8*/      if (s.skin === 'spiral4' && s.eye) drawEye(x, W, H, L);
+/*F{*//*S8*/      if (s.view === 'star' && !window.MosaicPlugin && (s.on || (s.pc && s.pc.on))) drawSolar(x, s, L, cx, cy, Rr);
+      if (s.skin === 'spiral4' && s.eye) drawEye(x, W, H, L);
 /*}F*/      // the path: a periodic shape drawn whole, an attractor / Chaos / SEQ steps as the trail it leaves
       if (s.orbit && s.size > 0.005) {
         x.strokeStyle = 'rgba(239,226,196,.55)'; x.lineWidth = 1.3; x.beginPath();

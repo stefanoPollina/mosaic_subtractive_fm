@@ -105,8 +105,8 @@
 /*F{*//*Q4*/    q.skin = q.skin === 'spiral4' ? 'spiral4' : 'grid';
 /*}F*//*F{*//*SL*/    q.bloom = clamp(num(+q.bloom, 0.5), 0, 1); q.breathe = clamp(num(+q.breathe, 0), 0, 1); q.petals = q.petals >= 3 ? clamp(Math.round(num(+q.petals, 0)), 3, 8) : 0;
 /*}F*/    if (['star', 'rings', 'off'].indexOf(q.view) < 0) q.view = 'star';/*F{*//*S8*/
-    // trial 68: the STAR view's shape per corner (LIVING STARS); the eye at ETHER
-    q.stars = [0, 1, 2, 3].map((k) => (Array.isArray(q.stars) && STAR_SHAPES.indexOf(q.stars[k]) >= 0 ? q.stars[k] : STAR_DEF[k])); q.eye = q.eye !== false;
+    // trial 68: the STAR view as the SOLAR SPECTROSCOPE (WAVE, SPIN, DEPTH); the eye at ETHER
+    q.stWave = clamp(num(+q.stWave, 0.5), 0, 1); q.stSpin = clamp(num(+q.stSpin, 0.18), 0, 1); q.stDepth = clamp(num(+q.stDepth, 0.54), 0.3, 0.85); q.eye = q.eye !== false;
 /*}F*/ q.repeats = clamp(Math.round(num(+q.repeats, 4)), 1, 16);
     return q;
   }
@@ -403,11 +403,13 @@
   const wellDepth = (x, y, k) => clamp(1 - Math.hypot(x - WELL_POS[k][0], y - WELL_POS[k][1]) / WELL_R, 0, 1);
   const inEther = (x, y) => Math.abs(x - 0.5) + Math.abs(y - 0.5) < ETHER_R;
 /*}F*//*F{*//*S8*/
-  // the STAR view's shapes {n/m} (even points): one line ({8/3} {10/3} {12/5}) or gcd(n, m) polygons woven together
-  const STAR_SHAPES = ['6/2', '8/2', '8/3', '10/2', '10/3', '10/4', '12/3', '12/4', '12/5'], STAR_DEF = ['8/3', '6/2', '10/3', '12/5'];
-  const STAR_NAMES = { '6/2': '{6/2} 2 TRIANGLES', '8/2': '{8/2} 2 SQUARES', '8/3': '{8/3} ONE LINE', '10/2': '{10/2} 2 PENTAGONS', '10/3': '{10/3} ONE LINE', '10/4': '{10/4} 2 PENTAGRAMS', '12/3': '{12/3} 3 SQUARES', '12/4': '{12/4} 4 TRIANGLES', '12/5': '{12/5} ONE LINE' };
-  Object.assign(DEF, { stars: STAR_DEF.slice(), eye: true });
+  // trial 68: the STAR view's SOLAR SPECTROSCOPE: one star layer of rays per corner (outer to inner by colour: cream 8 points, gold 6, tangerine 10,
+  // crimson 4), each grown and waved by its engine; starR is a straight-edged regular star's outline (tips at 1, valleys at `inner`)
+  const SOLAR = { '#efe2c4': { pts: 8, rays: 160, maxR: 1, width: 1.5, freq: 16, dir: 1, offset: 0 }, '#e2a84a': { pts: 6, rays: 120, maxR: 0.817, width: 2, freq: 12, dir: -1, offset: 0.52 },
+    '#f08a3c': { pts: 10, rays: 100, maxR: 0.63, width: 2.4, freq: 14, dir: 1, offset: 0.22 }, '#e0503c': { pts: 4, rays: 76, maxR: 0.447, width: 2.8, freq: 10, dir: -1, offset: 0.63 } };
+  Object.assign(DEF, { stWave: 0.5, stSpin: 0.18, stDepth: 0.54, eye: true });
+  function starR(th, n, inner) { const sec = TAU / n, half = sec / 2, l = Math.abs((((th % sec) + sec) % sec) - half); return inner / (inner * cos(l) + ((1 - inner * cos(half)) / sin(half)) * sin(l)); }
 /*}F*/  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
-    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*//*F{*//*S8*/, STAR_SHAPES, STAR_DEF, STAR_NAMES/*}F*/ };
+    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*//*F{*//*S8*/, SOLAR, starR/*}F*/ };
   if (typeof module !== 'undefined' && module.exports) module.exports = ORB; else root.MosaicORBCore = ORB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
