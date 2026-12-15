@@ -104,7 +104,10 @@
     if (!Array.isArray(q.corners) || q.corners.length !== 4 || q.corners.some((c) => ENGINES.indexOf(c) < 0) || new Set(q.corners).size !== 4) q.corners = DEF.corners.slice();
 /*F{*//*Q4*/    q.skin = q.skin === 'spiral4' ? 'spiral4' : 'grid';
 /*}F*//*F{*//*SL*/    q.bloom = clamp(num(+q.bloom, 0.5), 0, 1); q.breathe = clamp(num(+q.breathe, 0), 0, 1); q.petals = q.petals >= 3 ? clamp(Math.round(num(+q.petals, 0)), 3, 8) : 0;
-/*}F*/    if (['star', 'rings', 'off'].indexOf(q.view) < 0) q.view = 'star'; q.repeats = clamp(Math.round(num(+q.repeats, 4)), 1, 16);
+/*}F*/    if (['star', 'rings', 'off'].indexOf(q.view) < 0) q.view = 'star';/*F{*//*S8*/
+    // trial 68: the STAR view's shape per corner (LIVING STARS); the eye at ETHER
+    q.stars = [0, 1, 2, 3].map((k) => (Array.isArray(q.stars) && STAR_SHAPES.indexOf(q.stars[k]) >= 0 ? q.stars[k] : STAR_DEF[k])); q.eye = q.eye !== false;
+/*}F*/ q.repeats = clamp(Math.round(num(+q.repeats, 4)), 1, 16);
     return q;
   }
 
@@ -399,7 +402,12 @@
   const wellMap = (x, y) => { const dx = x - 0.5, dy = y - 0.5; return [clamp(0.5 + dx + dy, 0, 1), clamp(0.5 + dy - dx, 0, 1)]; };   // N -> top left, E -> top right, W -> bottom left, S -> bottom right
   const wellDepth = (x, y, k) => clamp(1 - Math.hypot(x - WELL_POS[k][0], y - WELL_POS[k][1]) / WELL_R, 0, 1);
   const inEther = (x, y) => Math.abs(x - 0.5) + Math.abs(y - 0.5) < ETHER_R;
+/*}F*//*F{*//*S8*/
+  // the STAR view's shapes {n/m} (even points): one line ({8/3} {10/3} {12/5}) or gcd(n, m) polygons woven together
+  const STAR_SHAPES = ['6/2', '8/2', '8/3', '10/2', '10/3', '10/4', '12/3', '12/4', '12/5'], STAR_DEF = ['8/3', '6/2', '10/3', '12/5'];
+  const STAR_NAMES = { '6/2': '{6/2} 2 TRIANGLES', '8/2': '{8/2} 2 SQUARES', '8/3': '{8/3} ONE LINE', '10/2': '{10/2} 2 PENTAGONS', '10/3': '{10/3} ONE LINE', '10/4': '{10/4} 2 PENTAGRAMS', '12/3': '{12/3} 3 SQUARES', '12/4': '{12/4} 4 TRIANGLES', '12/5': '{12/5} ONE LINE' };
+  Object.assign(DEF, { stars: STAR_DEF.slice(), eye: true });
 /*}F*/  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
-    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*/ };
+    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*//*F{*//*S8*/, STAR_SHAPES, STAR_DEF, STAR_NAMES/*}F*/ };
   if (typeof module !== 'undefined' && module.exports) module.exports = ORB; else root.MosaicORBCore = ORB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
