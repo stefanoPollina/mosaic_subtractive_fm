@@ -35,7 +35,11 @@ EL = D / 'elements'
 for n in ('elements-dsp.js', 'elements-controller.js', 'page-builder.js', 'presets.js', 'style.css'): swap(EL / n)
 swap(OB / 'orb.js')
 # the RHYTHM lanes: on/off and HUMAN record into SEQ knob lanes; CALLBACK is a counter (any lane step that moves it calls back)
-at("  .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));\n{ const m = AUTO_DESTS.find((d) => d.path === 'elementsLab.damp'); if (m) m.label = 'ELEMENTS MUTE'; }/*}F*/", JS("\nAUTO_DESTS.push({ path: 'elementsLab.rHuman', label: 'ELEMENTS RHYTHM HUMAN', min: 0, max: 1, group: 'Elements' }, { path: 'elementsLab.rhythm', label: 'ELEMENTS RHYTHM ON', min: 0, max: 1, step: 1, group: 'Elements' });"))
+at("  .map(([k, label]) => ({ path: 'elementsLab.' + k, label: 'ELEMENTS ' + label, min: 0, max: 1, group: 'Elements' })));\n{ const m = AUTO_DESTS.find((d) => d.path === 'elementsLab.damp'); if (m) m.label = 'ELEMENTS MUTE'; }/*}F*/", JS("\nAUTO_DESTS.push({ path: 'elementsLab.rHuman', label: 'ELEMENTS RHYTHM HUMAN', min: 0, max: 1, group: 'Elements' }, { path: 'elementsLab.rhythm', label: 'ELEMENTS RHYTHM ON', min: 0, max: 1, step: 1, group: 'Elements' }, { path: 'elementsLab.rSel', label: 'ELEMENTS RHYTHM', min: 0, max: 13, step: 1, group: 'Elements' });"))
+RP = (D / 'elements' / 'rhythm_presets.js').read_text(encoding='utf-8')
+if '/*}F*/' in RP or '</script' in RP: sys.exit('rhythm_presets.js contains a marker')
+at("names: ['Centre heartbeat', 'Wood body', 'Rim slap', 'Rattles on the back'] } };\n    })];\n  })()", JS(',\n' + RP))
+
 if strip(src) != orig: sys.exit('CHECK FAILED: trial 63 without its RY blocks differs from trial 62')
 out = D / 'mosaic-formula-trial-63.html'
 out.write_text(src, encoding='utf-8')

@@ -136,7 +136,7 @@
 /*}F*//*F{*//*DV*/
   Object.assign(DEF, { heat: 0.5, wet: 0.5, hide: 0.4, fur: false, back: 'none', low: 'off', lowAmt: 0.5, skin: 0.5, presence: 0.5, warmth: 0, tail: 0.5, rsWet: 0.5, rsSize: 0.5, rsEcho: 0.5, rsTone: 0.5, drone1: 'tonic', drone2: 'fifth', droneLvl: 0.7 });/*F{*//*RY*/
   // RHYTHMS (trial 63): the drum plays a rhythm on a held key (the engine reads rPos .. rKind; the page keeps the text)
-  Object.assign(DEF, { rhythm: false, rName: 'Journey Pulse', rText: 'DUM DUM | DUM DUM', rMode: 'beats', rDiv: 2, rHuman: 0.3, rAccel: 0, rTimer: 0, rCall: 0 });
+  Object.assign(DEF, { rhythm: false, rName: 'Journey Pulse', rText: 'DUM DUM | DUM DUM', rMode: 'beats', rDiv: 2, rHuman: 0.3, rAccel: 0, rTimer: 0, rCall: 0, rSel: 0 });
 /*}F*/   // + ENHANCE, ROOM reshape: neutral
   /* ROOM: each SPACE is the room's own preset (its reverb and its early echo); REVERB, DECAY, ECHO and TONE reshape it from there (x1 in the middle).
      ECHO is the room's feedback echo: more of it also draws the reverb out a little, so the tail follows the echo's style. */
@@ -297,7 +297,9 @@
 /*}F*/        // the SEQ gesture lane writes gesture (0..5), the page writes excite: whichever changed wins
         const g = Math.round(+lab.gesture);
         if (lab.gesture !== undefined && g !== S.gesture && DSP.EXCITES[g] && lab.excite === S.excite) lab.excite = DSP.EXCITES[g];
-        Object.assign(S, sane(lab)); lab.gesture = S.gesture;
+/*F{*//*RY*/        // the SEQ RHYTHM lane (0 .. the library's last): a step that moves it switches the rhythm (the menu writes the name too, so it wins then)
+        if (!fresh && lab.rSel !== undefined && Math.round(+lab.rSel) !== Math.round(+S.rSel || 0) && lab.rName === S.rName) { const f = DSP.RECore.RHYTHMS[Math.round(+lab.rSel)]; if (f) Object.assign(lab, { rName: f[0], rText: f[1], rMode: f[2], rDiv: f[3] }); }
+/*}F*/        Object.assign(S, sane(lab)); lab.gesture = S.gesture;
 /*F{*//*BM*/        if (lab.mText !== undefined || lab.mouth) ['mPos', 'mDur', 'mCode', 'mVel', 'mGl', 'mVox', 'mBend', 'mCycle'].forEach((k) => { lab[k] = S[k]; });   // the read phrase travels with the patch (the plugin plays it)
 /*}F*//*F{*//*RY*/        if (lab.rText !== undefined || lab.rhythm) ['rPos', 'rMs', 'rVel', 'rZone', 'rKind', 'rCycle'].forEach((k) => { lab[k] = S[k]; });   // the read rhythm travels with the patch (the plugin plays it)
 /*}F*/        if (fresh) presetOn = S.on;

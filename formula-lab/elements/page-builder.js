@@ -224,7 +224,7 @@
         'Callback Ready Pulse': 'A steady pulse to play the CALLBACK from.' };
       (RC ? RC.RHYTHMS : []).forEach(([n]) => { const o = el('option', '', n); o.value = n; o.title = TIPS[n] || ''; rSel.append(o); });
       { const o = el('option', '', 'Custom'); o.value = 'Custom'; rSel.append(o); }
-      rSel.addEventListener('change', () => { const f = RC && RC.RHYTHMS.find((x) => x[0] === rSel.value); if (f) put({ rhythm: true, rName: f[0], rText: f[1], rMode: f[2], rDiv: f[3] }); });
+      rSel.addEventListener('change', () => { const f = RC && RC.RHYTHMS.find((x) => x[0] === rSel.value); if (f) put({ rhythm: true, rName: f[0], rText: f[1], rMode: f[2], rDiv: f[3], rSel: RC.RHYTHMS.indexOf(f) }); });
       const rest = el('div', 're-ryrest');
       rest.append(lab('GRID')); tip(segs(rest, 'elementsLab.rMode', [['beats', 'BEATS'], ['steps', 'STEPS']]), 'BEATS: each | group fills one beat (2 strokes = 8ths, 3 = triplets, 4 = 16ths). STEPS: every stroke is one STEP.');
       rest.append(lab('STEP')); tip(segs(rest, 'elementsLab.rDiv', [[1, '1/4'], [2, '1/8'], [3, '1/8T'], [4, '1/16'], [6, '1/16T'], [8, '1/32']]), 'STEPS: how long a step is.');
