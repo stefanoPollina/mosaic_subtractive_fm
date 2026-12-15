@@ -1298,7 +1298,7 @@
      The page parses the text (RECore.parseRhythm); the engine plays the arrays rPos (beats), rMs, rVel, rZone (-1: the POSITION knob), rKind
      (0 open, 1 muted). The strike itself is the instrument's own (the same key re-strikes the skin that is still ringing). */
   {
-    const RY_MAX = 64, R0 = RECore.prototype, on = R0.noteOn, off = R0.noteOff, ren = R0.render, sp = R0.setParams, pan = R0.panic;
+    const RY_MAX = /*F{*//*GS*/160 || /*}F*/64, R0 = RECore.prototype, on = R0.noteOn, off = R0.noteOff, ren = R0.render, sp = R0.setParams, pan = R0.panic;
     // a rhythm running (or a CALLBACK) counts as sounding, so the worklet goes on rendering between its strokes
     { const av = R0.activeVoices; R0.activeVoices = function () { const n = av.call(this); return n > 0 ? n : this.ryRun || this.ryCall ? 1 : 0; }; }
     // strokes: [zone (0 centre .. 1 rim), kind]; DUM a deep open centre bass, DUB a little out, TA the warm mid ring, TI towards the rim,
@@ -1435,6 +1435,141 @@
         const e = this.ryQ.shift(); this.ryStrike(e[1], e[2], e[3]);
       }
       if (!(this.p.rAccel > 0) && this.t - this.mSyncT < 2 * this.sr) this.ryBeat = this.mBeat;
+    };
+  }
+/*}F*//*F{*//*GS*/
+  /* MICRO GHOSTS (trial 64): what makes the frame drum sing. A step can carry soft strokes after its main one, each to the ms:
+     DUM+(ta)>40+(ti)@15>90 = DUM, a ghost TA 40 ms later, a TI at 15 % 90 ms later. @N = loudness in %. A (ghost) is a fingertip: it
+     touches the skin that is still ringing and adds to it (the beater's re-hit halves the ring; a finger hardly damps it), near the edge.
+     GHOST fills the empty slots of the grid with fingertip ghosts, different every bar, at G-LVL, leaning FEEL ms late (or early). */
+  {
+    const R0 = RECore.prototype, sp = R0.setParams, fill = R0.ryFill, strike = R0.ryStrike, GS_MAX = 160;
+    const STROKES = { DUM: [0.04, 0], DOUM: [0.04, 0], DUB: [0.35, 0], TA: [0.55, 0], TI: [0.75, 0], KA: [0.9, 0], TEK: [0.96, 0], M: [0.1, 1] };
+    const PART = /^(\()?([A-Za-z]+)(\))?((?:[<>]\d+(?:\.\d+)?|@\d+(?:\.\d+)?|[~*_!])*)$/;
+    function parse(text, mode, div) {
+      const out = { pos: [], ms: [], vel: [], zone: [], kind: [], cycle: 1, bad: [] };
+      const groups = String(text || '').split('|').map((g) => g.trim().split(/\s+/).filter(Boolean));
+      const push = (b, ms, vel, z, k) => { if (out.pos.length < GS_MAX) { out.pos.push(b); out.ms.push(ms); out.vel.push(vel); out.zone.push(z); out.kind.push(k); } };
+      const part = (tok, b, step) => {
+        const m = PART.exec(tok); if (!m) { out.bad.push(tok); return; }
+        const name = m[2], S = STROKES[name.toUpperCase()]; if (!S) { out.bad.push(tok); return; }
+        const ghost = !!m[1];
+        let vel = ghost ? 0.35 : name === name.toUpperCase() && name.length > 1 || name === 'M' ? 1 : 0.72, ms = 0, kind = ghost ? 2 : S[1], flam = false, ruff = false, acc = 0;
+        const re = /([<>])(\d+(?:\.\d+)?)|@(\d+(?:\.\d+)?)|([~*_!])/g; let r;
+        while ((r = re.exec(m[4] || ''))) {
+          if (r[1]) ms += (r[1] === '>' ? 1 : -1) * Math.min(1000, +r[2]); else if (r[3]) vel = Math.min(1.2, +r[3] / 100);
+          else if (r[4] === '~') flam = true; else if (r[4] === '*') ruff = true; else if (r[4] === '_') kind = 1; else acc += 0.15;
+        }
+        vel = Math.min(1.2, vel + acc);
+        if (flam) push(b, ms - 25, vel * 0.45, Math.min(1, S[0] + 0.1), ghost ? 2 : 0);
+        if (ruff) { push(b, ms, vel * 0.55, S[0], 0); push(b + step / 3, ms, vel * 0.7, S[0], 0); push(b + 2 * step / 3, ms, vel, S[0], kind); return; }
+        push(b, ms, vel, S[0], kind);
+      };
+      const one = (tok, b, step) => tok.split('+').forEach((pt, i) => { if (i === 0 && (pt === '.' || pt === '-' || pt === '')) return; part(pt, b, step); });
+      if (mode === 'steps') { const d = [1, 2, 3, 4, 6, 8].indexOf(+div) >= 0 ? +div : 2; let i = 0; for (const g of groups) for (const t of g) { one(t, i / d, 1 / d); i++; } out.cycle = Math.max(1, i) / d; }
+      else { groups.forEach((g, gi) => g.forEach((t, j) => one(t, gi + j / g.length, 1 / g.length))); out.cycle = Math.max(1, groups.length); }
+      out.cycle = Math.min(64, out.cycle);
+      return out;
+    }
+    RECore.parseRhythm = parse; RECore.RY_PART = PART;
+    Object.assign(DEFAULT_PARAMS, { rGhost: 0, rGhLvl: 0.25, rGhFeel: 0, rGhDiv: 4 });
+    R0.setParams = function (p) {
+      sp.call(this, p); const q = this.p; p = p || {};
+      q.rGhost = clamp(num(p.rGhost, q.rGhost), 0, 1); q.rGhLvl = clamp(num(p.rGhLvl, q.rGhLvl), 0, 1); q.rGhFeel = clamp(num(p.rGhFeel, q.rGhFeel), -40, 40);
+      q.rGhDiv = [2, 3, 4, 6, 8].indexOf(+p.rGhDiv) >= 0 ? +p.rGhDiv : q.rGhDiv;
+      if (p.rPos && p.rMs && p.rKind && this.rPos) for (let i = 0; i < this.rN; i++) { this.rMs[i] = clamp(num(p.rMs[i], 0), -1000, 1000); const k = Math.round(num(p.rKind[i], 0)); this.rKind[i] = k === 1 || k === 2 ? k : 0; }
+    };
+    function hash(i, c, salt) { let u = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(c + 11, 0x85ebca6b) ^ salt) >>> 0; u = rngStep(rngStep(u)); return u / 4294967296; }
+    R0.ryFill = function () {
+      const c = this.ryNextCyc; fill.call(this);
+      const P = this.p; if (!(P.rGhost > 0)) return;
+      const inc = this.mInc * this.ryRate(), base = c * this.rCycle, d = P.rGhDiv, n = Math.round(this.rCycle * d), hu = P.rHuman;
+      for (let k = 0; k < n; k++) {
+        const pos = k / d; let busy = false;
+        for (let i = 0; i < this.rN; i++) if (Math.abs(this.rPos[i] - pos) < 0.5 / d && this.rKind[i] !== 2) { busy = true; break; }
+        if (busy || hash(k, c, 0x61) >= P.rGhost) continue;
+        const lv = P.rGhLvl * (0.55 + 0.45 * hash(k, c, 0x62)), ms = P.rGhFeel + hu * 8 * (hash(k, c, 0x63) * 2 - 1), z = 0.78 + 0.18 * hash(k, c, 0x64);
+        this.ryQ.push([Math.round(this.t + (base + pos - this.ryBeat) / inc + ms * this.sr / 1000), lv, z, 2]);
+      }
+      this.ryQ.sort((a, b) => a[0] - b[0]);
+    };
+    R0.ryStrike = function (vel, zone, kind) {
+      if (kind !== 2) return strike.call(this, vel, zone, kind);
+      // a fingertip: the finger, near the edge (soft strokes otherwise land nearer the centre: undone here), and the ring hardly damped
+      const P = this.p, km = P.mallet, v01 = clamp(vel * (0.35 + 0.65 * this.ryKeyVel), 0, 1);
+      P.mallet = 'finger'; strike.call(this, vel, zone < 0 ? -1 : clamp(zone + (0.65 - v01) * 0.6, 0, 1), 0); P.mallet = km;
+      for (const v of this.voices) if (v.active && v.id === 'ry') { v.chk = Math.max(1, Math.round(0.002 * this.sr)); v.chkG = Math.exp(Math.log(0.93) / v.chk); }
+    };
+  }
+/*}F*//*F{*//*EQ*/
+  /* ENHANCE as an EQ bus (trial 64): every dial on every instrument. SKIN, PRESENCE, WARMTH and BASS already run on the whole output;
+     here LOW's 808 / KICK / SUB for the instruments whose voices have no per-voice LOW (the breath ones and the particle ones), and TAIL
+     for the breath ones (the struck ones stretch their own modes). 808 / KICK: the swept sine under each new note. SUB: the octave
+     under the note sounding, following the instrument's own loudness. TAIL up: a dark bloom after the breath; down: the breath tightened. */
+  {
+    const R0 = RECore.prototype, ren = R0.render, on = R0.noteOn, av = R0.activeVoices;
+    const EQ_PK = { oceandrum: 0.33, rainstick: 0.92, chimes: 0.17, naf: 0.39, fujara: 0.75, shakuhachi: 0.48, didgeridoo: 0.93, conch: 0.37, droneflute: 0.66, tripleflute: 0.83 };   // each one's peak at its defaults
+    const isBus = (I) => !!I && (!!I.ba || I.core === 'particles');
+    const lowMode = (P) => (P.lowAmt > 0 ? (P.low === '808' ? 1 : P.low === 'kick' ? 2 : P.low === 'sub' ? 3 : 0) : 0);
+    const keyHz = (core, I) => { for (const v of core.voices) if (v.active && v.ba && !(v.fade > 0)) return 440 * baExp2((v.semi - 69) / 12); return core.eqF || 0; };
+    R0.noteOn = function (id, note, vel) {
+      const r = on.call(this, id, note, vel), P = this.p, I = INSTRUMENTS[P.inst], m = lowMode(P);
+      if (!isBus(I)) return r;
+      const v01 = clamp(num(vel, 100) / 127, 0, 1);
+      if (I.ba) { for (const v of this.voices) if (v.active && v.ba && !(v.fade > 0)) { this.eqF = 440 * baExp2((v.semiT - 69) / 12); break; } }
+      else this.eqF = this.noteHz(I, note);
+      if (m === 1 || m === 2) {   // the thump: the same swept sine the struck voices have (RECore.lowTick), on the bus
+        const T = this.eqT || (this.eqT = {}), sr = this.sr, sweep = m === 1 ? 12 : 24, dec = (m === 1 ? 0.7 : 0.28) * Math.pow(2, (P.tail - 0.5) * 1.5);
+        T.lowF = 0.5 * this.eqF / sr; T.lowSw = sweep * 0.05776226504666211; T.lowS = 1; T.lowSD = baExp(-1 / ((m === 1 ? 0.05 : 0.025) * sr)); T.lowD = baExp(-1 / (dec * sr));
+        T.lowA = (EQ_PK[P.inst] || 0.5) * (0.3 + 0.7 * P.force / 0.45 > 1.6 ? 1.6 : 0.3 + 0.7 * P.force / 0.45) * P.lowAmt * (m === 2 ? 0.75 : 0.55) * (0.35 + 0.65 * v01);   // as loud as this instrument plays (its peak at the default force) T.lowAt = 0; T.lowAtN = Math.max(1, Math.round(0.0015 * sr));
+        if (!(T.lowPh >= 0)) T.lowPh = 0; T.lowC = 0; T.lowR = 1;
+      }
+      return r;
+    };
+    R0.activeVoices = function () { const n = av.call(this); return n > 0 ? n : this.eqBusy ? 1 : 0; };
+    const TD = [1433, 1601, 1867, 2053];
+    R0.render = function (L, R, off, n) {
+      ren.call(this, L, R, off, n);
+      const P = this.p, I = INSTRUMENTS[P.inst], sr = this.sr; if (!isBus(I)) { this.eqBusy = 0; return; }
+      const m = lowMode(P), T = this.eqT, thump = !!T && T.lowA > 1e-6 && (m === 1 || m === 2), sub = m === 3, tail = !!I.ba && P.tail !== 0.5;
+      if (!thump && !sub && !tail && !this.eqRing) { this.eqBusy = 0; return; }
+      let busy = 0;
+      if (thump) { for (let i = off; i < off + n; i++) { const y = RECore.lowTick(T); L[i] += y; R[i] += y; } if (T.lowA > 1e-6) busy = 1; }
+      if (sub) {   // the octave under, as loud as the instrument is now (5 ms up, 120 ms down), gliding with the breath's slurs
+        const f = keyHz(this, I) * 0.5, aA = 1 - baExp(-1 / (0.005 * sr)), aR = 1 - baExp(-1 / (0.12 * sr)), g = P.lowAmt * (I.ba ? 0.8 : 1.2);
+        if (!(this.eqPh >= 0)) { this.eqPh = 0; this.eqE = 0; this.eqFs = f; }
+        let e = this.eqE, ph = this.eqPh, fs = this.eqFs || f; const fg = 1 - baExp(-1 / (0.02 * sr));
+        for (let i = off; i < off + n; i++) {
+          const x = 0.5 * ((L[i] < 0 ? -L[i] : L[i]) + (R[i] < 0 ? -R[i] : R[i])); e += (x > e ? aA : aR) * (x - e);
+          fs += fg * (f - fs); ph += fs / sr; if (ph >= 1) ph -= 1; const y = g * e * baSin(6.283185307179586 * ph); L[i] += y; R[i] += y;
+        }
+        this.eqE = e; this.eqPh = ph; this.eqFs = fs; if (e > 1e-5) busy = 1;
+      }
+      if (tail || this.eqRing) {
+        if (!this.eqD) { this.eqD = TD.map((d) => new Float64Array(Math.ceil(d * sr / 48000) + 2)); this.eqW = [0, 0, 0, 0]; this.eqLp = new Float64Array(4); this.eqPk = 0; this.eqF2 = 0; this.eqG = 1; }
+        const t = P.tail;
+        if (t > 0.5 || this.eqRing) {   // up: four damped combs (a dark bloom of 0.3 .. 4 s), mixed in up to half
+          const amt = t > 0.5 ? (t - 0.5) * 2 : 0, T60 = 0.3 + 3.7 * amt, mix = 0.5 * amt, lp = 0.35; let ring = 0;
+          const D = this.eqD, W = this.eqW, Lp = this.eqLp, fb = D.map((d) => Math.pow(10, -3 * (d.length - 2) / sr / Math.max(0.05, T60)));
+          for (let i = off; i < off + n; i++) {
+            const x = amt > 0 ? 0.25 * (L[i] + R[i]) : 0; let yl = 0, yr = 0;
+            for (let j = 0; j < 4; j++) { const d = D[j], len = d.length - 2, w = W[j], o = d[w]; Lp[j] += lp * (o - Lp[j]); d[w] = x + Lp[j] * fb[j]; W[j] = w + 1 >= len ? 0 : w + 1; if (j & 1) yr += o; else yl += o; const a = o < 0 ? -o : o; if (a > ring) ring = a; }
+            L[i] += mix * yl; R[i] += mix * yr;
+          }
+          this.eqRing = ring > 1e-6 ? 1 : 0; if (this.eqRing) busy = 1;
+          if (!this.eqRing && !(t > 0.5)) { this.eqD.forEach((d) => d.fill(0)); this.eqLp.fill(0); }
+        }
+        if (t < 0.5) {   // down: below a third of the recent peak the breath is pressed down (up to 1 : 4), so it ends sooner and drier
+          const amt = (0.5 - t) * 2, pd = baExp(-1 / (0.6 * sr)), fa = 1 - baExp(-1 / (0.003 * sr)), fr = 1 - baExp(-1 / (0.04 * sr)), gs = 1 - baExp(-1 / (0.005 * sr));
+          let pk = this.eqPk, e = this.eqF2, g = this.eqG;
+          for (let i = off; i < off + n; i++) {
+            const x = 0.5 * ((L[i] < 0 ? -L[i] : L[i]) + (R[i] < 0 ? -R[i] : R[i])); pk = x > pk ? x : pk * pd; e += (x > e ? fa : fr) * (x - e);
+            const th = 0.33 * pk, want = e < th && th > 1e-9 ? Math.pow(e / th, 3 * amt) : 1; g += gs * (want - g); L[i] *= g; R[i] *= g;
+          }
+          this.eqPk = pk; this.eqF2 = e; this.eqG = g;
+        }
+      }
+      this.eqBusy = busy;
     };
   }
 /*}F*/  /* ---------------- AudioWorklet ---------------- */

@@ -6,7 +6,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), h); threading.Thread(
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg = b.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto('http://127.0.0.1:8765/mosaic-formula-trial-63.html'); time.sleep(4)
+    pg.goto('http://127.0.0.1:8765/'+(sys.argv[1] if len(sys.argv)>1 else 'mosaic-formula-trial-63.html')+''); time.sleep(4)
     pg.evaluate("() => window.MosaicElements.bridge.load('ORB — Elemental Drum')"); time.sleep(1.5)
     def at(x, y): pg.evaluate("(o) => window.__orbPut(Object.assign({ orbit: false, focus: 1 }, o))", {'x': x, 'y': y}); time.sleep(0.7); return pg.evaluate('() => +window.MosaicElements.S.heat.toFixed(3)')
     h0 = [at(1, 0), at(0, 1)]

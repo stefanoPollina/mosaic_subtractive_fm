@@ -135,6 +135,22 @@
 .re-drones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px}.re-drones .re-row.re-stack{grid-template-columns:50px minmax(0,1fr)}.re-drones .segs button{font-size:9px;padding:0 2px}
 .page-elements .re-mouth.re-folded{flex-direction:row;align-items:center;gap:12px}.page-elements .re-mouth.re-folded>h3{flex:0 0 auto}
 .page-elements .segs.re-grid3{gap:2px}.page-elements .segs.re-grid3 button{height:18px}
+/*}F*//*F{*//*GS*/
+/* trial 64: the RHYTHM page and its STEP SEQUENCER */
+.re-v-rhythm .re-main>.re-panel:first-child{flex:none}
+.re-v-rhythm .re-ryrow{flex-wrap:wrap;align-items:center}.re-v-rhythm .re-ryrest{order:3;flex:1 1 100%;margin-left:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.re-ry-none{color:var(--re-dim);font-size:11px;padding:18px 4px}
+.re-sqrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.re-sqknobs{display:flex;gap:4px;align-items:center}.re-sqknobs .knob{transform:scale(.86)}
+.re-sqcells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;margin-top:8px}
+.re-sqcell{position:relative;height:46px;padding:0 0 3px;display:flex;align-items:flex-end;justify-content:center;background:#18191b;color:var(--re-dim);border:1px solid var(--re-line);border-radius:3px;font:inherit;font-size:9px;cursor:ns-resize;overflow:hidden;touch-action:none}
+.re-sqcell::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--lv) * 100%);background:#e2a84a2e;pointer-events:none}
+.re-sqcell.on{color:var(--re-acc);border-color:#e2a84a88}.re-sqcell.gh{color:#7fc4b8}.re-sqcell.beat{border-left-color:#6a6d74}
+.re-sqcell[data-gh]::after{content:attr(data-gh);position:absolute;top:2px;right:3px;font-size:8px;color:#7fc4b8}
+.re-sqcell.now{box-shadow:inset 0 -3px 0 var(--re-b)}
+.re-sqlane{margin-top:4px;background:#121315;border:1px solid var(--re-line);border-radius:3px}
+.re-sqlane canvas{display:block;width:100%;height:96px;cursor:crosshair;touch-action:none}
+.re-sqinfo{min-height:14px;margin-top:4px;font-size:10px;color:var(--re-dim);letter-spacing:.03em}
 /*}F*//*F{*//*RY*/
 /* trial 63: the RHYTHM band (one line folded, the text below when on) */
 .page-elements .re-rhythm{flex-direction:column}.page-elements .re-rhythm.re-folded{flex-direction:row;align-items:center;gap:12px}

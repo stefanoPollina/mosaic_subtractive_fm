@@ -1,4 +1,4 @@
-# Cross-operable systems — who drives what (as of trial 63)
+# Cross-operable systems — who drives what (as of trial 64)
 
 Several controllers can now write to the same engine at the same time. This map says what each one writes, where they meet, and the house rule for each meeting point. Keep it current with each trial (AGENTS.md: "Trials, go-live and sign-offs").
 
@@ -25,7 +25,10 @@ Several controllers can now write to the same engine at the same time. This map 
 6. **RHYTHM vs REPEAT (hold roll).** Strokes force `repeat = 0`. The *Journeying* hold-roll preset does roughly what Journey Pulse does; both are kept: the roll is free-running, the rhythm is on the grid.
 7. **ORB corners carrying rhythms.** The leading corner's rhythm is taken whole (never morphed); the HUMAN, heat and hide around it morph. Test: "ORB — Elemental Drum".
 8. **SEQ `rSel` lane vs the RHYTHM menu.** The lane switches the rhythm only when the same write doesn't also name one (the menu wins). Fixed in t63.
-9. **Plugin.** The host sends `sync` only while PHRASE is on; it must also send it while RHYTHM is on. **To do:** the t63 C++ port.
+9. **ENHANCE strips (t64) vs everything that writes the ENHANCE dials.** The dials on SETUP are the strip of the instrument playing; SEQ lanes, the Mod Matrix and ORB morphs move that strip. When a write changes the instrument, the leaving one keeps its dials and the arriving one gets its own back (flat the first time), except a dial the same write moved (a preset, an ORB corner) — that wins.
+10. **STEP SEQUENCER vs the RHYTHM text (t64).** One pattern, two editors: the grid writes STEPS text, typing still works, the library still loads. A BEATS rhythm opens in the grid spread over a common step and turns into STEPS on the first grid edit.
+11. **GHOST generator vs written ghosts.** GHOST only fills slots with no written stroke; written fingertip ghosts don't block it.
+12. **Plugin.** The host sends `sync` only while PHRASE is on; it must also send it while RHYTHM is on. **To do:** the t63 C++ port.
 
 ## The owner's ideas: where they went
 

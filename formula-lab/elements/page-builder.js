@@ -417,11 +417,129 @@
     try { view = sessionStorage.getItem('re-view') || 'setup'; } catch (e) { /* none */ }
     const views = {};
     const showView = (k) => { view = k; try { sessionStorage.setItem('re-view', k); } catch (e) { /* none */ } grid.style.display = k === 'setup' ? '' : 'none'; Object.entries(views).forEach(([n, d]) => d.classList.toggle('on', n === k)); paintAll(); };
-    segBtns(viewBar, [['setup', 'SETUP'], ['surface', 'SURFACE'], ['pads', 'PADS'], ['scenes', 'SCENES']], (k) => k === view, showView);
+    segBtns(viewBar, [['setup', 'SETUP'], ['surface', 'SURFACE'], ['pads', 'PADS'], ['scenes', 'SCENES']/*F{*//*GS*/, ['rhythm', 'RHYTHM']/*}F*/], (k) => k === view, showView);
     pageNode.insertBefore(viewBar, grid);
     // a PERFORM view: its main area on the left, PERFORM on the right
     const makeView = (k) => { const v = el('div', 're-view re-v-' + k); const main = el('div', 're-main'); v.append(main, performCol()); views[k] = v; pageNode.append(v); return [v, main]; };
-
+/*F{*//*GS*/
+    // ---- RHYTHM page (trial 64): RHYTHM (struck) or PHRASE (breath) off SETUP, and the STEP SEQUENCER: a cell per step (stroke,
+    // loudness), and under it the micro lane where every stroke and ghost sits to the ms. Both edit the same text as the RHYTHM line.
+    {
+      const [, main] = makeView('rhythm');
+      const RC = window.ResonantElementsDSP && window.ResonantElementsDSP.RECore;
+      [grid.querySelector('.re-rhythm'), grid.querySelector('.re-mouth')].forEach((p) => { if (p) { p.classList.remove('re-span'); main.append(p); } });
+      const none = el('div', 're-ry-none', 'This instrument plays no rhythm or phrase here: RHYTHM is for the struck instruments, PHRASE (Didj-Speak) for the breath ones.'); main.append(none);
+      const [sq] = panel('re-ryseq', 'STEP SEQUENCER', 'The rhythm as steps. A cell: click = next stroke, Shift-click = back, Alt-click = clear the step, drag up/down = its loudness. '
+        + 'The lane under it: every stroke and ghost to the ms. Click an empty place = a fingertip ghost there (higher = louder), drag one to move it (time and loudness), double-click = remove it (a main stroke: back on the step).');
+      const top = row('re-sqrow');
+      top.append(lab('LEN')); const len = el('select', 'slim'); [4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 24, 32].forEach((n) => { const o = el('option', '', String(n)); o.value = n; len.append(o); }); top.append(len);
+      len.title = 'Steps in the cycle (5, 7, 9 ... for the odd meters).';
+      top.append(lab('GHOST STROKE')); const gst = el('select', 'slim'); ['dub', 'ta', 'ti', 'ka', 'tek'].forEach((n) => { const o = el('option', '', n.toUpperCase()); o.value = n; gst.append(o); }); gst.value = 'ti'; top.append(gst);
+      gst.title = 'The stroke a new ghost in the lane takes (where on the head: DUB nearer the centre .. TEK at the rim).';
+      const gk = el('div', 're-sqknobs'); top.append(gk);
+      [['rGhost', 'GHOST', 0, 1, 0, (x) => Math.round(x * 100) + '%', 'Fingertip ghosts in the empty slots, this often: different every bar, never on a stroke.'],
+        ['rGhLvl', 'G-LVL', 0, 1, 0.25, (x) => Math.round(x * 100) + '%', 'How loud the GHOST ghosts are.'],
+        ['rGhFeel', 'G-FEEL', -40, 40, 0, (x) => (x > 0 ? '+' : '') + Math.round(x) + ' ms', 'The GHOST ghosts lean late (+) or early (-): the drum pushes or lays back.']].forEach(([k, n, lo, hi, d0, f, t]) => {
+        const kn = addKnob(gk, { path: 'elementsLab.' + k, label: n, min: lo, max: hi, def: d0, format: f }); if (kn) kn.title = t; });
+      top.append(lab('G-DIV')); tip(segs(top, 'elementsLab.rGhDiv', [[2, '1/8'], [3, '1/8T'], [4, '1/16'], [6, '1/16T'], [8, '1/32']]), 'The slots GHOST may fill.');
+      const cells = el('div', 're-sqcells'), lane = el('div', 're-sqlane'), cv = el('canvas', ''), info = el('div', 're-sqinfo', '');
+      lane.append(cv); sq.append(top, cells, lane, info); main.append(sq);
+      const STK = ['', 'DUM', 'dub', 'ta', 'ti', 'ka', 'tek', 'M'];
+      const pPart = (t) => { const m = RC && RC.RY_PART.exec(t); if (!m || RC.RY_STROKES.indexOf(m[2].toUpperCase()) < 0) return null; const q = { g: !!m[1], name: m[2], ms: 0, at: null, fl: '' };
+        const re = /([<>])(\d+(?:\.\d+)?)|@(\d+(?:\.\d+)?)|([~*_!])/g; let r; while ((r = re.exec(m[4] || ''))) { if (r[1]) q.ms += (r[1] === '>' ? 1 : -1) * +r[2]; else if (r[3]) q.at = +r[3]; else q.fl += r[4]; } return q; };
+      const sPart = (q) => (q.g ? '(' : '') + q.name + (q.g ? ')' : '') + q.fl + (q.ms >= 0.5 ? '>' + Math.round(q.ms) : q.ms <= -0.5 ? '<' + Math.round(-q.ms) : '') + (q.at != null ? '@' + Math.round(q.at) : '');
+      const velOf = (q) => (q.at != null ? q.at / 100 : q.g ? 0.35 : (q.name === q.name.toUpperCase() && q.name.length > 1) || q.name === 'M' ? 1 : 0.72);
+      // the text, as steps (BEATS: each beat's strokes spread over a common step)
+      const model = (L) => {
+        let toks, div;
+        if (L.rMode === 'steps') { toks = String(L.rText || '').split(/[\s|]+/).filter(Boolean); div = +L.rDiv || 2; }
+        else {
+          const groups = String(L.rText || '').split('|').map((g) => g.trim().split(/\s+/).filter(Boolean)), gcd = (x, y) => (y ? gcd(y, x % y) : x);
+          div = groups.reduce((a, g) => (g.length ? a / gcd(a, g.length) * g.length : a), 1); if ([1, 2, 3, 4, 6, 8].indexOf(div) < 0) div = 4;
+          toks = []; groups.forEach((g) => { const sl = Array(div).fill('.'); g.forEach((t, j) => { const k = Math.round(j * div / g.length); if (k < div) sl[k] = t; }); toks.push(...sl); });
+        }
+        return { div, steps: toks.slice(0, 32).map((t) => { const ps = t.split('+'); return { main: !ps[0] || ps[0] === '.' || ps[0] === '-' ? null : pPart(ps[0]), gh: ps.slice(1).map(pPart).filter(Boolean) }; }) };
+      };
+      let M = null, drag = null, wT = 0;
+      const write = () => {
+        const tk = M.steps.map((x) => (x.main ? sPart(x.main) : '.') + x.gh.map((g) => '+' + sPart(g)).join('')), g = [];
+        for (let i = 0; i < tk.length; i += M.div) g.push(tk.slice(i, i + M.div).join(' '));
+        put({ rText: g.join(' | '), rMode: 'steps', rDiv: M.div, rName: 'Custom', rhythm: true });
+      };
+      const writeSoon = () => { if (wT) return; wT = requestAnimationFrame(() => { wT = 0; write(); }); };
+      const stepMs = () => 60000 / Math.max(20, +(state.seq && state.seq.bpm) || 120) / M.div;
+      len.addEventListener('change', () => { if (!M) return; const n = +len.value; while (M.steps.length < n) M.steps.push({ main: null, gh: [] }); M.steps.length = n; write(); });
+      let cellEls = [];
+      const paintCells = () => {
+        cells.innerHTML = ''; cells.style.setProperty('--n', M.steps.length);
+        cellEls = M.steps.map((x, i) => {
+          const b = el('button', 're-sqcell' + (x.main ? ' on' : '') + (x.main && x.main.g ? ' gh' : '') + (i % M.div === 0 ? ' beat' : ''), x.main ? (x.main.g ? '(' + x.main.name + ')' : x.main.name) : '·'); b.type = 'button';
+          b.style.setProperty('--lv', x.main ? Math.min(1, velOf(x.main)) : 0); if (x.gh.length) b.dataset.gh = x.gh.length;
+          b.title = 'Step ' + (i + 1) + (x.main ? ' · ' + sPart(x.main) : '') + (x.gh.length ? ' · ' + x.gh.length + ' ghost' + (x.gh.length > 1 ? 's' : '') : '') + ' — click: next, Shift: back, Alt: clear, drag up/down: loudness';
+          let y0 = null, moved = false;
+          b.addEventListener('pointerdown', (e) => { y0 = e.clientY; moved = false; b.setPointerCapture(e.pointerId); });
+          b.addEventListener('pointermove', (e) => { if (y0 == null || !x.main) return; const dy = y0 - e.clientY; if (!moved && Math.abs(dy) < 4) return; moved = true; drag = 'cell';
+            x.main.at = Math.max(3, Math.min(120, Math.round((x.main.at != null ? x.main.at : velOf(x.main) * 100) + dy))); y0 = e.clientY; b.style.setProperty('--lv', Math.min(1, x.main.at / 100)); info.textContent = 'STEP ' + (i + 1) + ' · ' + x.main.name.toUpperCase() + ' · ' + x.main.at + ' %'; writeSoon(); });
+          b.addEventListener('pointerup', (e) => { const was = moved; y0 = null; drag = null; if (was) return;
+            if (e.altKey) { x.main = null; x.gh = []; }
+            else { const cur = x.main ? STK.findIndex((n) => n.toUpperCase() === x.main.name.toUpperCase()) : 0, nx = (Math.max(0, cur) + (e.shiftKey ? STK.length - 1 : 1)) % STK.length;
+              x.main = nx ? Object.assign(x.main || { g: false, ms: 0, at: null, fl: '' }, { name: STK[nx] }) : null; }
+            write(); });
+          cells.append(b); return b;
+        });
+      };
+      // the lane: where each stroke (bar) and ghost (dot) sits, in ms
+      const W = () => cv.clientWidth, H = 96;
+      const items = () => { const out = []; if (!M) return out; const sm = stepMs();
+        M.steps.forEach((x, i) => { if (x.main) out.push({ i, q: x.main, main: true, t: i + x.main.ms / sm }); x.gh.forEach((g, j) => out.push({ i, j, q: g, main: false, t: i + g.ms / sm })); }); return out; };
+      const xOf = (t) => (t / M.steps.length) * W(), tOf = (x) => (x / W()) * M.steps.length, yOf = (v2) => H - 6 - Math.min(1, v2) * (H - 14);
+      const hit = (x, y) => { let best = null, bd = 9; items().forEach((it) => { const d = Math.hypot(xOf(it.t) - x, it.main ? Math.max(0, Math.abs(y - (yOf(velOf(it.q)) + H - 6) / 2) - (H - 6 - yOf(velOf(it.q))) / 2) : yOf(velOf(it.q)) - y); if (d < bd) { bd = d; best = it; } }); return best; };
+      const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const say = (it) => { const ms = Math.round(it.q.ms); info.textContent = 'STEP ' + (it.i + 1) + ' · ' + it.q.name.toUpperCase() + (it.main ? '' : ' ghost') + ' · ' + (ms >= 0 ? '+' : '') + ms + ' ms · ' + Math.round(velOf(it.q) * 100) + ' %'; };
+      cv.addEventListener('pointerdown', (e) => {
+        if (!M || !M.steps.length) return; cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); let it = hit(x, y);
+        if (!it) { const t = Math.max(0, Math.min(M.steps.length - 1e-6, tOf(x))), i = Math.floor(t), q = { g: true, name: gst.value, ms: (t - i) * stepMs(), at: Math.max(3, Math.min(100, Math.round((H - 6 - y) / (H - 14) * 100))), fl: '' };
+          M.steps[i].gh.push(q); it = { i, j: M.steps[i].gh.length - 1, q, main: false, t }; write(); }
+        drag = { it, x0: x, t0: it.t }; say(it);
+      });
+      cv.addEventListener('pointermove', (e) => {
+        const [x, y] = pos(e);
+        if (!drag || drag === 'cell') { const it = M && hit(x, y); cv.style.cursor = it ? 'grab' : 'crosshair'; if (it) say(it); return; }
+        const it = drag.it, sm = stepMs(); let t = drag.t0 + tOf(x - drag.x0);
+        if (it.main) { t = Math.max(it.i - 0.5, Math.min(it.i + 0.5, t)); it.q.ms = Math.max(-1000, Math.min(1000, (t - it.i) * sm)); }
+        else { t = Math.max(0, Math.min(M.steps.length - 1e-6, t)); const ni = Math.floor(t); if (ni !== it.i) { M.steps[it.i].gh.splice(M.steps[it.i].gh.indexOf(it.q), 1); M.steps[ni].gh.push(it.q); it.i = ni; } it.q.ms = (t - ni) * sm; }
+        it.q.at = Math.max(3, Math.min(it.main ? 120 : 100, Math.round((H - 6 - y) / (H - 14) * 100))); it.t = t; say(it); writeSoon();
+      });
+      const end = () => { if (drag && drag !== 'cell') { drag = null; write(); } };
+      cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+      cv.addEventListener('dblclick', (e) => { const [x, y] = pos(e), it = M && hit(x, y); if (!it) return; if (it.main) it.q.ms = 0; else M.steps[it.i].gh.splice(M.steps[it.i].gh.indexOf(it.q), 1); write(); });
+      const draw = () => {
+        const w = W(), dpr = window.devicePixelRatio || 1; if (!w || !M) return; if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
+        const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H); const n = M.steps.length;
+        for (let i = 0; i <= n; i++) { c.fillStyle = i % M.div === 0 ? '#5a5d64' : '#2c2e32'; c.fillRect(Math.round(xOf(i)), 0, 1, H); }
+        items().forEach((it) => { const x = xOf(it.t), v2 = velOf(it.q), y = yOf(v2);
+          if (it.main) { c.fillStyle = it.q.fl.indexOf('_') >= 0 ? '#8a8d94' : it.q.g ? '#7fc4b8' : '#e2a84a'; c.fillRect(x - 2, y, 4, H - 6 - y); }
+          else { c.strokeStyle = '#7fc4b8aa'; c.beginPath(); c.moveTo(x, H - 6); c.lineTo(x, y); c.stroke(); c.fillStyle = '#7fc4b8'; c.beginPath(); c.arc(x, y, 3.5, 0, 6.2832); c.fill(); } });
+        if (head >= 0) { c.fillStyle = '#efe2c4'; c.fillRect(xOf(head) - 0.5, 0, 1, H); }
+      };
+      let head = -1;
+      (function tick() {
+        requestAnimationFrame(tick); if (!sq.offsetParent || !M) return; const L = L0(); head = -1;
+        if (L.rhythm && engine && engine.ctx && E.live.down) { const bpm = Math.max(20, +(state.seq && state.seq.bpm) || 120);
+          const beat = E.syncAt && performance.now() - E.syncAt < 1500 ? E.syncBeat + (engine.ctx.currentTime - E.syncTime) * bpm / 60 : (performance.now() - E.live.down) / 1000 * bpm / 60;
+          const cyc = M.steps.length / M.div; head = (beat - Math.floor(beat / cyc) * cyc) * M.div; }
+        cellEls.forEach((b, i) => b.classList.toggle('now', head >= 0 && Math.floor(head) === i)); draw();
+      })();
+      let lastKey = null;
+      widgets.push({ path: 'elementsLab', paint: () => {
+        const L = L0(), I = E.INSTRUMENTS[L.inst] || {}, struck = !E.isBreath(L.inst) && I.core !== 'particles';
+        sq.style.display = struck ? '' : 'none'; none.style.display = struck || E.isBreath(L.inst) ? 'none' : '';
+        if (drag) return; const key = L.rText + '|' + L.rMode + '|' + L.rDiv; if (key === lastKey) return; lastKey = key;
+        M = model(L); len.value = String(M.steps.length); if (len.value !== String(M.steps.length)) { const o = el('option', '', String(M.steps.length)); o.value = M.steps.length; len.append(o); len.value = String(M.steps.length); }
+        paintCells();
+      } });
+    }
+/*}F*/
     // ---- SURFACE: where you touch is POSITION, circling is pressure, two fingers roll
     {
       const [v, main] = makeView('surface');
