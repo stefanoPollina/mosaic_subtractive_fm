@@ -181,7 +181,9 @@
     }
 /*}F*/
     grid.append(c1, c2, c3);
-
+/*F{*//*SU*/    { // trial 72: SETUP in the order it is used: the engine and the instrument | how it is played and the body | the sound out
+      c1.append(eng, ins); c2.append(exc, body, cnd, brth); c3.append(tone, sp); grid.classList.add('re-setup72'); }
+/*}F*/
     // ---- PLAYING: the held gesture, quick repeats, and what the playing is doing (the same panel on SETUP, PADS and SCENES)
     const meterSet = () => {
       const box = el('div', 're-meters'); const m = {};
@@ -435,13 +437,15 @@
       [grid.querySelector('.re-rhythm'), grid.querySelector('.re-mouth')].forEach((p) => { if (p) { p.classList.remove('re-span'); main.append(p); } });
       const none = el('div', 're-ry-none', 'This instrument plays no rhythm or phrase here: RHYTHM is for the struck instruments, PHRASE (Didj-Speak) for the breath ones.'); main.append(none);
       const [sq] = panel('re-ryseq', 'STEP SEQUENCER', 'The rhythm as steps. A cell: click = next stroke, Shift-click = back, Alt-click = clear the step, drag up/down = its loudness. '
-        + 'The lane under it: every stroke and ghost to the ms. Click an empty place = a fingertip ghost there (higher = louder), drag one to move it (time and loudness), double-click = remove it (a main stroke: back on the step).'/*F{*//*SG*/ + ' GRID 16/8/4/2: the lane snaps to that many slots per step; click a slot = a ghost, click it again = gone. FREE: to the ms.'/*}F*/);
+        + 'The lane under it: every stroke and ghost to the ms. Click an empty place = a fingertip ghost there (higher = louder), drag one to move it (time and loudness), double-click = remove it (a main stroke: back on the step).'/*F{*//*SG*/ + ' GRID 16/8/4/2: the lane snaps to that many slots per step; click a slot = a ghost, click it again = gone. FREE: to the ms.'/*}F*//*F{*//*SU*/ + ' In the grid each slot is a box: the first box of a step is its stroke, the others ghosts; click a box = on, click a lit box = off, drag a lit box up / down = its loudness. ✕ on a step (or right-click it) = that step off; CLEAR ALL = every step off.'/*}F*/);
       const top = row('re-sqrow');
       top.append(lab('LEN')); const len = el('select', 'slim'); [4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 24, 32].forEach((n) => { const o = el('option', '', String(n)); o.value = n; len.append(o); }); top.append(len);
       len.title = 'Steps in the cycle (5, 7, 9 ... for the odd meters).';
       top.append(lab('GHOST STROKE')); const gst = el('select', 'slim'); ['dub', 'ta', 'ti', 'ka', 'tek'].forEach((n) => { const o = el('option', '', n.toUpperCase()); o.value = n; gst.append(o); }); gst.value = 'ti'; top.append(gst);
       gst.title = 'The stroke a new ghost in the lane takes (where on the head: DUB nearer the centre .. TEK at the rim).';
-      const gk = el('div', 're-sqknobs'); top.append(gk);
+/*F{*//*SU*/      { const o = el('option', '', 'DUM'); o.value = 'DUM'; gst.prepend(o); const lb = gst.previousElementSibling; if (lb) lb.textContent = 'STROKE';
+        gst.title = 'What a click in the grid adds: on a step\'s first slot its stroke (DUM a deep open centre .. TEK at the rim), on the other slots a fingertip ghost of it.'; }
+/*}F*/      const gk = el('div', 're-sqknobs'); top.append(gk);
       [['rGhost', 'GHOST', 0, 1, 0, (x) => Math.round(x * 100) + '%', 'Fingertip ghosts in the empty slots, this often: different every bar, never on a stroke.'],
         ['rGhLvl', 'G-LVL', 0, 1, 0.25, (x) => Math.round(x * 100) + '%', 'How loud the GHOST ghosts are.'],
         ['rGhFeel', 'G-FEEL', -40, 40, 0, (x) => (x > 0 ? '+' : '') + Math.round(x) + ' ms', 'The GHOST ghosts lean late (+) or early (-): the drum pushes or lays back.']].forEach(([k, n, lo, hi, d0, f, t]) => {
@@ -457,7 +461,10 @@
       const qz = btn('re-sqq', 'QUANTISE', 'Move every stroke and ghost onto the nearest GRID slot'); qz.style.cssText = 'padding:3px 8px;font:inherit;font-size:9px;letter-spacing:.06em;background:#18191b;color:var(--re-dim);border:1px solid var(--re-line);border-radius:3px;cursor:pointer'; gridSeg.after(qz);
 /*}F*/      const cells = el('div', 're-sqcells'), lane = el('div', 're-sqlane'), cv = el('canvas', ''), info = el('div', 're-sqinfo', '');
       lane.append(cv); sq.append(top, cells, lane, info); main.append(sq);
-      const STK = ['', 'DUM', 'dub', 'ta', 'ti', 'ka', 'tek', 'M'];
+/*F{*//*SU*/      const clr = btn('re-sqq', 'CLEAR ALL', 'Every step off (rests), ghosts too'); clr.style.cssText = qz.style.cssText;
+      { const h3 = sq.querySelector('h3'); if (h3) { h3.classList.add('re-sqhead'); const sp0 = el('span', ''); sp0.style.flex = '1'; h3.append(sp0, qz, clr); } else qz.after(clr); }   // in the title row: the controls stay on one line
+      clr.addEventListener('click', () => { if (!M) return; M.steps.forEach((x) => { x.main = null; x.gh = []; }); write(); });
+/*}F*/      const STK = ['', 'DUM', 'dub', 'ta', 'ti', 'ka', 'tek', 'M'];
       const pPart = (t) => { const m = RC && RC.RY_PART.exec(t); if (!m || RC.RY_STROKES.indexOf(m[2].toUpperCase()) < 0) return null; const q = { g: !!m[1], name: m[2], ms: 0, at: null, fl: '' };
         const re = /([<>])(\d+(?:\.\d+)?)|@(\d+(?:\.\d+)?)|([~*_!])/g; let r; while ((r = re.exec(m[4] || ''))) { if (r[1]) q.ms += (r[1] === '>' ? 1 : -1) * +r[2]; else if (r[3]) q.at = +r[3]; else q.fl += r[4]; } return q; };
       const sPart = (q) => (q.g ? '(' : '') + q.name + (q.g ? ')' : '') + q.fl + (q.ms >= 0.5 ? '>' + Math.round(q.ms) : q.ms <= -0.5 ? '<' + Math.round(-q.ms) : '') + (q.at != null ? '@' + Math.round(q.at) : '');
@@ -505,7 +512,12 @@
             else { const cur = x.main ? STK.findIndex((n) => n.toUpperCase() === x.main.name.toUpperCase()) : 0, nx = (Math.max(0, cur) + (e.shiftKey ? STK.length - 1 : 1)) % STK.length;
               x.main = nx ? Object.assign(x.main || { g: false, ms: 0, at: null, fl: '' }, { name: STK[nx] }) : null; }
             write(); });
-          cells.append(b); return b;
+/*F{*//*SU*/          if (x.main || x.gh.length) { const off = el('span', 're-sqoff', '✕'); off.title = 'Step ' + (i + 1) + ' off (a rest: its stroke and ghosts go)';
+            const kill = (e) => { e.stopPropagation(); e.preventDefault(); x.main = null; x.gh = []; write(); };
+            off.addEventListener('pointerdown', (e) => { e.stopPropagation(); }); off.addEventListener('pointerup', kill); b.append(off); }
+          b.addEventListener('pointerup', (e) => { if (e.button !== 2) return; e.stopImmediatePropagation(); y0 = null; if (x.main || x.gh.length) { x.main = null; x.gh = []; write(); } }, true);   // right-click: off (and nothing else)
+          b.addEventListener('contextmenu', (e) => e.preventDefault());
+/*}F*/          cells.append(b); return b;
         });
       };
       // the lane: where each stroke (bar) and ghost (dot) sits, in ms
@@ -517,7 +529,17 @@
       const pos = (e) => { const r = cv.getBoundingClientRect(); /*F{*//*SG*/const sx = cv.clientWidth / (r.width || 1), sy = cv.clientHeight / (r.height || 1); /*}F*/return [/*F{*//*SG*/(/*}F*/e.clientX - r.left/*F{*//*SG*/) * sx/*}F*/, /*F{*//*SG*/(/*}F*/e.clientY - r.top/*F{*//*SG*/) * sy/*}F*/]; };
       const say = (it) => { const ms = Math.round(it.q.ms); info.textContent = 'STEP ' + (it.i + 1) + ' · ' + it.q.name.toUpperCase() + (it.main ? '' : ' ghost') + ' · ' + (ms >= 0 ? '+' : '') + ms + ' ms · ' + Math.round(velOf(it.q) * 100) + ' %'; };
       cv.addEventListener('pointerdown', (e) => {
-/*F{*//*SG*/        if (snapN && M && M.steps.length) { cv.setPointerCapture(e.pointerId); const [x, y] = pos(e), t = Math.max(0, Math.min(M.steps.length - 1e-6, tOf(x))), [i, k, ts] = slotOf(t), half = 0.5 / snapN;
+/*F{*//*SU*/        if (snapN && M && M.steps.length) {   // trial 72: a click lands in a box (slot); the first slot of a step is its stroke, the others ghosts
+          cv.setPointerCapture(e.pointerId); const [x, y] = pos(e), n = M.steps.length, t = Math.max(0, Math.min(n - 1e-6, tOf(x))), [i, k, ts] = slotOf(t), s0 = i * snapN + k;
+          const at = Math.max(3, Math.min(100, Math.round((H - 6 - y) / (H - 14) * 100)));
+          let it = items().find((o) => Math.max(0, Math.min(n * snapN - 1, Math.round(o.t * snapN))) === s0 && o.main) || items().find((o) => Math.max(0, Math.min(n * snapN - 1, Math.round(o.t * snapN))) === s0) || null, made = false;
+          if (!it) {
+            if (k === 0 && !M.steps[i].main) { const q = { g: false, name: gst.value, ms: 0, at: null, fl: '' }; M.steps[i].main = q; it = { i, q, main: true, t: i }; }
+            else { const q = { g: true, name: gst.value.toLowerCase(), ms: k / snapN * stepMs(), at, fl: '' }; M.steps[i].gh.push(q); it = { i, j: M.steps[i].gh.length - 1, q, main: false, t: ts }; }
+            made = true; write();
+          }
+          drag = { it, x0: x, t0: it.t, px: x, py: y, made, moved: false }; say(it); return; }
+/*}F*//*F{*//*SG*/        if (snapN && M && M.steps.length) { cv.setPointerCapture(e.pointerId); const [x, y] = pos(e), t = Math.max(0, Math.min(M.steps.length - 1e-6, tOf(x))), [i, k, ts] = slotOf(t), half = 0.5 / snapN;
           let it = items().filter((o) => Math.abs(o.t - ts) < half).sort((a, b) => Math.abs(a.t - ts) - Math.abs(b.t - ts))[0] || null, made = false;
           if (!it) { const q = { g: true, name: gst.value, ms: k / snapN * stepMs(), at: Math.max(3, Math.min(100, Math.round((H - 6 - y) / (H - 14) * 100))), fl: '' };
             M.steps[i].gh.push(q); it = { i, j: M.steps[i].gh.length - 1, q, main: false, t: ts }; made = true; write(); }
@@ -538,13 +560,28 @@
         else { t = Math.max(0, Math.min(M.steps.length - 1e-6, t)); const ni = Math.floor(t); if (ni !== it.i) { M.steps[it.i].gh.splice(M.steps[it.i].gh.indexOf(it.q), 1); M.steps[ni].gh.push(it.q); it.i = ni; } it.q.ms = (t - ni) * sm; }
         it.q.at = Math.max(3, Math.min(it.main ? 120 : 100, Math.round((H - 6 - y) / (H - 14) * 100))); it.t = t; say(it); writeSoon();
       });
-      const end = () => { /*F{*//*SG*/if (drag && drag !== 'cell' && drag.px != null && !drag.moved && !drag.made && !drag.it.main) { const g = M.steps[drag.it.i].gh, j = g.indexOf(drag.it.q); if (j >= 0) g.splice(j, 1); } /*}F*/if (drag && drag !== 'cell') { drag = null; write(); } };
+      const end = () => { /*F{*//*SU*/if (snapN && drag && drag !== 'cell' && drag.px != null && !drag.moved && !drag.made && drag.it.main) { M.steps[drag.it.i].main = null; } /*}F*//*F{*//*SG*/if (drag && drag !== 'cell' && drag.px != null && !drag.moved && !drag.made && !drag.it.main) { const g = M.steps[drag.it.i].gh, j = g.indexOf(drag.it.q); if (j >= 0) g.splice(j, 1); } /*}F*/if (drag && drag !== 'cell') { drag = null; write(); } };
       cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);/*F{*//*SG*/ cv.addEventListener('pointerleave', () => { hov = -1; });/*}F*/
       cv.addEventListener('dblclick', (e) => { /*F{*//*SG*/if (snapN) return; /*}F*/const [x, y] = pos(e), it = M && hit(x, y); if (!it) return; if (it.main) it.q.ms = 0; else M.steps[it.i].gh.splice(M.steps[it.i].gh.indexOf(it.q), 1); write(); });
       const draw = () => {
         const w = W(), dpr = window.devicePixelRatio || 1; if (!w || !M) return; if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
         const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H); const n = M.steps.length;
-        for (let i = 0; i <= n; i++) { c.fillStyle = i % M.div === 0 ? '#5a5d64' : '#2c2e32'; c.fillRect(Math.round(xOf(i)), 0, 1, H); }
+/*F{*//*SU*/        if (snapN) {   // trial 72: the grid as boxes: each slot a box, lit when it plays (filled up to its loudness); the stroke orange, a ghost teal
+          const N = snapN, sw = xOf(1 / N), g = sw >= 10 ? 1.5 : sw >= 5 ? 1 : 0.5, top = 4, bh = H - 8, act = new Map();
+          items().forEach((it) => { const sI = Math.max(0, Math.min(n * N - 1, Math.round(it.t * N))); if (!act.has(sI) || it.main) act.set(sI, it); });
+          for (let i = 0; i < n; i++) for (let k = 0; k < N; k++) {
+            const sI = i * N + k, x0 = xOf(i + k / N) + g, bw = Math.max(1, sw - 2 * g), it = act.get(sI);
+            c.fillStyle = k === 0 ? (i % M.div === 0 ? '#2a2c31' : '#222428') : '#191a1d'; c.fillRect(x0, top, bw, bh);
+            if (it) { const v = Math.min(1, velOf(it.q)), colr = it.main ? (it.q.fl.indexOf('_') >= 0 ? '#8a8d94' : it.q.g ? '#7fc4b8' : '#e2a84a') : '#7fc4b8', fh = Math.max(3, bh * v);
+              c.globalAlpha = 0.28; c.fillStyle = colr; c.fillRect(x0, top, bw, bh); c.globalAlpha = 1; c.fillRect(x0, top + bh - fh, bw, fh);
+              if (Math.abs(it.t * N - Math.round(it.t * N)) > 0.08) { c.fillStyle = '#efe2c4'; c.fillRect(xOf(it.t) - 0.5, top, 1, 6); } }   // off the grid: a tick where it really is (QUANTISE puts it on)
+            if (hov >= 0 && Math.abs(hov - (i + k / N)) < 1e-9) { c.strokeStyle = '#e2a84a'; c.lineWidth = 1; c.strokeRect(x0 + 0.5, top + 0.5, bw - 1, bh - 1); }
+          }
+          for (let i = 1; i < n; i++) { c.fillStyle = i % M.div === 0 ? '#6a6d74' : '#3a3d42'; c.fillRect(Math.round(xOf(i)) - (i % M.div === 0 ? 1 : 0), 0, i % M.div === 0 ? 2 : 1, H); }
+          if (head >= 0) { c.fillStyle = '#efe2c4'; c.fillRect(xOf(head) - 0.5, 0, 1, H); }
+          return;
+        }
+/*}F*/        for (let i = 0; i <= n; i++) { c.fillStyle = i % M.div === 0 ? '#5a5d64' : '#2c2e32'; c.fillRect(Math.round(xOf(i)), 0, 1, H); }
 /*F{*//*SG*/        if (snapN) { const sw = xOf(1 / snapN);
           if (hov >= 0) { c.fillStyle = '#e2a84a1c'; c.fillRect(xOf(hov), 0, Math.max(1, sw), H); }
           if (sw >= 2) for (let i = 0; i < n; i++) for (let k = 1; k < snapN; k++) { c.fillStyle = snapN >= 8 && k % (snapN / 4) === 0 ? '#26282c' : '#1d1f22'; c.fillRect(Math.round(xOf(i + k / snapN)), 0, 1, H); } }

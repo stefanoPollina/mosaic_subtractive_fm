@@ -158,4 +158,20 @@
 .re-rysel{min-width:180px}.re-rytext{width:100%;box-sizing:border-box;font-family:var(--mono,monospace);font-size:12px;padding:4px 8px;background:var(--re-well);color:var(--re-text);border:1px solid var(--line,#2a2c30);border-radius:5px}
 .re-callback{height:24px;padding:0 12px;border-radius:12px;border:1px solid var(--amber,#e2a84a);color:var(--amber,#e2a84a);background:transparent;font-size:10px;letter-spacing:.1em;cursor:pointer}.re-callback:active{background:var(--amber,#e2a84a);color:#111}
 .re-ryrest .re-hum{margin-left:auto}
+/*}F*//*F{*//*SU*/
+/* trial 72: SETUP fills its frame, columns level: the engine and the instrument | how it is played and the body | the sound out. Each panel
+   takes its share of the column's height and keeps its controls together in the middle of it. */
+@media (min-width:1101px){
+.page-elements .re-setup.re-setup72{align-items:stretch;grid-template-rows:minmax(0,1fr) auto;min-height:calc(100% - 34px)}
+.page-elements .re-setup72>.re-col>.re-panel{flex:1 1 auto}
+.page-elements .re-setup72>.re-col>.re-panel>:nth-child(2){margin-top:auto}
+.page-elements .re-setup72>.re-col>.re-panel>:last-child{margin-bottom:auto}
+}   /* narrower: the two-column layout as it was */
+.page-elements .re-setup72 .re-space .segs.re-grid3 button{height:21px}
+/* the STEP SEQUENCER: an OFF on every step that plays */
+.re-sqcell{position:relative}
+.page-elements .re-ryseq.re-panel{gap:3px;padding-bottom:5px}.page-elements .re-ryseq .re-sqrow{margin:0}
+.re-ryseq h3.re-sqhead{display:flex;align-items:center;gap:6px}.re-ryseq h3.re-sqhead .re-sqq{letter-spacing:.06em}
+.re-sqcell .re-sqoff{position:absolute;left:3px;top:2px;font-size:9px;line-height:1;padding:2px 3px;border-radius:3px;color:var(--re-dim,#8a8d94);opacity:.55;cursor:pointer}
+.re-sqcell .re-sqoff:hover{opacity:1;color:#fff;background:#c0392b}
 /*}F*/
