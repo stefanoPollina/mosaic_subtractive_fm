@@ -67,7 +67,7 @@
     addKnob(kn, { path: 'orb.focus', label: 'FOCUS', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.15 ? 'BLEND' : v > 0.85 ? 'SHARP' : Math.round(v * 100) + '%') });
     kn.lastElementChild.title = 'How sharply the point picks: low, the engines blend softly across the pad; high, the nearest corner takes over and the others drop away.';
     mr.append(kn);
-    const vr = row('orb-stack'); vr.append(lab('VIEW')); addSegments(vr, { path: 'orb.view', options: [['star', 'STAR'], /*F{*//*S8*/['kaleido', 'KALEIDO'], /*}F*/['rings', 'RINGS'], ['off', 'OFF']] });
+    const vr = row('orb-stack'); vr.append(lab('VIEW')); addSegments(vr, { path: 'orb.view', options: [['star', 'STAR'], /*F{*//*S8*/['kaleido', 'KALEIDO'], ['dust', 'DUST'], /*}F*/['rings', 'RINGS'], ['off', 'OFF']] });
     vr.lastElementChild.title = 'The middle of the pad: the sound now as a star (SPECTRUM) or spreading rings. (In the plugin the page does not hear the audio: no picture.)';
     vr.append(lab('REPEATS')); addSelect(vr, { path: 'orb.repeats', numeric: true, options: [1, 2, 4, 8, 16].map((n) => [n, n + (n === 1 ? ' TURN' : ' TURNS')]) });
     vr.lastElementChild.title = 'How much of the path stays drawn (the attractors, Chaos, the knobs moving).';
@@ -83,6 +83,12 @@
       addSwitch(kr, { path: 'orb.kTrails', label: 'TRAILS' });
       kr.title = 'KALEIDO: each engine a layer of mirrored star wedges (FOLDS of them, on the X / Y axes), swelling and waving with its engine; TRAILS leave a fading echo.';
       mP.append(kr); widgets.push({ path: 'orb', paint: () => { kr.style.display = S0().view === 'kaleido' ? '' : 'none'; } }); }
+/*}F*//*F{*//*S8*/    { const dr2 = row('orb-stack orb-dustrow'), dk = el('div', 'orb-dials');
+      addKnob(dk, { path: 'orb.dSharp', label: 'SHARP', min: 0.2, max: 0.55, def: 0.28, format: (v) => Math.round((0.75 - v) / 0.55 * 100) + '%' });
+      addKnob(dk, { path: 'orb.dSpread', label: 'SPREAD', min: 0.4, max: 2.2, def: 1.05, format: (v) => v.toFixed(1) });
+      dr2.append(dk); addSwitch(dr2, { path: 'orb.dNest', label: 'NEST' });
+      dr2.title = 'DUST: each engine throws star dust off its own 8-point star, more and faster the louder it plays. NEST: every other star turned 22.5° so each sits in the valleys of the one outside it (off: all on the X / Y axes).';
+      mP.append(dr2); widgets.push({ path: 'orb', paint: () => { dr2.style.display = S0().view === 'dust' ? '' : 'none'; } }); }
 /*}F*//*F{*//*Q4*/    vr.append(lab('SKIN')); addSegments(vr, { path: 'orb.skin', options: [['grid', 'GRID'], ['spiral4', 'QUADRUPLE SPIRAL']] });
     vr.lastElementChild.title = 'QUADRUPLE SPIRAL: the pad turned into four wells (NORTH, EAST, WEST, SOUTH: corners 1-4), each the eye of a spiral. Toward an eye is DEPTH (that element plays harder); the diamond in the middle is ETHER (all four). Double-tap the middle: CALLBACK.';
 /*}F*/    mP.append(mr, vr); right.append(mP);
@@ -343,6 +349,33 @@
       kx.globalAlpha = 1; kx.globalCompositeOperation = 'source-over';
       x.drawImage(kc, 0, 0, W, H); x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(cx, cy, 3.5, 0, 7); x.fill();   // the jewel (no glow)
     }
+    /* DUST (trial 68, the owner's star dust): four 8-point stars, outer to inner by colour (cream, tangerine, gold, crimson); with NEST every
+       other one turned 22.5° so each sits in the valleys of the one outside it. Each engine throws dust off its own star's edge (mirrored in all
+       eight points), more and faster the louder it plays (level x share), a burst on a hit; the dust drifts out and fades. Its own fading layer,
+       screened, capped; no glow. */
+    const DUSTL = { '#efe2c4': [1, 0], '#f08a3c': [0.78, 1], '#e2a84a': [0.6, 0], '#e0503c': [0.44, 1] }, dust = [], dst = [0, 1, 2, 3].map(() => ({ lv: 0, slow: 0 }));
+    let dc = null, dx2 = null;
+    function drawDust(x, s, L, cx, cy, Rr, W, H) {
+      const dpr = window.devicePixelRatio || 1; if (!dc) { dc = document.createElement('canvas'); dx2 = dc.getContext('2d'); }
+      if (dc.width !== Math.round(W * dpr) || dc.height !== Math.round(H * dpr)) { dc.width = Math.round(W * dpr); dc.height = Math.round(H * dpr); }
+      dx2.setTransform(dpr, 0, 0, dpr, 0, 0); dx2.globalCompositeOperation = 'destination-out'; dx2.fillStyle = 'rgba(0,0,0,0.28)'; dx2.fillRect(0, 0, W, H); dx2.globalCompositeOperation = 'screen';
+      const pc = s.pc && s.pc.on && !s.on, Rmax = Rr * 0.42, sec = Math.PI / 4, k8 = Rr / 580;
+      for (let k = 0; k < 4; k++) {
+        const D = DUSTL[COL[k]], eng = pc ? s.pc.engine : s.corners[k]; if (!pc && !L.active[k]) continue; if (pc && !s.pc.slots[k]) continue;
+        const bk = bands(O.analysers[eng]); if (!bk) continue; let v = 0; for (let q = 0; q < 72; q++) v = Math.max(v, bk[q]);
+        const share = L.g[k] * L.g[k], st = dst[k], lvl = Math.min(1, v * (0.35 + 0.65 * Math.sqrt(share)) * 1.15); st.lv += (lvl - st.lv) * 0.3; st.slow += (lvl - st.slow) * 0.06;
+        const hit = Math.max(0, lvl - st.slow), n = st.lv < 0.03 ? 0 : Math.round(st.lv * 3 + hit * 12), rot = -Math.PI / 2 + (s.dNest && D[1] ? Math.PI / 8 : 0);
+        for (let e = 0; e < n; e++) {
+          const u = Math.pow(Math.random(), 1.35), lt = u * sec / 2, r0 = Rmax * D[0] * C.starR(lt + Math.PI / 8, 8, s.dSharp) * (0.94 + 0.14 * st.lv), vr = (0.32 + Math.random() * 1.1) * s.dSpread * (0.5 + st.lv) * k8 * 2.2;
+          const size = 0.8 + Math.random() * 1.6, decay = 0.015 + Math.random() * 0.014;
+          for (let f = 0; f < 8; f++) for (let mi = 0; mi < 2; mi++) { if (dust.length > 2400) dust.shift(); dust.push({ r: r0 + (Math.random() - 0.5) * 2.5, a: rot + f * sec + (mi ? -lt : lt), vr, va: (Math.random() - 0.5) * 0.003, life: 1, decay, size, col: COL[k] }); }
+        }
+      }
+      for (let i = dust.length - 1; i >= 0; i--) { const p = dust[i]; p.r += p.vr; p.a += p.va; p.vr *= 0.982; p.life -= p.decay; if (p.life <= 0) { dust.splice(i, 1); continue; }
+        dx2.globalAlpha = p.life * 0.85; dx2.fillStyle = p.col; dx2.beginPath(); dx2.arc(cx + p.r * Math.cos(p.a), cy + p.r * Math.sin(p.a), Math.max(0.3, p.size * p.life), 0, 7); dx2.fill(); }
+      dx2.globalAlpha = 1; dx2.globalCompositeOperation = 'source-over';
+      x.drawImage(dc, 0, 0, W, H); x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(cx, cy, 3.5, 0, 7); x.fill();
+    }
     const gaze = [[0, 0], [0, 0], [0, 0]];
     function eyeAt(x, cx, cy, R, lvl, tgt) {
       const g = gaze[lvl]; g[0] += (tgt[0] - g[0]) * (0.22 / (lvl + 1)); g[1] += (tgt[1] - g[1]) * (0.22 / (lvl + 1));
@@ -422,6 +455,7 @@
       }
 /*F{*//*S8*/      if (s.view === 'star' && !window.MosaicPlugin && (s.on || (s.pc && s.pc.on))) drawSolar(x, s, L, cx, cy, Rr);
       if (s.view === 'kaleido' && !window.MosaicPlugin && (s.on || (s.pc && s.pc.on))) drawKaleido(x, s, L, cx, cy, Rr, W, H);
+      if (s.view === 'dust' && !window.MosaicPlugin && (s.on || (s.pc && s.pc.on))) drawDust(x, s, L, cx, cy, Rr, W, H);
       if (s.skin === 'spiral4' && s.eye) drawEye(x, W, H, L);
 /*}F*/      // the path: a periodic shape drawn whole, an attractor / Chaos / SEQ steps as the trail it leaves
       if (s.orbit && s.size > 0.005) {
