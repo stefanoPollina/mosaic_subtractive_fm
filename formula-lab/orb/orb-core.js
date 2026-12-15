@@ -102,7 +102,8 @@
       s.phase = clamp(num(+s.phase, 0.25), 0, 1); s.link = s.link === 'A' || s.link === 'B' ? s.link : ''; q.osc = s; }
     q.draw = arr(q.draw, MAXP, 2); q.path = arr(q.path, MAXW, 3); q.wt = typeof q.wt === 'string' ? q.wt.slice(0, 40) : '';
     if (!Array.isArray(q.corners) || q.corners.length !== 4 || q.corners.some((c) => ENGINES.indexOf(c) < 0) || new Set(q.corners).size !== 4) q.corners = DEF.corners.slice();
-/*F{*//*SL*/    q.bloom = clamp(num(+q.bloom, 0.5), 0, 1); q.breathe = clamp(num(+q.breathe, 0), 0, 1); q.petals = q.petals >= 3 ? clamp(Math.round(num(+q.petals, 0)), 3, 8) : 0;
+/*F{*//*Q4*/    q.skin = q.skin === 'spiral4' ? 'spiral4' : 'grid';
+/*}F*//*F{*//*SL*/    q.bloom = clamp(num(+q.bloom, 0.5), 0, 1); q.breathe = clamp(num(+q.breathe, 0), 0, 1); q.petals = q.petals >= 3 ? clamp(Math.round(num(+q.petals, 0)), 3, 8) : 0;
 /*}F*/    if (['star', 'rings', 'off'].indexOf(q.view) < 0) q.view = 'star'; q.repeats = clamp(Math.round(num(+q.repeats, 4)), 1, 16);
     return q;
   }
@@ -389,7 +390,16 @@
     const pet = PET_DEF[j] ? (o.petals >= 3 ? Math.round(o.petals) : PET_DEF[j]) : 0, T = sacredTable(j, b, pet);
     this.along(T, T.length / 3, p, true);
   };
+/*}F*//*F{*//*Q4*/
+  /* trial 67: the QUADRUPLE SPIRAL pad (SKIN). The pad turned 45°: the four corners become four wells, NORTH (corner 1), EAST (2),
+     WEST (3), SOUTH (4), each the eye of a spiral; the blend is ORB's own corner blend on the turned point. Toward a well's eye is
+     DEPTH (that element's intensity); the small diamond in the middle is ETHER (all four equally). */
+  const WELL_R = 0.3, WELL_POS = [[0.5, 0.5 - WELL_R], [0.5 + WELL_R, 0.5], [0.5 - WELL_R, 0.5], [0.5, 0.5 + WELL_R]], WELL_NAMES = ['NORTH', 'EAST', 'WEST', 'SOUTH'], ETHER_R = 0.07;
+  DEF.skin = 'grid';
+  const wellMap = (x, y) => { const dx = x - 0.5, dy = y - 0.5; return [clamp(0.5 + dx + dy, 0, 1), clamp(0.5 + dy - dx, 0, 1)]; };   // N -> top left, E -> top right, W -> bottom left, S -> bottom right
+  const wellDepth = (x, y, k) => clamp(1 - Math.hypot(x - WELL_POS[k][0], y - WELL_POS[k][1]) / WELL_R, 0, 1);
+  const inEther = (x, y) => Math.abs(x - 0.5) + Math.abs(y - 0.5) < ETHER_R;
 /*}F*/  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
-    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*/ };
+    sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*/ };
   if (typeof module !== 'undefined' && module.exports) module.exports = ORB; else root.MosaicORBCore = ORB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -36,17 +36,24 @@
     return v0;   // strings, booleans, arrays of names: the leading corner's
   }
   let pcLast = 0; const pcW = [0, 0, 0, 0], pcG = new Float64Array(4);
-  function pcMorph(gn) {
+/*F{*//*Q4*/  const pcXY = [0, 0];
+/*}F*/  function pcMorph(gn) {
     const P = S.pc, slots = P.slots; if (!slots.some(Boolean)) return;
     const now = performance.now(); if (now - pcLast < 50) return;
     let sum = 0, lead = -1; const w = [0, 0, 0, 0];
     for (let k = 0; k < 4; k++) if (slots[k]) { w[k] = gn[k] * gn[k]; sum += w[k]; if (lead < 0 || w[k] > w[lead]) lead = k; }
     if (sum <= 0) return; for (let k = 0; k < 4; k++) w[k] /= sum;
-    let moved = 0; for (let k = 0; k < 4; k++) moved = Math.max(moved, Math.abs(w[k] - pcW[k])); if (moved < 0.003 && pcLast) return;
+    let moved = 0; for (let k = 0; k < 4; k++) moved = Math.max(moved, Math.abs(w[k] - pcW[k]));/*F{*//*Q4*/ if (S.skin === 'spiral4') { moved = Math.max(moved, Math.abs(live.x - (pcXY[0] || 0)) + Math.abs(live.y - (pcXY[1] || 0))); pcXY[0] = live.x; pcXY[1] = live.y; }/*}F*/ if (moved < 0.003 && pcLast) return;
     pcLast = now; for (let k = 0; k < 4; k++) pcW[k] = w[k];
     const key = PC_KEYS[P.engine], m = pcMix(slots.map((x) => x || undefined), w, lead, '');
     if (!m) return;
 /*F{*//*RY*/    if (window.__orbLaneHold) window.__orbLaneHold(key, m);
+/*}F*//*F{*//*Q4*/    if (S.skin === 'spiral4' && P.engine === 'e') {
+      // DEPTH: toward the leading well's eye, that element plays harder (FORCE x0.8 at its rim .. x1.4 at the eye); ETHER (the middle diamond): all four as they are, in 7/8
+      const d = C.wellDepth(live.x, live.y, lead); live.depth = d; live.well = lead; live.ether = C.inEther(live.x, live.y); if (typeof m.force === 'number' && !live.ether) m.force = Math.min(1, m.force * (0.8 + 0.6 * d));
+      const RC = window.ResonantElementsDSP && window.ResonantElementsDSP.RECore, f = RC && RC.RHYTHMS.find((x) => x[0] === 'Odd Meter 7/8 (2+2+3)');
+      if (live.ether && f) Object.assign(m, { rhythm: true, rName: f[0], rText: f[1], rMode: f[2], rDiv: f[3] });
+    }
 /*}F*/    if (P.engine === 'e') { const E = window.MosaicElements; if (!E || !E.bridge) return; const cur = E.S; E.bridge.write(Object.assign(m, { on: cur.on, mode: cur.mode, bus: cur.bus, follow: cur.follow, voices: cur.voices, choke: cur.choke/*F{*//*RY*/, rCall: cur.rCall/*}F*/ })); }
     else if (window.__orbWriteKey) window.__orbWriteKey(key, m);
   }
@@ -99,11 +106,14 @@
     if (!wasOn) { t0 = t; R.reset(0); wasOn = true; }
     const beat = beatAt(t), p = R.at(S, beat);
     for (let k = 0; k < 4; k++) live.active[k] = engineOn(S.corners[k]);/*F{*//*PC*/ if (!S.on) for (let k = 0; k < 4; k++) live.active[k] = !!S.pc.slots[k];/*}F*/
-    C.gains(p[0], p[1], live.active, g, S.focus);
-    live.x = p[0]; live.y = p[1]; live.beat = beat; for (let k = 0; k < 4; k++) live.g[k] = g[k];
+/*F{*//*Q4*/    const q4x = p[0], q4y = p[1]; let m4x = q4x, m4y = q4y; if (S.skin === 'spiral4') { const q = C.wellMap(q4x, q4y); m4x = q[0]; m4y = q[1]; p[0] = m4x; p[1] = m4y; }   // the wells: the blend on the turned point
+/*}F*/    C.gains(p[0], p[1], live.active, g, S.focus);
+/*F{*//*Q4*/    p[0] = q4x; p[1] = q4y;
+/*}F*/    live.x = p[0]; live.y = p[1]; live.beat = beat; for (let k = 0; k < 4; k++) live.g[k] = g[k];
     // the trail: REPEATS loops of where the point has been (cleared when the path changes)
     live.trail.push(p[0], p[1]); const loopSec = 4 * C.DIVS[S.div] * 60 / bpm, cap = 2 * Math.min(6000, Math.ceil(S.repeats * loopSec / 0.015)); if (live.trail.length > cap) live.trail.splice(0, live.trail.length - cap);
-/*F{*//*PC*/    if (S.pc && S.pc.on) { C.gains(p[0], p[1], S.pc.slots.map(Boolean), pcG, S.focus); pcMorph(pcG); }
+/*F{*//*Q4*/    p[0] = m4x; p[1] = m4y;
+/*}F*//*F{*//*PC*/    if (S.pc && S.pc.on) { C.gains(p[0], p[1], S.pc.slots.map(Boolean), pcG, S.focus); pcMorph(pcG); }
 /*}F*//*F{*//*OP*/    // trial 65: PRESETS on with the ORB mix off (a preset-corners patch after an ORB-on one): every engine back to full, as when ORB goes off
     if (!S.on && ctx && !plugin()) { if (mixWas) { mixWas = false; offLeft = 40; } if (offLeft > 0) { offLeft--; for (const k in G) if (Math.abs(G[k].gain.value - 1) > 1e-4) { G[k].gain.cancelScheduledValues(t); G[k].gain.setTargetAtTime(1, t, 0.02); } } }
     else if (S.on) mixWas = true;
