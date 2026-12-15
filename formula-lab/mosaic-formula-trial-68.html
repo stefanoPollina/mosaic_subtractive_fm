@@ -5466,8 +5466,10 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
     if (!Array.isArray(q.corners) || q.corners.length !== 4 || q.corners.some((c) => ENGINES.indexOf(c) < 0) || new Set(q.corners).size !== 4) q.corners = DEF.corners.slice();
 /*F{*//*Q4*/    q.skin = q.skin === 'spiral4' ? 'spiral4' : 'grid';
 /*}F*//*F{*//*SL*/    q.bloom = clamp(num(+q.bloom, 0.5), 0, 1); q.breathe = clamp(num(+q.breathe, 0), 0, 1); q.petals = q.petals >= 3 ? clamp(Math.round(num(+q.petals, 0)), 3, 8) : 0;
+/*}F*//*F{*//*S8*/    const kal = q.view === 'kaleido';
 /*}F*/    if (['star', 'rings', 'off'].indexOf(q.view) < 0) q.view = 'star';/*F{*//*S8*/
     // trial 68: the STAR view as the SOLAR SPECTROSCOPE (WAVE, SPIN, DEPTH); the eye at ETHER
+    if (kal) q.view = 'kaleido'; q.kFolds = [4, 8, 12].indexOf(+q.kFolds) >= 0 ? +q.kFolds : 8; q.kDepth = clamp(num(+q.kDepth, 0.55), 0.2, 0.9); q.kTrails = q.kTrails !== false;   // KALEIDO
     q.stWave = clamp(num(+q.stWave, 0.5), 0, 1); q.stSpin = clamp(num(+q.stSpin, 0), 0, 1); q.stDepth = clamp(num(+q.stDepth, 0.54), 0.3, 0.85); q.eye = q.eye !== false;
 /*}F*/ q.repeats = clamp(Math.round(num(+q.repeats, 4)), 1, 16);
     return q;
@@ -5770,7 +5772,7 @@ window.__RE_DSP_SRC = document.getElementById('elements-dsp').textContent;
   // engine; starR is a straight-edged regular star's outline (tips at 1, valleys at `inner`)
   const SOLAR = { '#efe2c4': { pts: 8, rays: 160, maxR: 1, width: 1.5, freq: 16, dir: 1 }, '#e2a84a': { pts: 12, rays: 144, maxR: 0.817, width: 2, freq: 12, dir: -1 },
     '#f08a3c': { pts: 16, rays: 128, maxR: 0.63, width: 2.4, freq: 16, dir: 1 }, '#e0503c': { pts: 4, rays: 76, maxR: 0.447, width: 2.8, freq: 8, dir: -1 } };
-  Object.assign(DEF, { stWave: 0.5, stSpin: 0, stDepth: 0.54, eye: true });
+  Object.assign(DEF, { stWave: 0.5, stSpin: 0, stDepth: 0.54, eye: true, kFolds: 8, kDepth: 0.55, kTrails: true });
   function starR(th, n, inner) { const sec = TAU / n, half = sec / 2, l = Math.abs((((th % sec) + sec) % sec) - half); return inner / (inner * cos(l) + ((1 - inner * cos(half)) / sin(half)) * sin(l)); }
 /*}F*/  const ORB = { DEF, SHAPES, SHAPE_NAMES, GROUPS, ATT, DEEP, CHAOS, DRAWN, WAVE, OSC, OSC_WAVES, OSC_DEF, DIRS, DIVS, DIV_NAMES, STEPS, STEP_NAMES, ENGINES, ENGINE_NAMES, MAXP, MAXW,
     sane, Orbit, gains, wavePath, linkOsc, noise, hash, sin, cos, exp, log, TABLES/*F{*//*SL*/, SACRED, RETIRED, EMBLEMS/*}F*//*F{*//*Q4*/, WELL_R, WELL_POS, WELL_NAMES, ETHER_R, wellMap, wellDepth, inEther/*}F*//*F{*//*S8*/, SOLAR, starR/*}F*/ };
@@ -13545,7 +13547,7 @@ function mount(stage, engine) {
     addKnob(kn, { path: 'orb.focus', label: 'FOCUS', min: 0, max: 1, def: 0.5, format: (v) => (v < 0.15 ? 'BLEND' : v > 0.85 ? 'SHARP' : Math.round(v * 100) + '%') });
     kn.lastElementChild.title = 'How sharply the point picks: low, the engines blend softly across the pad; high, the nearest corner takes over and the others drop away.';
     mr.append(kn);
-    const vr = row('orb-stack'); vr.append(lab('VIEW')); addSegments(vr, { path: 'orb.view', options: [['star', 'STAR'], ['rings', 'RINGS'], ['off', 'OFF']] });
+    const vr = row('orb-stack'); vr.append(lab('VIEW')); addSegments(vr, { path: 'orb.view', options: [['star', 'STAR'], /*F{*//*S8*/['kaleido', 'KALEIDO'], /*}F*/['rings', 'RINGS'], ['off', 'OFF']] });
     vr.lastElementChild.title = 'The middle of the pad: the sound now as a star (SPECTRUM) or spreading rings. (In the plugin the page does not hear the audio: no picture.)';
     vr.append(lab('REPEATS')); addSelect(vr, { path: 'orb.repeats', numeric: true, options: [1, 2, 4, 8, 16].map((n) => [n, n + (n === 1 ? ' TURN' : ' TURNS')]) });
     vr.lastElementChild.title = 'How much of the path stays drawn (the attractors, Chaos, the knobs moving).';
@@ -13555,6 +13557,12 @@ function mount(stage, engine) {
       addKnob(dk, { path: 'orb.stDepth', label: 'DEPTH', min: 0.3, max: 0.85, def: 0.54, format: (v) => Math.round(v * 100) + '%' });
       [...dk.children].forEach((n, i) => { n.title = ['How far the wave round each star swings (it runs only while that engine sounds).', 'How far the stars turn while they play (alternate layers each way); they settle back onto the X / Y axes as the sound quiets.', 'How deep the stars\' valleys are.'][i]; });
       sr.append(lab('STAR'), dk); mP.append(sr); widgets.push({ path: 'orb', paint: () => { sr.style.display = S0().view === 'star' ? '' : 'none'; } }); }
+/*}F*//*F{*//*S8*/    { const kr = row('orb-stack orb-kalrow'); kr.append(lab('FOLDS')); addSegments(kr, { path: 'orb.kFolds', options: [[4, '4'], [8, '8'], [12, '12']] });
+      const dk = el('div', 'orb-dials'); addKnob(dk, { path: 'orb.kDepth', label: 'DEPTH', min: 0.2, max: 0.9, def: 0.55, format: (v) => Math.round(v * 100) + '%' }); kr.append(dk);
+      addKnob(dk, { path: 'orb.stSpin', label: 'SPIN', min: 0, max: 1, def: 0, format: (v) => (v < 0.005 ? 'OFF' : Math.round(v * 100) + '%') });
+      addSwitch(kr, { path: 'orb.kTrails', label: 'TRAILS' });
+      kr.title = 'KALEIDO: each engine a layer of mirrored star wedges (FOLDS of them, on the X / Y axes), swelling and waving with its engine; TRAILS leave a fading echo.';
+      mP.append(kr); widgets.push({ path: 'orb', paint: () => { kr.style.display = S0().view === 'kaleido' ? '' : 'none'; } }); }
 /*}F*//*F{*//*Q4*/    vr.append(lab('SKIN')); addSegments(vr, { path: 'orb.skin', options: [['grid', 'GRID'], ['spiral4', 'QUADRUPLE SPIRAL']] });
     vr.lastElementChild.title = 'QUADRUPLE SPIRAL: the pad turned into four wells (NORTH, EAST, WEST, SOUTH: corners 1-4), each the eye of a spiral. Toward an eye is DEPTH (that element plays harder); the diamond in the middle is ETHER (all four). Double-tap the middle: CALLBACK.';
 /*}F*/    mP.append(mr, vr); right.append(mP);
@@ -13784,6 +13792,37 @@ function mount(stage, engine) {
       }
       x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(cx, cy, 3, 0, 7); x.fill();   // the hub (no glow)
     }
+    /* KALEIDO (trial 68, the owner's design): each engine a layer of kaleidoscope wedges: one wedge of its star (rays and outline, two waves
+       running across it), mirrored round FOLDS folds from the top (on the X / Y axes), outer to inner by colour as the spectroscope. Each layer
+       swells and its waves move as its engine plays (level x share); turning only while it plays, settling back onto the axes; TRAILS: a fading
+       echo on a layer of its own. Screened, no glow. */
+    const KW = { '#efe2c4': [5, 11, 1], '#e2a84a': [4, 9, -1], '#f08a3c': [3, 7, 1], '#e0503c': [2, 5, -1] }, kal = [0, 1, 2, 3].map(() => ({ lv: 0, ph: 0, rot: 0 }));
+    let kc = null, kx = null;
+    function drawKaleido(x, s, L, cx, cy, Rr, W, H) {
+      const dpr = window.devicePixelRatio || 1; if (!kc) { kc = document.createElement('canvas'); kx = kc.getContext('2d'); }
+      if (kc.width !== Math.round(W * dpr) || kc.height !== Math.round(H * dpr)) { kc.width = Math.round(W * dpr); kc.height = Math.round(H * dpr); }
+      kx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (s.kTrails) { kx.globalCompositeOperation = 'destination-out'; kx.fillStyle = 'rgba(0,0,0,0.22)'; kx.fillRect(0, 0, W, H); } else kx.clearRect(0, 0, W, H);
+      kx.globalCompositeOperation = 'screen';
+      const pc = s.pc && s.pc.on && !s.on, folds = s.kFolds, sec = 2 * Math.PI / folds, hub = Rr * 0.02, Rmax = Rr * 0.42;
+      for (let k = 0; k < 4; k++) {
+        const Y = C.SOLAR[COL[k]], w = KW[COL[k]], eng = pc ? s.pc.engine : s.corners[k]; if (!pc && !L.active[k]) continue; if (pc && !s.pc.slots[k]) continue;
+        const bk = bands(O.analysers[eng]); if (!bk) continue; let v = 0; for (let q = 0; q < 72; q++) v = Math.max(v, bk[q]);
+        const share = L.g[k] * L.g[k], st = kal[k], lvl = Math.min(1, v * (0.35 + 0.65 * Math.sqrt(share)) * 1.15); st.lv += (lvl - st.lv) * 0.3;
+        st.ph += 0.08 * st.lv; st.rot += 0.01 * s.stSpin * st.lv * w[2]; st.rot *= 1 - 0.04 * (1 - st.lv);   // the star's rule: turning only with SPIN (0 = never), back onto the axes as it quiets if (st.lv < 0.01) continue;
+        const R = Rmax * Y.maxR, per = Math.max(8, Math.floor(Y.rays / folds)), wa = R * 0.068 * st.lv, wb = R * 0.034 * st.lv;
+        kx.strokeStyle = COL[k]; kx.globalAlpha = 0.2 + 0.2 * st.lv; kx.lineWidth = 1.15;
+        for (let f = 0; f < folds; f++) { const base = f * sec - Math.PI / 2 + st.rot;
+          for (let mi = 0; mi < 2; mi++) { kx.beginPath();
+            for (let i = 0; i <= per; i++) { const lt = i / per * sec / 2, a = base + (mi ? -lt : lt), env = C.starR(lt + Math.PI / Y.pts, Y.pts, s.kDepth);
+              const r = Math.max(hub + 6, R * env * (0.85 + 0.2 * st.lv) * (0.25 + 0.75 * st.lv) + wa * Math.sin(w[0] * lt * folds - st.ph * 3.2) + wb * Math.cos(w[1] * lt * folds + st.ph * 2.1));
+              const X = cx + r * Math.cos(a), Yy = cy + r * Math.sin(a); if (i) kx.lineTo(X, Yy); else kx.moveTo(X, Yy);
+              if (i % 2 === 0) { const r0 = Math.max(hub, r * 0.25); kx.moveTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)); kx.lineTo(X, Yy); } }   // spokes from a quarter out: the middle stays clear
+            kx.stroke(); } }
+      }
+      kx.globalAlpha = 1; kx.globalCompositeOperation = 'source-over';
+      x.drawImage(kc, 0, 0, W, H); x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(cx, cy, 3.5, 0, 7); x.fill();   // the jewel (no glow)
+    }
     const gaze = [[0, 0], [0, 0], [0, 0]];
     function eyeAt(x, cx, cy, R, lvl, tgt) {
       const g = gaze[lvl]; g[0] += (tgt[0] - g[0]) * (0.22 / (lvl + 1)); g[1] += (tgt[1] - g[1]) * (0.22 / (lvl + 1));
@@ -13862,6 +13901,7 @@ function mount(stage, engine) {
         }
       }
 /*F{*//*S8*/      if (s.view === 'star' && !window.MosaicPlugin && (s.on || (s.pc && s.pc.on))) drawSolar(x, s, L, cx, cy, Rr);
+      if (s.view === 'kaleido' && !window.MosaicPlugin && (s.on || (s.pc && s.pc.on))) drawKaleido(x, s, L, cx, cy, Rr, W, H);
       if (s.skin === 'spiral4' && s.eye) drawEye(x, W, H, L);
 /*}F*/      // the path: a periodic shape drawn whole, an attractor / Chaos / SEQ steps as the trail it leaves
       if (s.orbit && s.size > 0.005) {
