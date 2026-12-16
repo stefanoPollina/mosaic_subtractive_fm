@@ -14,7 +14,9 @@ Extending beyond conventional subtractive and FM synthesis, Mosaic incorporates 
 
 Its architecture enables complex and evolving sonic structures through the interaction of frequency, amplitude, phase, harmonics, probability, mathematical functions and time.
 
-Mosaic operates as a self-contained HTML instrument, requiring no installation, external digital audio workstation or additional software.
+Alongside its electronic engines, Mosaic includes Resonant Elements, a physical-modelling engine of struck, rubbed and blown acoustic instruments, and ORB, a four-engine morphing system that moves the sound between engines along mathematical and sacred-geometry paths.
+
+Mosaic operates as a self-contained HTML instrument, requiring no installation, external digital audio workstation or additional software. It is also available as a VST3 instrument and standalone application for Windows and macOS (with Audio Unit on macOS), in which the same interface runs over a native C++ sound engine.
 
 01. Core Synthesis Architecture
 
@@ -57,6 +59,10 @@ Integrated synthesis methodologies
 Wavetable synthesis
 
 Harmonic synthesis
+
+Physical modelling synthesis (Resonant Elements)
+
+DRIP droplet filter synthesis
 
 Mathematical synthesis
 
@@ -252,7 +258,107 @@ Integration with mathematical and conventional synthesis processes
 
 These systems provide additional dimensions of timbral construction and spectral exploration.
 
-07. Filter Architecture
+07. Resonant Elements: Physical Modelling Instruments
+
+Resonant Elements is a physical-modelling engine of acoustic instruments, each built from a modelled exciter, resonant body and acoustic space rather than from samples.
+
+Instruments
+
+Singing bowl
+
+Gong
+
+Frame / shamanic drum
+
+Ocean drum
+
+Rainstick
+
+Handpan
+
+Kalimba
+
+Wind chimes
+
+Tingsha
+
+Native American flute
+
+Fujara
+
+Shakuhachi
+
+Didgeridoo
+
+Conch
+
+Drone flute
+
+Triple drone flute
+
+Playing and excitation
+
+Strike, flam, roll, rub, scrape and breathe gestures
+
+Mallets from felt, rubber and wood to hand and finger
+
+Force, position, pressure and bend, with velocity and held-note behaviour
+
+Breath & Air modelling for the wind instruments, including breath phrases locked to the sequencer
+
+Body and conditions
+
+Size, material, decay, position, mute and water
+
+Drum-head conditions (heat, damp, hide, fur, lacing, rattles)
+
+Tone · Enhance: a per-instrument channel strip with LOW (808, kick, sub, bass), resonance, level, presence, warmth and tail
+
+Acoustic spaces from sanctum, lodge and grotto to cathedral, canyon and dome
+
+Rhythm and performance
+
+A rhythm language for drums (DUM, TA, TI, KA, TEK, with accents, flams, ruffs and mutes) and a library of rhythms from heartbeat and journey pulses to 6/8, 5/4 and 7/8
+
+A step sequencer with a grid of 2, 4, 8 or 16 slots per step for fingertip ghost notes, or free placement to the millisecond
+
+GHOST generation, HUMAN timing, ACCEL tempo waves, TIMER and CALLBACK
+
+RUN WITH SEQ, so the sequencer alone plays the rhythm, and KICK ON CENTRE, which keeps the low end under the centre strokes
+
+SURFACE, gesture PADS and SCENES with timed morphs and auto-advance
+
+Resonant Elements can play alone, blend with the Mosaic layers or be morphed with the other engines through ORB.
+
+08. ORB: Four-Engine Morphing
+
+ORB places four sound sources at the corners of a pad: Mosaic, the wavetable engine, Formula Lab and Resonant Elements, or presets of a single engine. A moving point blends between them.
+
+The point can be placed by hand, drawn, or sent along a path, synchronised to tempo from 1/4 of a bar to 16 bars, smooth or stepped, forward, reverse or ping-pong.
+
+Paths
+
+Circle, figure 8, Lissajous, star and rose
+
+Archimedean, Fermat, logarithmic and galactic spirals
+
+Lorenz, Rössler, Aizawa and Thomas attractors and chaos
+
+Sacred geometry drawn from exact constructions: Seed of Life, Flower of Life, Metatron's Cube, nested vesica, vesica chain, rosette, pinwheel, golden mandala, whirlpool, twisted torus and ribbon wave, with BLOOM, BREATHE and PETALS
+
+The Quadruple Spiral, travelling in and out of four elemental wells
+
+Drawn paths, and paths driven by a wavetable or an oscillator
+
+Wells and views
+
+A wells skin with four elemental wells, depth and an ETHER centre
+
+STAR, KALEIDO and DUST views that follow the synth's own output
+
+Factory ORB presets, from elemental drum journeys to devotional and steppers grooves
+
+09. Filter Architecture
 
 Mosaic incorporates multimode filtering and nonlinear signal shaping across its synthesis architecture.
 
@@ -290,7 +396,11 @@ Cross-layer filter targeting
 
 Filter parameters can participate in the wider modulation architecture, enabling rhythmic, spectral and evolving timbral transformations.
 
-08. Probabilistic Sequencing & Algorithmic Composition
+DRIP
+
+A droplet filter that turns the filter into resonant water drops, with chirp, stereo width (a second cavity), density and drop size. DRIP can replace a layer's filter, and its droplets can drive modulation.
+
+10. Probabilistic Sequencing & Algorithmic Composition
 
 Mosaic integrates multiple levels of musical and temporal sequencing, enabling composition through programmed rules, probability, modulation and interacting processes.
 
@@ -338,7 +448,7 @@ Musical sequences can interact with independent modulation sequences and overarc
 
 Algorithmic composition within Mosaic refers to the interaction of programmed musical processes, mathematical relationships and configurable probability.
 
-09. Multidimensional Parameter Morphing
+11. Multidimensional Parameter Morphing
 
 Mosaic incorporates multidimensional parameter manipulation through performance macros and XY snapshot morphing.
 
@@ -364,7 +474,7 @@ Preset-specific macro configurations
 
 These systems facilitate continuous transitions between complex synthesis states rather than restricting performance to isolated parameter adjustments.
 
-10. Granular & Nonlinear Signal Processing
+12. Granular & Nonlinear Signal Processing
 
 Granular processing extends Mosaic's synthesis environment into the temporal restructuring and transformation of audio.
 
@@ -390,7 +500,7 @@ Temporal signal transformation
 
 Dynamic spectral manipulation
 
-11. Effects & Spatial Processing Architecture
+13. Effects & Spatial Processing Architecture
 
 Mosaic incorporates an extensive integrated effects architecture supporting timbral transformation, spatial construction, rhythmic processing and performance manipulation.
 
@@ -458,7 +568,7 @@ Stereo output processing
 
 The effects architecture functions as an extension of the wider synthesis and performance environment, supporting both conventional processing and experimental sonic transformation.
 
-12. Bass Music & Genre-Specific Synthesis
+14. Bass Music & Genre-Specific Synthesis
 
 Mosaic incorporates dedicated synthesis configurations and performance systems for bass-oriented electronic music.
 
@@ -482,9 +592,9 @@ Macro-controlled bass transformation
 
 Dedicated performance configurations facilitate the manipulation of growl, Reese character, sub weight and upper harmonic intensity.
 
-These capabilities extend across drum & bass, jungle, dub, breaks, psychedelic electronic music and experimental bass synthesis.
+These capabilities extend across drum & bass, jungle, dub, breaks and experimental bass synthesis.
 
-13. Live Performance Environment
+15. Live Performance Environment
 
 Mosaic is designed as both an exploratory sound design environment and an expressive performance instrument.
 
@@ -510,7 +620,13 @@ Independent modulation sequencing
 
 Performance snapshots
 
-Audio capture processing
+Live capture recorder with loop, overdub and undo, exporting WAV, MIDI and separate takes
+
+MACRO · X Y performance page with sound morphs, FX throws and snapshots
+
+Resonant Elements pads, scenes and rhythm sequencing
+
+ORB morphing between engines
 
 Computer keyboard and on-screen keyboard input
 
@@ -518,7 +634,7 @@ Mouse and touch interaction
 
 The combination of synthesis, sequencing and modulation enables Mosaic to function as a self-contained performance workstation without requiring an external DAW to provide its principal automation and compositional processes.
 
-14. Visualisation & Spectral Analysis
+16. Visualisation & Spectral Analysis
 
 Mosaic incorporates real-time visual feedback and analytical tools for examining waveform behaviour, harmonic content, spectral activity and modulation processes.
 
@@ -550,33 +666,49 @@ Interactive XY performance feedback
 
 These systems support both analytical sound design and exploratory interaction with synthesis processes.
 
-15. Preset Architecture & Sound Library
+ORB's STAR, KALEIDO and DUST views draw the synth's live output as audio-reactive geometry.
+
+17. Preset Architecture & Sound Library
 
 Mosaic incorporates an extensive factory sound library spanning multiple synthesis methodologies, musical genres and performance configurations.
 
 Preset categories
 
-Signature
+Atmosphere
+
+Automated / Macro Motion
 
 Bass
 
-Lead
+Drip
 
-Pad
-
-Pluck
-
-Atmosphere
-
-Sequence
-
-Genre
-
-Effects
+Elements
 
 Experimental
 
-Factory
+FX
+
+Keys
+
+Lead
+
+LFO ×16
+
+LFO SEQ
+
+ORB
+
+Pad
+
+Percussion
+
+Pluck
+
+Sequenced & Active
+
+Soundscape
+
+Wavetable
 
 Preset management
 
@@ -614,7 +746,7 @@ Presets can encompass complex synthesis configurations, modulation relationships
 
 User presets are stored locally through browser-native storage. Important presets and user banks should be exported before clearing browser data.
 
-16. Technical & DSP Architecture
+18. Technical & DSP Architecture
 
 The browser-native edition of Mosaic is maintained as a self-contained HTML instrument integrating JavaScript, CSS, Web Audio and AudioWorklet DSP processing.
 
@@ -652,7 +784,7 @@ The single-file architecture is an intentional development and distribution choi
 
 Mosaic requires no conventional installation process or external software to access its browser-native synthesis environment.
 
-17. Creative Applications
+19. Creative Applications
 
 Mosaic's architectural breadth supports a diverse range of musical, experimental and performance applications.
 
@@ -688,11 +820,13 @@ Live instrumental integration
 
 Improvisational electronic performance
 
-18. Browser Compatibility & Operation
+20. Browser Compatibility & Operation
 
 Mosaic is accessible directly through a compatible web browser.
 
 Chromium-based browsers, including Chrome and Edge, constitute the primary development environment.
+
+The plugin edition (VST3 and standalone for Windows and macOS, with Audio Unit on macOS) is downloaded from the Mosaic plugin releases: https://github.com/stefanoPollina/MOSAIC_PLUGIN/releases/latest. In a DAW it follows the host's tempo and transport, plays host MIDI sample-accurately, exposes automation parameters, and can bounce sequencer patterns to WAV and MIDI.
 
 Getting started
 
@@ -710,11 +844,13 @@ Processing requirements vary according to polyphony, active synthesis engines, m
 
 Begin at a moderate listening level when exploring experimental synthesis, resonance, feedback and nonlinear processing.
 
-19. Development & Release Status
+21. Development & Release Status
 
 Continuum Mosaic is an actively developed, advanced browser-native synthesis and performance workstation.
 
-Its HTML edition incorporates an extensive multi-engine synthesis architecture, hierarchical temporal modulation, mathematical synthesis, probabilistic sequencing and interdependent compositional processes.
+Its HTML edition incorporates an extensive multi-engine synthesis architecture, hierarchical temporal modulation, mathematical synthesis, physical modelling, four-engine morphing, probabilistic sequencing and interdependent compositional processes.
+
+The plugin edition is in public pre-release on Windows and macOS. Its sound engine is ported to C++ and checked against the browser engine, sample for sample where possible.
 
 The development and release programme encompasses:
 
