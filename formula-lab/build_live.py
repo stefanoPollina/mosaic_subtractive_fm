@@ -3,7 +3,7 @@ import pathlib, re, sys
 D = pathlib.Path(__file__).resolve().parent
 N = sys.argv[1] if len(sys.argv) > 1 else '70'
 s = (D / f'mosaic-formula-trial-{N}.html').read_text(encoding='utf-8')
-DROP = ['ORB — Rolling Bass & Kit', 'ORB — Gallop Bass & Shaker', 'ORB — Acid Hook & Kit', 'ORB — Full-On Psy', 'ORB — Psybreaks Acid', 'ORB — Psydub Garden']
+DROP = ['ORB — Rolling Bass & Kit', 'ORB — Gallop Bass & Shaker', 'ORB — Acid Hook & Kit', 'ORB — Full-On Psy', 'ORB — Psybreaks Acid', 'ORB — Psydub Garden', 'Swamp Frog FM Croak']
 def call_end(t, i):
     d, q, k = 0, None, i
     while k < len(t):

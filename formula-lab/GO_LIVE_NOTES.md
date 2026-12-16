@@ -16,3 +16,4 @@ Table Travels, Shamanic Drum Zones, Elemental Drum, Elemental Wells, Elemental J
 
 ## Naming
 Presets are named for what they are, not for a genre ("dont call anything full on psy - jst call it what it is").
+- Swamp Frog FM Croak (the only preset in the Psy category: without it the category goes too). Owner, 16 Dec 2026.
