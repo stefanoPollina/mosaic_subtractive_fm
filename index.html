@@ -8513,19 +8513,7 @@ const Q9_KIT = (() => {
     s.seq.bpm = 144; s.seq.division = 0.25; s.seq.target = 'A';
     s.seq.steps = acidSteps().map(st => ({ ...st, note: st.note + 2 }));
   }),
-  preset('Swamp Frog FM Croak', (s) => {
-    s.category = 'Psy'; s.polyphony = 2;
-    s.layers.A.level = 0.8; s.layers.A.fmMode = 'pd'; s.layers.A.pdCurve = 'bend'; s.layers.A.pdDepth = 0.6; s.layers.A.fmRatio = 1.5; s.layers.A.fmIndex = 0.6;
-    s.layers.A.osc = [osc('sine', 0, 0, 0, 0.9, 0.5), osc('triangle', 0, 7, 0, 0.2, 0.5), osc('sine', 0, 0, 0, 0, 0.5)];
-    s.layers.A.filter = { type: 'bandpass', cutoff: 900, res: 0.62, env: 0.4, lfo: 0, key: 0.4 };
-    s.layers.A.amp = env(0.002, 0.2, 0, 0.12);
-    s.layers.A.filt = env(0.035, 0.09, 0, 0.08);
-    s.mod[4] = { src: 'filter', dest: 'fm', amount: 0.85, target: 'A' };
-    s.layers.B.enabled = false;
-    s.fx.drive = 0.34; s.fx.rvToneOn = true; s.fx.rvHp = 120; s.fx.rvLp = 2800; s.fx.reverbWet = 0.22; s.fx.reverbDecay = 0.9;
-    s.seq.bpm = 150; s.seq.division = 0.25; s.seq.target = 'A';
-    s.seq.steps = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1].map((on, i) => ({ on: !!on, note: [45, 52, 45, 57][i % 4], vel: i % 3 === 0 ? 116 : 88, accent: i % 3 === 0, slide: false }));
-  }),
+
   preset('Mycelium Granular Chatter', (s) => {
     s.category = 'FX'; s.polyphony = 4;
     s.layers.A.level = 0.92;
