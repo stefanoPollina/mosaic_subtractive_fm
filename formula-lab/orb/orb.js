@@ -15,7 +15,7 @@
      moves the point as before. The engines' gains are not touched (ORB ON still mixes engines; both can be on), so the plugin's mixer is
      unaffected; the morph is written into the patch like a knob turning, ~20 times a second, and the plugin plays what the page writes.
      An empty corner sits out (its share goes to the others). state.orb.pc = { on, engine, slots: [4 settings or null], names: [4] }. */
-  const PC_KEYS = { m: 'layers', w: 'wtLab', f: 'formulaLab', e: 'elementsLab' };
+  const PC_KEYS = { m: 'layers', w: 'wtLab', f: 'formulaLab', e: 'elementsLab'/*F{*//*OX*/, x: 'fx'/*}F*/ };
   // never morphed (they stay as the engine is now): routing, on / mode, counters, phrase data
   const PC_KEEP = new Set(['on', 'mode', 'bus', 'follow', 'voices', 'choke', 'sceneN', 'gesture', 'audition', 'mix', 'dry', 'volume'/*F{*//*RY*/, 'rPos', 'rMs', 'rVel', 'rZone', 'rKind', 'rCycle'/*}F*/]);
   const PC_INT = new Set(['octave', 'semi', 'tonic', 'unison', 'polyphony', 'cycle', 'root', 'f', 'id', 'target']);
@@ -35,7 +35,41 @@
       return v0.map((_, i) => pcMix(vals.map((v) => (v ? v[i] : undefined)), w, lead, key));
     return v0;   // strings, booleans, arrays of names: the leading corner's
   }
-  let pcLast = 0; const pcW = [0, 0, 0, 0], pcG = new Float64Array(4);
+/*F{*//*OX*/
+  /* ORB FX (trial 74): the corners hold four FX BUS setups and the point morphs the bus between them. An effect that is on in
+     some corners and off in others never jumps: it stays on while any corner that uses it has a share, its mix / wet / level (or
+     width, toward 1) fades with that share, and its other settings come only from the corners that use it. An effect with no mix
+     control is on while the corners that use it hold half the share or more. Everything else glides by the shares as in PRESET
+     CORNERS; names and switches come from the leading corner. */
+  const FX_NEUTRAL = { width: 1 };
+  const FX_FADE = /(Mix|Wet|Level)$|^(tremDepth|duckDepth|width)$/;
+  const FX_INT = /Bits$/;
+  function fxMix(vals, w, lead) {
+    const ks = new Set(); vals.forEach((v) => { if (v) Object.keys(v).forEach((k) => ks.add(k)); });
+    const groups = [...ks].filter((k) => /On$/.test(k) && vals.some((v) => v && typeof v[k] === 'boolean')).map((k) => k.slice(0, -2)).sort((a, b) => b.length - a.length);
+    const groupOf = (k) => groups.find((g) => k === g || (k.startsWith(g) && k.length > g.length && /[A-Z]/.test(k[g.length]))) || '';
+    const onW = {}, fades = {};
+    groups.forEach((g) => { let a = 0; for (let k = 0; k < 4; k++) if (vals[k] && vals[k][g + 'On']) a += w[k]; onW[g] = a; });
+    ks.forEach((k) => { const g = groupOf(k); if (g && k !== g + 'On' && FX_FADE.test(k)) fades[g] = true; });
+    const L = vals[lead] || {}, out = {};
+    ks.forEach((key) => {
+      const g = groupOf(key), on = g ? onW[g] : 1;
+      if (g && key === g + 'On') { out[key] = fades[g] ? on > 0.001 : on >= 0.5; return; }
+      const use = (k) => vals[k] && vals[k][key] !== undefined && (!g || on <= 0 || !!vals[k][g + 'On']);
+      let lk = lead; if (!use(lk)) { lk = -1; for (let k = 0; k < 4; k++) if (use(k) && (lk < 0 || w[k] > w[lk])) lk = k; }
+      const v0 = lk >= 0 ? vals[lk][key] : L[key];
+      if (typeof v0 !== 'number') { out[key] = v0; return; }
+      if (g && on > 0 && FX_FADE.test(key)) {
+        const nz = FX_NEUTRAL[key] !== undefined ? FX_NEUTRAL[key] : 0; let a = 0;
+        for (let k = 0; k < 4; k++) if (vals[k]) a += w[k] * (vals[k][g + 'On'] && typeof vals[k][key] === 'number' ? vals[k][key] : nz);
+        out[key] = a; return;
+      }
+      let a = 0, ws = 0; for (let k = 0; k < 4; k++) if (use(k) && typeof vals[k][key] === 'number' && isFinite(vals[k][key])) { a += w[k] * vals[k][key]; ws += w[k]; }
+      const r = ws > 0 ? a / ws : v0; out[key] = FX_INT.test(key) ? Math.round(r) : r;
+    });
+    return out;
+  }
+/*}F*/  let pcLast = 0; const pcW = [0, 0, 0, 0], pcG = new Float64Array(4);
 /*F{*//*Q4*/  const pcXY = [0, 0];
 /*}F*/  function pcMorph(gn) {
     const P = S.pc, slots = P.slots; if (!slots.some(Boolean)) return;
@@ -45,7 +79,7 @@
     if (sum <= 0) return; for (let k = 0; k < 4; k++) w[k] /= sum;
     let moved = 0; for (let k = 0; k < 4; k++) moved = Math.max(moved, Math.abs(w[k] - pcW[k]));/*F{*//*Q4*/ if (S.skin === 'spiral4') { moved = Math.max(moved, Math.abs(live.x - (pcXY[0] || 0)) + Math.abs(live.y - (pcXY[1] || 0))); pcXY[0] = live.x; pcXY[1] = live.y; }/*}F*/ if (moved < 0.003 && pcLast) return;
     pcLast = now; for (let k = 0; k < 4; k++) pcW[k] = w[k];
-    const key = PC_KEYS[P.engine], m = pcMix(slots.map((x) => x || undefined), w, lead, '');
+    const key = PC_KEYS[P.engine], m = /*F{*//*OX*/P.engine === 'x' ? fxMix(slots.map((x) => x || undefined), w, lead) : /*}F*/pcMix(slots.map((x) => x || undefined), w, lead, '');
     if (!m) return;
 /*F{*//*RY*/    if (window.__orbLaneHold) window.__orbLaneHold(key, m);
 /*}F*//*F{*//*Q4*/    if (S.skin === 'spiral4' && P.engine === 'e') {

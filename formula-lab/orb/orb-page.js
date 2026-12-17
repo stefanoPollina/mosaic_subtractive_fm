@@ -111,7 +111,7 @@
 /*F{*//*PC*/
     // ---- PRESET CORNERS (trial 62): PRESETS ON and the engine in MORPH; on each corner card its preset (LOAD from the bank, CAPTURE the
     //      sound as it is now, CLEAR). The share bar shows how much of each corner's preset is in the sound.
-    const PCK = O.PC_KEYS, ENG_NAME = { m: 'MOSAIC', w: 'WT', f: 'FORMULA', e: 'ELEMENTS' };
+    const PCK = O.PC_KEYS, ENG_NAME = { m: 'MOSAIC', w: 'WT', f: 'FORMULA', e: 'ELEMENTS'/*F{*//*OX*/, x: 'FX BUS'/*}F*/ };
     const pcS = () => S0().pc || (S0().pc = { on: false, engine: 'm', slots: [null, null, null, null], names: ['', '', '', ''] });
     const pcPut = (o) => { const p = Object.assign({}, pcS(), o); put({ pc: p }); };
     const pr = row('orb-stack'); const pcOn = btn('switch orb-pcon', 'PRESETS ON', 'Each corner holds a preset of one engine; the point morphs between them (numbers glide, everything else comes from the leading corner). ORB ON can stay on too.');
@@ -119,18 +119,26 @@
     const pcEng = el('select', 'slim'); Object.keys(PCK).forEach((e) => { const o = el('option', '', ENG_NAME[e]); o.value = e; pcEng.append(o); });
     pcEng.title = 'The engine whose settings the corners hold (changing it empties the corners).';
     pcEng.addEventListener('change', () => pcPut({ engine: pcEng.value, slots: [null, null, null, null], names: ['', '', '', ''] }));
-    pr.append(pcOn, lab('ENGINE'), pcEng); mP.append(pr);
+/*F{*//*OX*/
+    // ORB FX (trial 74): a corner can hold a whole FX bus: a Bus scene (laid over a dry bus), any preset's FX, or the bus as it is now.
+    const oxScenes = () => (typeof FX_BUS_SCENES !== 'undefined' ? FX_BUS_SCENES : {});
+    const oxScene = (n) => { const S = oxScenes(), v = S[n]; if (!v || !state.fx) return null; return JSON.parse(JSON.stringify(Object.assign({}, state.fx, S.Dry || {}, v))); };
+    const OX_START = ['Dry', 'Dub Space', 'Ambient Wash', 'Lo-Fi Tape'];
+    const oxGo = btn('switch orb-pcon orb-ox-start', 'FX STARTER', 'ORB FX: fill the four corners with Dry, Dub Space, Ambient Wash and Lo-Fi Tape, morph the FX bus between them, and set ORBIT going.');
+    oxGo.addEventListener('click', () => { const sl = OX_START.map(oxScene); if (sl.some((x) => !x)) return; put({ orbit: true, pc: Object.assign({}, pcS(), { on: true, engine: 'x', slots: sl, names: OX_START.slice() }) }); });/*}F*/    pr.append(pcOn, lab('ENGINE'), pcEng); mP.append(pr);/*F{*//*OX*/
+    { const oxr = row(); oxr.append(oxGo, lab('ORB FX · MORPH THE FX BUS')); mP.append(oxr); }/*}F*/
     const pcPart = (st, e) => { const v = st && st[PCK[e]]; return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : null; };
-    const usable = (p, e) => e === 'm' || (p[PCK[e]] && p[PCK[e]].on);
+    const usable = (p, e) => e === 'm' || /*F{*//*OX*/(e === 'x' && !!p.fx) || /*}F*/(p[PCK[e]] && p[PCK[e]].on);
     const pcUI = cEls.map((ce, k) => {
       const box = el('div', 'orb-pc-slot'); const nm = el('b', 'orb-pc-name', '—');
       const sel = el('select', 'slim'); sel.title = 'Load a preset into this corner (its ' + 'settings for the chosen engine).';
       let selFor = '';
       const fill = () => { const e = pcS().engine; if (selFor === e) return; selFor = e; sel.innerHTML = '';
-        const o0 = el('option', '', 'LOAD…'); o0.value = ''; sel.append(o0);
+        const o0 = el('option', '', 'LOAD…'); o0.value = ''; sel.append(o0);/*F{*//*OX*/
+        if (e === 'x') Object.keys(oxScenes()).forEach((n) => { const o = el('option', '', 'Bus scene · ' + n); o.value = '§' + n; sel.append(o); });/*}F*/
         FACTORY.forEach((p) => { if (!usable(p, e)) return; const o = el('option', '', p.name); o.value = p.name; sel.append(o); }); };
       sel.addEventListener('focus', fill); sel.addEventListener('pointerdown', fill);
-      sel.addEventListener('change', () => { const n = sel.value; sel.value = ''; if (!n) return; const p = FACTORY.find((q) => q.name === n); if (!p) return;
+      sel.addEventListener('change', () => { const n = sel.value; sel.value = ''; if (!n) return; /*F{*//*OX*/if (n[0] === '§') { const sl = pcS().slots.slice(), na = pcS().names.slice(); sl[k] = oxScene(n.slice(1)); na[k] = n.slice(1); if (sl[k]) pcPut({ slots: sl, names: na }); return; } /*}F*/const p = FACTORY.find((q) => q.name === n); if (!p) return;
         const st = normalize(clone(p)), part = pcPart(st, pcS().engine); if (!part) return;
         const sl = pcS().slots.slice(), na = pcS().names.slice(); sl[k] = part; na[k] = n; pcPut({ slots: sl, names: na }); });
       const cap = btn('orb-pc-cap', 'CAPTURE', 'Store the sound as it is now (this engine\'s settings) in this corner.');
@@ -494,7 +502,7 @@
       if (stroke && stroke.pts) { x.strokeStyle = '#e2a84a'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i + 1 < stroke.pts.length; i += 2) { const X = px((stroke.pts[i] + 1) / 2), Y = py((stroke.pts[i + 1] + 1) / 2); if (i) x.lineTo(X, Y); else x.moveTo(X, Y); } x.stroke(); }
       // the X / Y ring, the line to the moving dot, the dot in its corner's colour
       x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, 8, 0, 7); x.stroke();
-      if (s.on) { x.strokeStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(px(L.x), py(L.y)); x.stroke();
+      if (s.on/*F{*//*OX*/ || (s.pc && s.pc.on)/*}F*/) { x.strokeStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(px(L.x), py(L.y)); x.stroke();
         x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 16; x.beginPath(); x.arc(px(L.x), py(L.y), 6, 0, 7); x.fill(); x.shadowBlur = 0; }
       // the corners: engine, what it plays, its share
       cl.forEach((d, k) => { const e = s.corners[k], on = L.active[k]; d.children[1].textContent = C.ENGINE_NAMES[e]; d.children[2].textContent = on ? (s.on ? Math.round(L.g[k] * L.g[k] * 100) + '%' : '') + ' · ' + loaded(e) : 'OFF'; d.classList.toggle('dim', !on); d.style.setProperty('--c', COL[k]); });
