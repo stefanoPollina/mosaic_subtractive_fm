@@ -71,6 +71,7 @@ The detailed rules are in `docs/cross-agent-protocol/README.md`. In short:
     - hand the heavy check to his machine or another agent
     - hold for the next fresh window
 - **One agent per trial at a time.** Claim it in ROLLOUT.md. Never leave work only in your own session: commit it to the branch.
+- **Solo sessions are different.** When the owner works with one agent alone, the cross-agent steps (ROLLOUT.md, harness sign-offs, PR notes on skipped checks) are off: see `SOLO_SESSIONS.md`.
 
 ## Shared handoff and mirror sync
 
