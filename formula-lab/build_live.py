@@ -11,6 +11,8 @@ def call_end(t, i):
         if q:
             if ch == '\\': k += 2; continue
             if ch == q: q = None
+        elif ch == '/' and t[k + 1:k + 2] == '/': k = t.find('\n', k); continue   # a comment (its apostrophes are not strings)
+        elif ch == '/' and t[k + 1:k + 2] == '*': k = t.find('*/', k) + 2; continue
         elif ch in '\'"`': q = ch
         elif ch == '(': d += 1
         elif ch == ')':
@@ -30,4 +32,10 @@ for name in DROP:
     ls = s.rfind('\n', 0, i) + 1
     if s[ls:i].strip() == '': i = ls
     s = s[:i] + s[j:].lstrip(' ') if False else s[:i] + s[j:]
+# presets kept back from live until they are reworked (trial 76's LIQUID pair: GO_LIVE_NOTES.md)
+HOLD = ['MOSAIC_LIBRARY_PRESETS.push(drops, wash);']
+for snip in HOLD:
+    c = s.count(snip)
+    if c > 1: sys.exit(f'{snip}: found {c} times')
+    s = s.replace(snip, '')
 out = D / f'golive-trial-{N}.html'; out.write_text(s, encoding='utf-8'); print(out.name, len(s.encode()), 'bytes')
