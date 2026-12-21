@@ -1327,7 +1327,7 @@ footer.bed {
 .orb-cl0{left:10px;top:8px}.orb-cl1{right:10px;top:8px;text-align:right;align-items:flex-end}
 .orb-cl2{left:10px;bottom:8px}.orb-cl3{right:10px;bottom:8px;text-align:right;align-items:flex-end}
 /* the corner cards */
-/*F{*//*OB*/.page-orb .orb-grid{grid-template-columns:minmax(0,1fr) 480px}.orb-stage{display:grid;grid-template-columns:168px auto 168px;gap:8px;justify-content:center;align-items:stretch}.orb-side{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}.orb-side .orb-card{min-width:0}.orb-side .orb-card select,.orb-side .orb-card .orb-what{width:100%;min-width:0}.page-orb .orb-stack:has(.orb-pcon){grid-template-columns:auto auto minmax(0,1fr);align-items:center}.page-orb .orb-right .orb-panel{min-width:0}/*}F*/.orb-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/*F{*//*OB*/.page-orb .orb-right,.page-orb .orb-right *{min-width:0}.page-orb .orb-right .orb-row{flex-wrap:wrap}.page-orb .orb-right .segs{flex-wrap:wrap}.page-orb .orb-right select{max-width:100%}.orb-stage{display:grid;grid-template-columns:128px auto 128px;gap:8px;justify-content:center;align-items:stretch}.orb-side{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}.orb-side .orb-card{min-width:0;padding:6px 8px}.orb-side .orb-card h3{font-size:9px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.orb-side .orb-card select,.orb-side .orb-card .orb-what{width:100%;min-width:0}.page-orb .orb-stack:has(.orb-pcon){grid-template-columns:auto auto minmax(0,1fr);align-items:center}.page-orb .orb-right .orb-panel{min-width:0}/*}F*/.orb-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .orb-card{display:flex;flex-direction:column;gap:6px;margin:0;padding:8px 10px;box-sizing:border-box;border-top:2px solid var(--c,#e2a84a)}
 .orb-card>h3{margin:0;font-size:9.5px;letter-spacing:.14em;color:var(--c,#e2a84a)}
 .orb-card.lead{box-shadow:inset 0 0 0 1px var(--c,#e2a84a)}
@@ -14425,7 +14425,7 @@ function mount(stage, engine) {
     { // trial 97: the corner cards at the pad's corners (1 | pad | 2 over 3 | pad | 4)
       const stage = el('div', 'orb-stage'), lc = el('div', 'orb-side'), rc = el('div', 'orb-side');
       const cs = [...cards.children]; if (cs.length === 4) { lc.append(cs[0], cs[2]); rc.append(cs[1], cs[3]); }
-      pad.before(stage); stage.append(lc, pad, rc); cards.remove(); pad.__side = 2 * 168 + 16;
+      pad.before(stage); stage.append(lc, pad, rc); cards.remove(); pad.__side = 2 * 128 + 16;
     }
 /*}F*/
 /*F{*//*PC*/
