@@ -93,7 +93,7 @@ at("      growl: { label: 'GROWL', min: 0, max: 1, def: 0, format: (v) => (v < 0
    B("""
     { const ctr = (v) => (Math.abs(v - 0.5) < 0.02 ? 'MID' : (v < 0.5 ? '−' : '+') + Math.round(Math.abs(v - 0.5) * 200));
       Object.assign(D, {
-        tension: { label: 'TENSION', min: 0, max: 1, def: 0.5, format: ctr, tip: 'Lip tension: looser or tighter lips; the drone's pitch and colour pull a little, as a player's do.' },
+        tension: { label: 'TENSION', min: 0, max: 1, def: 0.5, format: ctr, tip: 'Lip tension: looser or tighter lips; the pitch and colour of the drone pull a little, as with a real player.' },
         tongue: { label: 'TONGUE', min: 0, max: 1, def: 0.5, format: ctr, tip: 'Tongue height in the mouth: low (darker) to high (brighter). Moves the vowel\\'s upper formant.' },
         glottis: { label: 'GLOTTIS', min: 0, max: 1, def: 0.5, format: ctr, tip: 'TRACT: the back of the throat. Open (breathy, soft formants) to pinched (the whisper posture: sharp, singing formants).' },
         cheek: { label: 'CHEEK', min: 0, max: 1, def: 0.5, format: pct, tip: 'TRACT: how hard the cheeks squeeze on the circular breath, so each breath changes the tone.' },
