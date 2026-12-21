@@ -54,7 +54,7 @@ JS = r"""
       });
 """
 at("dl.style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))'; } }\n      }\n/*}F*/", B(JS), cut=len("dl.style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))'; } }\n      }\n/*}F*/"))
-CSS = (".page-orb.on{padding-right:16px}"
+CSS = (".page-orb.on{padding-right:16px}.page-orb .orb-strip select{height:26px!important;padding:0 26px 0 8px!important;line-height:26px!important}.page-orb .orb-strip button,.page-orb .orb-strip .switch{height:26px!important;padding-top:0!important;padding-bottom:0!important;display:flex!important;align-items:center;justify-content:center;line-height:1!important}.page-orb .orb-strip .segs button{height:24px!important}"
        ".page-orb .orb-side3>.orb-card{flex:0 0 auto}.page-orb .orb-mid{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}"
        ".page-orb .orb-mid>.orb-panel{flex:0 0 auto}"
        ".orb-line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px;align-items:center;min-height:24px}"
