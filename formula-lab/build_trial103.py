@@ -69,7 +69,7 @@ CSS = (
   ".page-orb.ly .ly-mt{flex:1 1 auto;width:22px;min-height:20px;border:1px solid rgba(255,255,255,.08);border-radius:3px;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;overflow:hidden}"
   ".page-orb.ly .ly-mt>i{display:block;width:100%;height:0;background:#e0a43a;transition:height .08s linear}"
   # RESONANT SETUP: tiled rows (every instrument)
-  ".page-elements .re-setup.re-setup72{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr) auto auto!important;gap:8px!important;align-items:stretch!important;min-height:calc(100% - 52px)!important}"
+  ".page-elements .re-setup.re-setup72:not([style*=\"none\"]){display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr) auto auto!important;gap:8px!important;align-items:stretch!important;min-height:calc(100% - 52px)!important}"
   ".page-elements .re-setup.re-setup72>.re-col{display:contents!important}"
   ".page-elements .re-setup72 .re-panel{margin:0!important;min-width:0;align-self:stretch!important}"
   ".page-elements .re-setup72 .re-engine{grid-area:1/1/2/4!important}.page-elements .re-setup72 .re-inst{grid-area:1/4/2/8!important}.page-elements .re-setup72 .re-space{grid-area:1/8/2/13!important}"
