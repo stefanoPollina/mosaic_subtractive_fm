@@ -1523,7 +1523,18 @@ class MosaicCaptureProcessor extends AudioWorkletProcessor {
   }
 }
 registerProcessor('mosaic-capture-2026',MosaicCaptureProcessor);
-`;
+/*F{*//*AR*/
+class MosaicCaptureArm extends AudioWorkletProcessor {
+  constructor(){super();this.a=new Float32Array(4096);this.b=new Float32Array(4096);this.p=0;this.first=-1;this.live=true;
+    this.port.onmessage=e=>{const m=e.data||{};if(m.cmd==='stop'&&this.live){this.flush();this.live=false;this.port.postMessage({type:'done'});}};}
+  flush(){if(!this.p)return;const a=this.a.slice(0,this.p),b=this.b.slice(0,this.p);this.port.postMessage({type:'chunk',a,b},[a.buffer,b.buffer]);this.p=0;}
+  process(inputs){if(!this.live)return false;const input=inputs[0]||[],l=input[0],r=input[1]||l,n=l?l.length:128;
+    if(this.first<0){this.first=currentFrame;this.port.postMessage({type:'first',frame:currentFrame});}
+    for(let i=0;i<n;i++){this.a[this.p]=l?(l[i]||0):0;this.b[this.p]=r?(r[i]||0):0;this.p++;if(this.p>=4096)this.flush();}
+    return true;}
+}
+registerProcessor('mosaic-capture-arm',MosaicCaptureArm);
+/*}F*/`;
   const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   const safe = (s) => String(s||'mosaic-loop').trim().replace(/[^a-zA-Z0-9 _-]+/g,'').replace(/\s+/g,'_').slice(0,70)||'mosaic-loop';
   const el = (tag, className, text) => { const e=document.createElement(tag);if(className)e.className=className;if(text!=null)e.textContent=text;return e; };
@@ -1679,14 +1690,35 @@ registerProcessor('mosaic-capture-2026',MosaicCaptureProcessor);
     $('#mr-drag').addEventListener('dragstart',e=>{const t=current();if(!t){e.preventDefault();return;}const file=safe($('#mr-name').value)+'.wav',blob=toWav(t,Number($('#mr-depth').value)),url=URL.createObjectURL(blob);e.dataTransfer.setData('DownloadURL',`audio/wav:${file}:${url}`);e.dataTransfer.effectAllowed='copy';setTimeout(()=>URL.revokeObjectURL(url),90000);});
     syncUi();tick();
     // capture the post-FX master between two audio-clock times, sample-accurately (used by the SEQ bounce)
-    async function captureSpan(startSec,endSec){await onGesture();if(!engine.ctx||!engine.master)throw Error('Mosaic audio engine is not ready.');
+    async function captureSpan(startSec,endSec){/*F{*//*AR*/if(bArm)return armedSpan(startSec,endSec);/*}F*/await onGesture();if(!engine.ctx||!engine.master)throw Error('Mosaic audio engine is not ready.');
       const ctx=engine.ctx,sr=ctx.sampleRate;await loadModule(ctx);
       const n=new AudioWorkletNode(ctx,'mosaic-capture-2026',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]}),mute=ctx.createGain();mute.gain.value=0;n.connect(mute);mute.connect(ctx.destination);engine.master.connect(n);
       const parts=[];return await new Promise((resolve,reject)=>{const guard=setTimeout(()=>done(new Error('capture timed out')),Math.max(5000,(endSec-ctx.currentTime+5)*1000));
         function done(err){clearTimeout(guard);try{engine.master.disconnect(n)}catch(e){}try{n.disconnect()}catch(e){}try{mute.disconnect()}catch(e){}if(err)return reject(err);let len=0;parts.forEach(p=>len+=p.l.length);const l=new Float32Array(len),r=new Float32Array(len);let o=0;parts.forEach(p=>{l.set(p.l,o);r.set(p.r,o);o+=p.l.length;});resolve({l,r,rate:sr});}
         n.port.onmessage=(e)=>{const m=e.data||{};if(m.type==='chunk')parts.push({l:m.a,r:m.b});else if(m.type==='done')done();};
         n.port.postMessage({cmd:'record',start:Math.round(startSec*sr),end:Math.round(endSec*sr)});});}
-    return {page,captureMidi:recordMidi,captureSpan,stop:()=>{if(node)node.port.postMessage({cmd:'stop'});stopAudition();if(frameHandle)clearTimeout(frameHandle);}};
+/*F{*//*AR*/
+    let bArm=null;   // trial 112: the recorder runs before the sequencer starts, so a late message cannot cut the bounce short
+    function captureDisarm(){const A=bArm;bArm=null;if(!A)return;try{engine.master.disconnect(A.n)}catch(e){}try{A.n.port.postMessage({cmd:'stop'})}catch(e){}try{A.n.disconnect()}catch(e){}try{A.mute.disconnect()}catch(e){}}
+    async function captureArm(){captureDisarm();if(window.MosaicPlugin)return;   // the plugin records its own output (its C++ capture)
+      await onGesture();if(!engine.ctx||!engine.master)throw Error('Mosaic audio engine is not ready.');
+      const ctx=engine.ctx;await loadModule(ctx);
+      const n=new AudioWorkletNode(ctx,'mosaic-capture-arm',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]}),mute=ctx.createGain();mute.gain.value=0;n.connect(mute);mute.connect(ctx.destination);engine.master.connect(n);
+      const A={ctx,n,mute,parts:[],first:-1,done:null};bArm=A;
+      await new Promise((res,rej)=>{const g=setTimeout(()=>rej(new Error('the recorder did not start')),4000);
+        n.port.onmessage=(e)=>{const m=e.data||{};if(m.type==='first'){A.first=m.frame;clearTimeout(g);res();}else if(m.type==='chunk')A.parts.push({l:m.a,r:m.b});else if(m.type==='done'&&A.done)A.done();};});}
+    async function armedSpan(startSec,endSec){const A=bArm,ctx=A.ctx,sr=ctx.sampleRate,until=Date.now()+Math.max(5000,(endSec-ctx.currentTime+10)*1000);
+      while(ctx.currentTime<endSec+0.1){if(Date.now()>until){captureDisarm();throw Error('capture timed out');}await new Promise(r=>setTimeout(r,40));}
+      await new Promise((res)=>{const g=setTimeout(res,3000);A.done=()=>{clearTimeout(g);res();};A.n.port.postMessage({cmd:'stop'});});
+      bArm=A;captureDisarm();
+      let len=0;A.parts.forEach(p=>len+=p.l.length);
+      const s0=Math.round(startSec*sr)-A.first,s1=Math.round(endSec*sr)-A.first;
+      if(s0<0)throw Error('the recorder started after the bounce began, please bounce again');
+      if(len<s1)throw Error('the recording stopped early, please bounce again');
+      const l=new Float32Array(s1-s0),r=new Float32Array(s1-s0);let o=0;
+      A.parts.forEach(p=>{const a=Math.max(s0,o),b=Math.min(s1,o+p.l.length);if(b>a){l.set(p.l.subarray(a-o,b-o),a-s0);r.set(p.r.subarray(a-o,b-o),a-s0);}o+=p.l.length;});
+      return {l,r,rate:sr};}
+/*}F*/    return {page,captureMidi:recordMidi,captureSpan,/*F{*//*AR*/captureArm,captureDisarm,/*}F*/stop:()=>{if(node)node.port.postMessage({cmd:'stop'});stopAudition();if(frameHandle)clearTimeout(frameHandle);}};
   }
   return {create};
 })();
@@ -17205,7 +17237,8 @@ function mount(stage, engine) {
       };
       sequencer.stop(); engine.panic();
       await new Promise((r) => setTimeout(r, 120));   // let tails of anything playing die away
-      sequencer.start();
+/*F{*//*AR*/      if (recorder.captureArm) { say('GETTING READY…'); await recorder.captureArm(); }   // trial 112: recording before the sequencer starts
+/*}F*/      sequencer.start();
       for (let i = 0; i < 300 && !sequencer.playing; i++) await new Promise((r) => setTimeout(r, 10));
       if (!sequencer.playing) throw new Error('the sequencer did not start');
       const begin = sequencer.startAt + (loopReady ? cyc : 0), end = begin + cycles * cyc;
@@ -17246,7 +17279,8 @@ function mount(stage, engine) {
       say('BOUNCE FAILED'); console.error(err); statusNode.textContent = 'Bounce failed: ' + err.message;
     } finally {
       engine.noteOn = origOn; engine.noteOff = origOff; sequencer.fire = origFire;
-      if (sequencer.playing) sequencer.stop();
+/*F{*//*AR*/      if (recorder.captureDisarm) recorder.captureDisarm();
+/*}F*/      if (sequencer.playing) sequencer.stop();
       bouncing = false; if (!waiting) setTimeout(() => { if (!bouncePending) { btn.textContent = label; btn.classList.remove('busy'); } }, 2500);
     }
   }
