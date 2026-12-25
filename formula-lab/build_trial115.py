@@ -181,8 +181,17 @@ JS = r"""
         if (moved < 0.003 && !force) return;
         force = false; mLast = now; lead = ld; for (let k = 0; k < 4; k++) share[k] = w[k];
         const m = fxMix(slots, w, ld); if (window.__orbLaneHold) window.__orbLaneHold('fx', m);
-        if (window.__orbWriteKey) window.__orbWriteKey('fx', m);
+        writeFx(m);
       };
+      // the morph's light path: only the FX bus hears it (the synth's voices never need it here); the page repaints at 4 Hz and the
+      // browser copy is written every 2 s, instead of the whole patch going to the audio thread and to storage on every move
+      let pT = 0, sT = 0;
+      function writeFx(m) {
+        state.fx = m;
+        if (engine.ready && engine.state === state) engine.applyFx(); else schedule();
+        if (!pT) pT = setTimeout(() => { pT = 0; paintAll(); }, 250);
+        if (!sT) sT = setTimeout(() => { sT = 0; try { saveLastState(state); } catch (e) { /* storage full */ } }, 2000);
+      }
 
       // ---- the loop
       let playing = false, loopT0 = 0, srcN = null, srcG = null, userBuf = null, userName = ''; const demoBuf = {};
@@ -406,7 +415,7 @@ JS = r"""
       const VOICE_ONLY = /^(ENVELOPE FILTER|RESO COMB|PSY FILTER GATE|SIDECHAIN)$/;
       let seen = null, fxPage = null;
       const setup = () => {
-        document.body.classList.add('ofx-mode'); document.title = 'Continuum ORB FX';
+        document.body.classList.add('ofx-mode'); document.title = 'Continuum ORB FX'; document.querySelectorAll('.overlay-card em').forEach((e) => { if (e.textContent === 'MOSAIC') e.textContent = 'ORB FX'; });
         const tabs = document.querySelector('nav.tabs'), RL = { orb: ['ORB', 'Morph'], fx: ['FX', 'Corners'], lfo: ['MOD', 'Lanes'], bank: ['PRESET', 'Bank'] };
         if (tabs) { [...tabs.querySelectorAll('button[data-page]')].forEach((b) => { const r = RL[b.dataset.page]; if (!r) { b.classList.add('ofx-hide'); return; }
             const mn = b.querySelector('.tab-main'), sb = b.querySelector('.tab-sub'); if (mn) mn.textContent = r[0]; else b.textContent = r[0]; if (sb) sb.textContent = r[1]; });
@@ -423,6 +432,7 @@ JS = r"""
       };
       setTimeout(setup, 0);
       setInterval(() => { try {
+        document.querySelectorAll('.overlay-card em').forEach((e) => { if (e.textContent === 'MOSAIC') e.textContent = 'ORB FX'; });
         if (state !== seen) { seen = state; X(); ensureCorners(); if (playing) state.seq.bpm = X().bpm; force = true; schedule(); paintAll(); paintEd(); }
         const o = X(); if (playing && state.seq && state.seq.bpm !== o.bpm) { state.seq.bpm = o.bpm; schedule(); }
         const fxOn = !!(fxPage && fxPage.classList.contains('on'));
