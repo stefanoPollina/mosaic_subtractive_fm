@@ -16147,7 +16147,9 @@ function mount(stage, engine) {
       rg2.append(clr, ex4, im4, f4);/*F{*//*P3*/
       // ===== trial 123: AUTO MORPH (the ORB between automation loops) and light sound updates
       const autoMorphOn = () => state.ofxAutoM !== false && (X().src === 'mosaic' || !!state.ofxOver) && SND().some(Boolean);
-      window.__ofxAutoMorphOn = autoMorphOn;
+      // the leading corner's pattern still loads while the sequence that plays has no notes on; after that it stays and only the automation morphs
+      const amNotes = (q) => !!(q && Array.isArray(q.steps) && q.steps.slice(0, q.length || 16).some((x) => x && x.on));
+      window.__ofxAutoMorphOn = () => autoMorphOn() && (amNotes(state.seq) || !SND().some((t) => t && amNotes(t.seq)));
       const amLast = [{}, {}, {}, {}];
       function autoLanesFor(index) {
         const snd = SND(), P = PC(), g = O.live && O.live.g; if (!g || !P) return null;

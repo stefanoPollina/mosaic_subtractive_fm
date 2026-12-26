@@ -2,7 +2,7 @@
 - AUTO MORPH (ORB FX, MORPH panel, on by default): with whole presets in the corners, each step's automation (the SEQ lanes: macros and
   every other lane) is blended from all four corners by their share: corner 1 at 30% and corner 2 at 70% plays 30/70 of their two loops,
   each read at its own length (a 16-step loop against a 64-step one); a corner with no value on a step holds its last. The sequence that
-  plays stays the same (no swap when the lead changes), so moving the point morphs between the loops and STICKINGS snap between them in
+  plays stays the same once it has notes (the leading corner's pattern loads while it has none; no swap when the lead changes), so moving the point morphs between the loops and STICKINGS snap between them in
   time. Off: LEAD as before (the leading corner's sequence plays).
 - Light sound updates (ORB FX): the corners' sound morph and each automation step send only the values that changed to the synth worklet
   (the small in-place 'patch' of trial 122), not the whole patch; a whole patch still goes when the structure changes (another wave,
@@ -41,7 +41,9 @@ at(" o.bpm; state.seq = sq; } }\n        if (engine.ready && engine.state === st
 JS = r"""
       // ===== trial 123: AUTO MORPH (the ORB between automation loops) and light sound updates
       const autoMorphOn = () => state.ofxAutoM !== false && (X().src === 'mosaic' || !!state.ofxOver) && SND().some(Boolean);
-      window.__ofxAutoMorphOn = autoMorphOn;
+      // the leading corner's pattern still loads while the sequence that plays has no notes on; after that it stays and only the automation morphs
+      const amNotes = (q) => !!(q && Array.isArray(q.steps) && q.steps.slice(0, q.length || 16).some((x) => x && x.on));
+      window.__ofxAutoMorphOn = () => autoMorphOn() && (amNotes(state.seq) || !SND().some((t) => t && amNotes(t.seq)));
       const amLast = [{}, {}, {}, {}];
       function autoLanesFor(index) {
         const snd = SND(), P = PC(), g = O.live && O.live.g; if (!g || !P) return null;
