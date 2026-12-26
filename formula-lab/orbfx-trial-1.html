@@ -1472,6 +1472,8 @@ body.ofx-mode.ofx-keys .ofx-back { display: inline-flex; margin-right: 8px; }
 .ofx-col .ofx-corner .ofx-pickb { padding: 4px 6px; }
 .ofx-rall { font-size: 9px !important; padding: 3px 8px !important; height: 22px; }
 .ofx-stab.on, .ofx-sculpt.on { background: var(--amber, #e2a84a); color: #111; border-color: var(--amber, #e2a84a); }
+/*}F*//*F{*//*O4*/
+.ofx-voice-tag { font-size: 8px; letter-spacing: .14em; color: var(--dim); border: 1px solid #343c4e; border-radius: 3px; padding: 1px 5px; margin: 0 auto 0 8px; white-space: nowrap; flex: 0 0 auto; }
 /*}F*//*F{*//*PC*/
 .page-orb .orb-pc-slot { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .page-orb .orb-pc-slot .orb-pc-name { font-size: 11px; letter-spacing: .06em; color: var(--c, #e2a84a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -16239,6 +16241,12 @@ function mount(stage, engine) {
       [...cP.querySelectorAll('.ofx-corner')].forEach((r, k) => { const cb = [...r.querySelectorAll('button')].find((q) => q.textContent.trim() === 'CAPTURE'); if (!cb) return;
         cb.title = 'Store what you hear now in this corner (with MOSAIC SOUND as the source: the whole patch, sound and FX).';
         cb.addEventListener('click', () => { if (X().src !== 'mosaic') { SND()[k] = null; paintAll(); return; } const t = cp(state); ['fx', 'orb', 'ofx', 'ofxSound'].forEach((z) => { delete t[z]; }); const sn = SND().slice(); sn[k] = t; state.ofxSound = sn; PC().names[k] = 'CAPTURED · WHOLE'; soundNow(); schedule(); paintAll(); }); });
+/*}F*//*F{*//*O4*/
+      // ===== trial 119: the FX tab's synth-voice cards back (they shape Mosaic's sound), tagged MOSAIC ONLY
+      // the FX page places its cards by their title text, so the tag goes beside the title (not in it), once the page has placed them
+      let vTries = 0; const vTag = setInterval(() => { const pf = document.querySelector('.page-fx'); if (!pf || (!pf.dataset.mosaic && ++vTries < 60)) return; clearInterval(vTag);
+        [...pf.querySelectorAll('.fx-head h3')].forEach((h) => { if (!VOICE_ONLY.test(h.textContent.trim())) return; const c = h.closest('.fx-card') || h.closest('section, .panel'); if (!c) return;
+          c.classList.remove('ofx-hide'); const hd = h.parentElement; if (hd && !hd.querySelector('.ofx-voice-tag')) { const t = el('span', 'ofx-voice-tag', 'MOSAIC ONLY'); t.title = 'Works on Mosaic\'s own sound (MOSAIC SOUND or + MOSAIC), not on the loop.'; h.after(t); } }); }, 250);
 /*}F*/      window.__ofx = { X, play, stop, get playing() { return playing; }, get editK() { return editK; }, share, thr, renderDemo, fxMix };/*F{*//*OQ*/ window.__ofx.loadEntry = loadEntry; window.__ofx.pickOpen = pickOpen; window.__ofx.ents = ents;/*}F*//*F{*//*OW*/ window.__ofx.hoLoadBank = hoLoadBank; window.__ofx.hoBanks = hoBanks; window.__ofx.spring = () => spFrom;/*}F*//*F{*//*O3*/ window.__ofx.keyCorner = () => keyCorner;/*}F*/   // tests
     })();
 /*}F*/    return pageNode;
