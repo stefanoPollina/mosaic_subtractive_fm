@@ -1485,6 +1485,8 @@ body.ofx-mode.ofx-keys .ofx-back { display: inline-flex; margin-right: 8px; }
 .ofx-mf .ofx-mfs button.ofx-cell { height: 26px; }
 .ofx-mf .ofx-mflab { font-size: 9px; letter-spacing: .14em; color: var(--dim); min-width: 46px; }
 .ofx-mf select { min-width: 110px; }
+/*}F*//*F{*//*O6*/
+.ofx-sedit { align-self: center; margin-left: 10px; font-size: 9px; letter-spacing: .14em; padding: 3px 8px; border-radius: 3px; color: #111; background: var(--c, #e2a84a); white-space: nowrap; }
 /*}F*//*F{*//*PC*/
 .page-orb .orb-pc-slot { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .page-orb .orb-pc-slot .orb-pc-name { font-size: 11px; letter-spacing: .06em; color: var(--c, #e2a84a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -15862,7 +15864,7 @@ function mount(stage, engine) {
         if (v0 && typeof v0 === 'object') { const o = {}; Object.keys(v0).forEach((k) => { o[k] = dmix(vals.map((v) => (v && typeof v === 'object' ? v[k] : undefined)), w, li); }); return o; }
         return v0;
       }
-      function soundMorph(gn) {
+      function soundMorph(gn) {/*F{*//*O6*/ if (window.__ofxSoundHold) return;/*}F*/
         const o = X(); if (o.src !== 'mosaic'/*F{*//*O3*/ && !state.ofxOver/*}F*/) return; const snd = SND(), ix = [0, 1, 2, 3].filter((k) => snd[k] && PC().slots[k]); if (!ix.length) return;
         let w = ix.map((k) => gn[k] * gn[k]); const s = w.reduce((a, b) => a + b, 0); if (s <= 1e-9) return; w = w.map((v) => v / s);
         let li = 0; w.forEach((v, i) => { if (v > w[li]) li = i; });
@@ -16329,6 +16331,32 @@ function mount(stage, engine) {
         { mfOn: true, mfType: 'drip', mfMode: 'storm', mfCut: 1100, mfRes: 0.6, mfPing: 0.75, mfDensity: 0.55, mfMix: 0.6, mfGuard: 0.5, mfWidth: 0.6, shimmerOn: true, shimmerLevel: 0.2, reverbWet: 0.35 }] };
       try { fillBk(); } catch (e) { /* the bank list fills when opened */ }
       window.__mf = () => ({ node: !!mfNode, busy: mfBusy, ctx: !!engine.ctx, gate: !!engine.gate, J: mfJ.slice(0, 80) });
+/*}F*//*F{*//*O6*/
+      // ===== trial 121: every Mosaic page in ORB FX; edits on them go into the leading corner's sound
+      setTimeout(() => { const tabs = document.querySelector('nav.tabs'); if (!tabs) return; [...tabs.querySelectorAll('button[data-page]')].forEach((b) => b.classList.remove('ofx-hide'));
+        const lf = tabs.querySelector('button[data-page="lfo"]'); if (lf) { const mn = lf.querySelector('.tab-main'), sb = lf.querySelector('.tab-sub'); if (mn) mn.textContent = 'LFO'; if (sb) sb.textContent = 'Sequencer'; } }, 40);   // two MOD tabs otherwise (Mosaic's matrix)
+      const SOUND_SKIP = ['fx', 'orb', 'ofx', 'ofxSound', 'ofxSeq', 'ofxOver'];
+      const sTag = el('span', 'ofx-sedit', ''); sTag.style.display = 'none';
+      setTimeout(() => { const tabs = document.querySelector('nav.tabs'); if (tabs) tabs.append(sTag); }, 50);
+      let sEditK = -1, sEditJ = '', sOn = false, sLastSave = 0;
+      const soundJ = () => { const o = {}; Object.keys(state).forEach((k) => { if (!SOUND_SKIP.includes(k)) o[k] = state[k]; }); return JSON.stringify(o); };
+
+      // a preset loaded from the header while + MOSAIC plays over a loop: + MOSAIC, the loop, its tempo and SEQ 4's patterns stay, and the
+      // loop and the new preset's sequence restart together on the next downbeat
+      let keep2 = null;
+      setInterval(() => { try { const P = PC(); if (P && P.engine === 'x' && P.slots.some(Boolean)) keep2 = { over: !!state.ofxOver, seqs: state.ofxSeq, src: X().src, bpm: X().bpm, playing: !!playing }; } catch (e) { /* not ready */ } }, 250);
+      { const kc0 = keepCorners; keepCorners = function () { const k2 = keep2, had = state.orb && state.orb.pc && state.orb.pc.engine === 'x' && state.orb.pc.slots.some(Boolean); kc0();
+          if (had || !k2 || !k2.over) return;
+          state.ofxOver = true; if (k2.seqs) state.ofxSeq = cp(k2.seqs); const x = X(); x.src = k2.src; x.bpm = k2.bpm; if (state.seq) state.seq.bpm = k2.bpm;
+          if (k2.playing) setTimeout(() => { try { sequencer.stop(); } catch (e) { /* none */ } play(); }, 60); }; }
+      setInterval(() => { try {
+        const pg = [...document.querySelectorAll('.page.on, [data-page].page.on')].map((p) => p.dataset.page).find(Boolean) || '';
+        const mosaicPage = !!pg && !['orb', 'fx', 'bank'].includes(pg);
+        if (mosaicPage && !sOn) { sOn = true; window.__ofxSoundHold = true; const snd = SND(); sEditK = (X().src === 'mosaic' || state.ofxOver) && sLead >= 0 && snd[sLead] ? sLead : -1;
+          if (sEditK >= 0) { sEditJ = soundJ(); sTag.textContent = 'EDITING CORNER ' + (sEditK + 1) + ' · ' + (PC().names[sEditK] || ''); sTag.style.setProperty('--c', COLp[sEditK]); sTag.style.display = ''; } }
+        else if (!mosaicPage && sOn) { sOn = false; window.__ofxSoundHold = false; sTag.style.display = 'none'; if (sEditK >= 0) { sEditK = -1; soundNow(); } }
+        if (sOn && sEditK >= 0 && performance.now() - sLastSave > 450) { sLastSave = performance.now(); const j = soundJ(); if (j !== sEditJ) { sEditJ = j; const sn = SND().slice(), t = JSON.parse(j); sn[sEditK] = t; state.ofxSound = sn; } }
+      } catch (e) { console.error('ORB FX sound edit:', e); } }, 250);
 /*}F*/      window.__ofx = { X, play, stop, get playing() { return playing; }, get editK() { return editK; }, share, thr, renderDemo, fxMix };/*F{*//*OQ*/ window.__ofx.loadEntry = loadEntry; window.__ofx.pickOpen = pickOpen; window.__ofx.ents = ents;/*}F*//*F{*//*OW*/ window.__ofx.hoLoadBank = hoLoadBank; window.__ofx.hoBanks = hoBanks; window.__ofx.spring = () => spFrom;/*}F*//*F{*//*O3*/ window.__ofx.keyCorner = () => keyCorner;/*}F*/   // tests
     })();
 /*}F*/    return pageNode;
