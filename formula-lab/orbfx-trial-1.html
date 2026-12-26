@@ -12225,7 +12225,7 @@ function repair(state) {
 function normalize(input) {
   const n = normalizeBase(input);
   oscFilterDefaults(n, input);/*F{*//*DU*/ if (!(n.glideAll >= 0 && n.glideAll <= 1)) n.glideAll = 0.5;/*}F*//*F{*//*DT*/ if (input && typeof input.glideAll === 'number' && input.glideAll >= 0 && input.glideAll <= 1) n.glideAll = input.glideAll;/*}F*/
-  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));/*F{*/if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*//*F{*//*RE*/if (input && input.elementsLab && typeof input.elementsLab === 'object') n.elementsLab = JSON.parse(JSON.stringify(input.elementsLab));/*}F*//*F{*//*OR*/if (input && input.orb && typeof input.orb === 'object') n.orb = JSON.parse(JSON.stringify(input.orb));/*}F*//*F{*//*OX*/if (input && input.ofx && typeof input.ofx === 'object') n.ofx = JSON.parse(JSON.stringify(input.ofx));/*}F*//*F{*//*OQ*/if (input && Array.isArray(input.ofxSound)) n.ofxSound = JSON.parse(JSON.stringify(input.ofxSound));/*}F*//*F{*//*O3*/if (input && Array.isArray(input.ofxSeq)) n.ofxSeq = JSON.parse(JSON.stringify(input.ofxSeq)); if (input && input.ofxOver) n.ofxOver = true;/*}F*/
+  if (input && input.dnbOverlay && input.dnbOverlay.base) n.dnbOverlay = JSON.parse(JSON.stringify(input.dnbOverlay));/*F{*/if (input && input.formulaLab && typeof input.formulaLab === 'object') n.formulaLab = JSON.parse(JSON.stringify(input.formulaLab));/*}F*//*F{*//*RE*/if (input && input.elementsLab && typeof input.elementsLab === 'object') n.elementsLab = JSON.parse(JSON.stringify(input.elementsLab));/*}F*//*F{*//*OR*/if (input && input.orb && typeof input.orb === 'object') n.orb = JSON.parse(JSON.stringify(input.orb));/*}F*//*F{*//*OX*/if (input && input.ofx && typeof input.ofx === 'object') n.ofx = JSON.parse(JSON.stringify(input.ofx));/*}F*//*F{*//*OQ*/if (input && Array.isArray(input.ofxSound)) n.ofxSound = JSON.parse(JSON.stringify(input.ofxSound));/*}F*//*F{*//*P3*/if (input && input.ofxAutoM != null) n.ofxAutoM = !!input.ofxAutoM;/*}F*//*F{*//*O3*/if (input && Array.isArray(input.ofxSeq)) n.ofxSeq = JSON.parse(JSON.stringify(input.ofxSeq)); if (input && input.ofxOver) n.ofxOver = true;/*}F*/
   return n;
 }
 function normalizeBase(partial) {
@@ -15873,8 +15873,8 @@ function mount(stage, engine) {
         sLast = now; sW = w;
         const sts = ix.map((k) => snd[k]), keys = new Set(); sts.forEach((t) => Object.keys(t).forEach((k) => keys.add(k)));
         keys.forEach((k) => { if (SKIPK.has(k) || sts[li][k] === undefined) return; let v = dmix(sts.map((t) => t[k]), w, li); if (window.__orbLaneHold) v = window.__orbLaneHold(k, v); state[k] = v; });
-        if (leadChanged) { sLead = leadNow; if (o.pat !== 'keys' && sts[li].seq) { const sq = cp(sts[li].seq); sq.bpm = o.bpm; state.seq = sq; } }
-        if (engine.ready && engine.state === state) engine.setState(state); else schedule();
+        if (leadChanged) { sLead = leadNow; if (o.pat !== 'keys'/*F{*//*P3*/ && !(window.__ofxAutoMorphOn && window.__ofxAutoMorphOn())/*}F*/ && sts[li].seq) { const sq = cp(sts[li].seq); sq.bpm = o.bpm; state.seq = sq; } }
+       /*F{*//*P3*/ if (window.__ofxLightPush && window.__ofxLightPush()) return;/*}F*/ if (engine.ready && engine.state === state) engine.setState(state); else schedule();
       }
       { const kpom = window.__ofxMorph; window.__ofxMorph = (slots, gn) => { try { soundMorph(gn); } catch (e) { console.error('ORB FX sound:', e); } kpom(slots, gn); }; }
       const soundNow = () => { sLead = -1; sW = null; sLast = 0; try { const g = O.live && O.live.g; if (g) soundMorph(g); } catch (e) { /* not yet */ } };
@@ -16144,7 +16144,53 @@ function mount(stage, engine) {
             P.slots = sl; P.names = na; state.ofxSound = sn; X().src = 'mosaic'; }
           else { tellSrc('NOT A 4-RIG FILE'); return; }
           force = true; soundNow(); schedule(); paintAll(); tellSrc('4-RIG LOADED'); } catch (e) { tellSrc('COULD NOT READ THAT FILE'); } });
-      rg2.append(clr, ex4, im4, f4);
+      rg2.append(clr, ex4, im4, f4);/*F{*//*P3*/
+      // ===== trial 123: AUTO MORPH (the ORB between automation loops) and light sound updates
+      const autoMorphOn = () => state.ofxAutoM !== false && (X().src === 'mosaic' || !!state.ofxOver) && SND().some(Boolean);
+      window.__ofxAutoMorphOn = autoMorphOn;
+      const amLast = [{}, {}, {}, {}];
+      function autoLanesFor(index) {
+        const snd = SND(), P = PC(), g = O.live && O.live.g; if (!g || !P) return null;
+        const ix = [0, 1, 2, 3].filter((k) => snd[k] && P.slots[k] && snd[k].seq && snd[k].seq.auto && snd[k].seq.auto.on !== false && snd[k].seq.auto.lanes);
+        if (!ix.length) return null;
+        let w = ix.map((k) => g[k] * g[k]); const s = w.reduce((a, b) => a + b, 0); if (s <= 1e-9) return null; w = w.map((v) => v / s);
+        const paths = new Set(); ix.forEach((k) => Object.keys(snd[k].seq.auto.lanes).forEach((p) => paths.add(p)));
+        const lanes = {};
+        paths.forEach((p) => { let a = 0, ws = 0;
+          ix.forEach((k, j) => { const sq = snd[k].seq, len = Math.max(1, sq.length || 16), lane = sq.auto.lanes[p]; let v = lane ? lane[index % len] : null;
+            if (v == null || Number.isNaN(Number(v))) v = amLast[k][p]; else amLast[k][p] = Number(v);
+            if (v == null) return; a += w[j] * v; ws += w[j]; });
+          if (ws > 0) { const arr = []; arr[index] = a / ws; lanes[p] = arr; } });
+        return lanes;
+      }
+      { const aa0 = applyAuto; applyAuto = function (index) {
+          if (window.MOSAIC_OFX && autoMorphOn()) { const L = autoLanesFor(index); if (L) { const sq = state.seq, keepA = sq.auto; sq.auto = { on: true, arm: false, dest: keepA && keepA.dest, lanes: L }; try { aa0(index); } finally { sq.auto = keepA; } return; } }
+          return aa0(index); }; }
+      // light sound updates: only the changed values to the voices
+      const LP_KEYS = ['bendRange', 'detune', 'unison', 'lfo', 'mod', 'layers', 'lfoB', 'lfoSeq'], LP_FXV = ['combOn', 'combTune', 'combFb', 'combMix', 'envOn', 'envSens', 'envRes', 'envRange', 'fgOn', 'fgCut', 'fgRes', 'fgDepth', 'fgSteps', 'duckOn', 'duckDepth', 'duckRelease', 'duckShape', 'duckRate'];
+      let lpLast = null, lpFull = 0, lpBpm = 0;
+      const lpFlat = (o, pre, out, n) => { if (n.c > 6000) return; if (o && typeof o === 'object') { for (const k of Object.keys(o)) lpFlat(o[k], pre ? pre + '.' + k : k, out, n); return; } out[pre] = o; n.c++; };
+      function lightPush() {
+        if (!window.MOSAIC_OFX || window.MosaicPlugin || !engine.ready || !engine.node || engine.state !== state || window.__ofxLightOff) return false;
+        const flat = {}, n = { c: 0 }; LP_KEYS.forEach((k) => { if (state[k] !== undefined) lpFlat(state[k], k, flat, n); });
+        const fx = state.fx || {}; LP_FXV.forEach((k) => { flat['~fx.' + k] = Array.isArray(fx[k]) ? fx[k].join(',') : fx[k]; });
+        const bpm = (state.seq && state.seq.bpm) || 120, now = performance.now();
+        const labs = ['wtLab', 'formulaLab', 'elementsLab'].some((k) => state[k] && state[k].on);
+        if (!lpLast || n.c > 6000 || bpm !== lpBpm || (labs && now - lpFull > 250)) { lpLast = flat; lpBpm = bpm; lpFull = now; return false; }
+        const set = []; let structural = false;
+        for (const k in flat) { const a = flat[k], b = lpLast[k]; if (a === b) continue; if (typeof a !== 'number' || typeof b !== 'number' || k.charAt(0) === '~') { structural = true; break; } set.push([k, a]); }
+        if (!structural) for (const k in lpLast) if (!(k in flat)) { structural = true; break; }
+        if (structural) { lpLast = flat; lpFull = now; return false; }
+        if (set.length) engine.node.port.postMessage({ type: 'patch', set });
+        lpLast = flat; engine.applyFx(); return true;
+      }
+      window.__ofxLightPush = lightPush;
+      // the AUTO MORPH switch (MORPH panel)
+      const amB = btn('switch', 'AUTO MORPH', 'Blend the corners\' automation loops by their share, step by step (off: the leading corner\'s sequence plays).');
+      amB.addEventListener('click', () => { state.ofxAutoM = state.ofxAutoM === false; amLast.forEach((m) => { for (const k in m) delete m[k]; }); schedule(); paintAll(); });
+      rg2.prepend(amB);
+      widgets.push({ path: 'ofx', paint: () => { if (window.MOSAIC_OFX) amB.classList.toggle('on', state.ofxAutoM !== false); } });
+/*}F*/
       widgets.push({ path: 'ofx', paint: () => { if (!window.MOSAIC_OFX) return; fm.classList.toggle('on', X().src === 'mosaic'); const sn = SND(); mBtns.forEach((b3, k) => b3.classList.toggle('on', !!sn[k])); } });
       setTimeout(() => { const LK = { layers: 'LYR', wtLab: 'WT', formulaLab: 'FRM', elementsLab: 'ELM', fx: 'FX' }; [...kpKeep.querySelectorAll('button')].forEach((b3, i) => { const key = KEEPS[i] && KEEPS[i][0]; if (key) b3.classList.add('orb-ho-lock-' + LK[key]); }); }, 0);
       // + MOSAIC: Mosaic's patterns overdubbed on the loop, both through the corners
@@ -16357,7 +16403,7 @@ function mount(stage, engine) {
         else if (!mosaicPage && sOn) { sOn = false; window.__ofxSoundHold = false; sTag.style.display = 'none'; if (sEditK >= 0) { sEditK = -1; soundNow(); } }
         if (sOn && sEditK >= 0 && performance.now() - sLastSave > 450) { sLastSave = performance.now(); const j = soundJ(); if (j !== sEditJ) { sEditJ = j; const sn = SND().slice(), t = JSON.parse(j); sn[sEditK] = t; state.ofxSound = sn; } }
       } catch (e) { console.error('ORB FX sound edit:', e); } }, 250);
-/*}F*/      window.__ofx = { X, play, stop, get playing() { return playing; }, get editK() { return editK; }, share, thr, renderDemo, fxMix };/*F{*//*OQ*/ window.__ofx.loadEntry = loadEntry; window.__ofx.pickOpen = pickOpen; window.__ofx.ents = ents;/*}F*//*F{*//*OW*/ window.__ofx.hoLoadBank = hoLoadBank; window.__ofx.hoBanks = hoBanks; window.__ofx.spring = () => spFrom;/*}F*//*F{*//*O3*/ window.__ofx.keyCorner = () => keyCorner;/*}F*/   // tests
+/*}F*/      window.__ofx = { X, play, stop, get playing() { return playing; }, get editK() { return editK; }, share, thr, renderDemo, fxMix };/*F{*//*OQ*/ window.__ofx.loadEntry = loadEntry; window.__ofx.pickOpen = pickOpen; window.__ofx.ents = ents;/*}F*//*F{*//*OW*/ window.__ofx.hoLoadBank = hoLoadBank; window.__ofx.hoBanks = hoBanks; window.__ofx.spring = () => spFrom;/*}F*//*F{*//*O3*/ window.__ofx.keyCorner = () => keyCorner;/*}F*//*F{*//*P3*/ window.__ofx.autoLanesFor = autoLanesFor; window.__ofx.lightPush = lightPush;/*}F*/   // tests
     })();
 /*}F*/    return pageNode;
   }
@@ -18061,7 +18107,8 @@ function mount(stage, engine) {
     if (page === 'lfo') { lfoEdKey = ''; }
     widgets.forEach(() => {
     });
-    if (engine.ready) engine.setState(state);
+/*F{*//*P3*/    if (window.__ofxLightPush && window.__ofxLightPush()) return;
+/*}F*/    if (engine.ready) engine.setState(state);
   }
 
   function syncStep(col) {
