@@ -12173,8 +12173,14 @@ function loadLastState() {
   }
 }
 
-function saveLastState(value) {
-  try {
+/*F{*//*P4*/
+// trial 124: the last-state save at most every 1.5 s (the latest), and at once when the tab is hidden or closed
+let lsPend = null, lsTimer = 0;
+function lsFlush() { lsTimer = 0; if (!lsPend) return; const v = lsPend; lsPend = null; try { localStorage.setItem(LAST_STATE, JSON.stringify(v)); } catch (err) { /* private mode or full */ } }
+window.addEventListener('pagehide', lsFlush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lsFlush(); });
+/*}F*/function saveLastState(value) {
+/*F{*//*P4*/  if (!window.__lsNow) { lsPend = value; if (!lsTimer) lsTimer = setTimeout(lsFlush, 1500); return; }
+/*}F*/  try {
     localStorage.setItem(LAST_STATE, JSON.stringify(value));
   } catch (err) {
     /* private mode */
@@ -13123,7 +13129,7 @@ class Engine {
 
     set(this.reverbWet.gain, Math.max(0, fx.reverbWet || 0));
     const decay = Math.min(6, Math.max(0.4, fx.reverbDecay || 2));
-    if (Math.abs(decay - this.reverbSeconds) > 0.25) this.setReverbDecay(decay);
+    if (Math.abs(decay - this.reverbSeconds) > 0.25/*F{*//*P4*/ && (!window.MOSAIC_OFX || (Math.abs(decay - this.reverbSeconds) > this.reverbSeconds * 0.2 && performance.now() - (this.__rvT || 0) > 700 && (this.__rvT = performance.now())))/*}F*/) this.setReverbDecay(decay);
 
     const air = fx.shimmerOn && fx.shimmerMode !== 'air' ? fx.shimmerLevel : 0;
     const pitch = fx.shimmerPitch || 196;
@@ -22203,7 +22209,7 @@ function mount(stage, engine) {
     const paint = () => {
       const raw = Number(getPath(spec.path));
       const current = Number.isFinite(raw) ? raw : spec.def;
-      const n = clamp(norm(current), 0, 1);
+      const n = clamp(norm(current), 0, 1);/*F{*//*P4*/ if (paint.__n === n && paint.__v === current) return; paint.__n = n; paint.__v = current;/*}F*/
       arc.style.strokeDashoffset = String(sweep * (1 - n));
       needle.setAttribute('transform', 'rotate(' + (-135 + n * 270) + ' 24 24)');
       value.textContent = spec.format ? spec.format(current) : String(current);
@@ -22331,7 +22337,8 @@ function mount(stage, engine) {
     return best;
   }
 
-  function paintAll() {
+/*F{*//*P4*/  { const paintAll0 = paintAll; let paintQ = 0; paintAll = function () { if (window.__paintNow) return paintAll0(); if (paintQ) return; paintQ = requestAnimationFrame(() => { paintQ = 0; paintAll0(); }); }; }
+/*}F*/  function paintAll() {
     widgets.forEach((widget) => widget.paint());
     nameBtn.textContent = state.name || 'Init';
     plugin.classList.toggle('layer-b', editLayer === 'B');
