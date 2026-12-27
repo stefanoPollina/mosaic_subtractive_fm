@@ -1369,7 +1369,8 @@ footer.bed {
 /*F{*//*OX*/
 .page-orb .orb-grid { margin-right: 14px; }   /* trial 115: the right edge inside the frame (as the Resonant pages) */
 body.ofx-mode .bed { grid-template-rows: 172px !important; }
-body.ofx-mode .bed > :not(.ofx-strip) { display: none !important; }
+body.ofx-mode .bed > :not(.ofx-strip) { display: none !important; }/*F{*//*P7*/
+.ofx-kbd2 { font-size: 10px; padding: 5px 8px; margin-left: auto; align-self: center; } .ofx-strip.ofx-msrc .ofx-kbd2 { display: none !important; }   /* trial 127: KEYBOARD with any source *//*}F*/
 body.ofx-mode .page-orb .orb-on, body.ofx-mode .page-orb .orb-presets, body.ofx-mode .page-orb .orb-lstrip { display: none !important; }
 body.ofx-mode .ofx-hide, body.ofx-mode .ofx-col .orb-morph .orb-line:has(.orb-presets) { display: none !important; }
 .ofx-strip { margin: 0 14px 4px 0; padding: 10px 12px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; height: 100%; box-sizing: border-box; overflow: hidden; }
@@ -16391,7 +16392,10 @@ function mount(stage, engine) {
 /*}F*//*F{*//*O6*/
       // ===== trial 121: every Mosaic page in ORB FX; edits on them go into the leading corner's sound
       setTimeout(() => { const tabs = document.querySelector('nav.tabs'); if (!tabs) return; [...tabs.querySelectorAll('button[data-page]')].forEach((b) => b.classList.remove('ofx-hide'));
-        const lf = tabs.querySelector('button[data-page="lfo"]'); if (lf) { const mn = lf.querySelector('.tab-main'), sb = lf.querySelector('.tab-sub'); if (mn) mn.textContent = 'LFO'; if (sb) sb.textContent = 'Sequencer'; } }, 40);   // two MOD tabs otherwise (Mosaic's matrix)
+        const lf = tabs.querySelector('button[data-page="lfo"]'); if (lf) { const mn = lf.querySelector('.tab-main'), sb = lf.querySelector('.tab-sub'); if (mn) mn.textContent = 'LFO'; if (sb) sb.textContent = 'Sequencer'; } }, 40);/*F{*//*P7*/
+      setTimeout(() => { document.querySelectorAll('nav.tabs .layer-edit button').forEach((b) => { b.classList.remove('ofx-hide'); b.style.visibility = ''; });   // trial 127: LAYER A / B back
+        const pl = document.querySelector('.ofx-strip .ofx-play'); if (pl && !document.querySelector('.ofx-kbd2')) { const k = document.createElement('button'); k.type = 'button'; k.className = 'ofx-kbd2'; k.textContent = 'KEYBOARD'; k.title = 'Show the keyboard in place of this strip.';
+          k.addEventListener('click', () => document.body.classList.add('ofx-keys')); pl.parentElement.appendChild(k); } }, 60);   // KEYBOARD beside PLAY/STOP when a loop is the source/*}F*/   // two MOD tabs otherwise (Mosaic's matrix)
       const SOUND_SKIP = ['fx', 'orb', 'ofx', 'ofxSound', 'ofxSeq', 'ofxOver'];
       const sTag = el('span', 'ofx-sedit', ''); sTag.style.display = 'none';
       setTimeout(() => { const tabs = document.querySelector('nav.tabs'); if (tabs) tabs.append(sTag); }, 50);
@@ -29271,7 +29275,8 @@ const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window
 .bka-chips{display:flex;flex-wrap:wrap;gap:4px}.bka-chip{font-size:9px;letter-spacing:.08em;padding:2px 6px;border:1px solid #3a3d42;border-radius:4px;color:#cfd5df}
 .bka-chip.on{border-color:var(--accent,#e2a84a);color:var(--accent,#e2a84a)}.bka-chip.off{opacity:.35}
 .bka-viz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bka-viz canvas{width:100%;height:58px;display:block;background:#06080b;border:1px solid #1c2028;border-radius:5px}
-.bka-viz small{display:block;font-size:8.5px;letter-spacing:.14em;color:#8a909b;margin-bottom:3px}
+.bka-viz small{display:block;font-size:8.5px;letter-spacing:.14em;color:#8a909b;margin-bottom:3px}/*F{*//*P7*/
+.bka-row>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bka-row.bka-offrow>span{opacity:.35}.bka-chips.bka-fx{height:43px;overflow:hidden;align-content:flex-start;min-width:0}.bka-chips .bka-more{color:var(--accent,#e2a84a);border-style:dashed}/*}F*/
 </style><script id="bk-about">
 (function(){
   const W={sine:'SIN',saw:'SAW',square:'SQR',triangle:'TRI',noise:'NSE',pink:'PNK'};
@@ -29296,7 +29301,14 @@ const iv=setInterval(()=>{try{if(go()){clearInterval(iv);window.__mfWait&&window
       `<div class=bka-row><b>ENGINES</b><div class=bka-chips>${eng}</div></div>`+
       (A?`<div class=bka-row><b>LAYER A</b><span>${esc(A)}</span></div>`:'')+(B?`<div class=bka-row><b>LAYER B</b><span>${esc(B)}</span></div>`:'')+
       `<div class=bka-row><b>FX</b><div class=bka-chips>${fxs}</div></div>`+
-      `<div class=bka-row><b>MOTION</b><span>${esc(motion.join(' · ')||'Play from the keys')}  ·  ${Math.round((st.seq&&st.seq.bpm)||120)} BPM</span></div>`;
+      `<div class=bka-row><b>MOTION</b><span>${esc(motion.join(' · ')||'Play from the keys')}  ·  ${Math.round((st.seq&&st.seq.bpm)||120)} BPM</span></div>`;/*F{*//*P7*/
+    { const rows = [...box.querySelectorAll('.bka-row')], byName = (n) => rows.find((r) => r.firstChild && r.firstChild.textContent === n), eng = byName('ENGINES'), fxR = byName('FX');
+      const offRow = (n) => { const r = document.createElement('div'); r.className = 'bka-row bka-offrow'; r.innerHTML = '<b>' + n + '</b><span>off</span>'; return r; };
+      if (!A && eng) eng.after(offRow('LAYER A')); if (!B) { const a = byName('LAYER A') || box.querySelector('.bka-offrow'); if (a) a.after(offRow('LAYER B')); }
+      const ch = fxR && fxR.querySelector('.bka-chips'); if (ch) { ch.classList.add('bka-fx'); const all = [...ch.children]; fxR.title = all.map((c) => c.textContent).join(' · ');
+        if (ch.scrollHeight > ch.clientHeight + 1) { const more = document.createElement('span'); more.className = 'bka-chip bka-more'; ch.appendChild(more); const hid = [];
+          while (all.length && ch.scrollHeight > ch.clientHeight + 1) { const c = all.pop(); hid.unshift(c.textContent); c.remove(); more.textContent = '+' + hid.length; }
+          more.title = hid.join(' · '); } } }/*}F*/
   }
   let wrap=null,simRef=null;
   function sim(){return document.querySelector('.bk-pane')}
