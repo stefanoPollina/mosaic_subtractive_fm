@@ -15533,7 +15533,8 @@ function mount(stage, engine) {
         ['TAPE SPACE', 'tape · chorus · delay', { tapeOn: true, tapeSat: 0.42, tapeHead: 0.5, tapeWow: 0.32, chorusOn: true, chorusRate: 0.3, chorusDepth: 0.35, chorusMix: 0.3, delaySync: '1/4', delayFb: 0.42, delayWet: 0.22, reverbWet: 0.14 }],
         ['FILTER DRIVE', 'filter · drive · chop', { busFilter: -0.5, busFilterRes: 0.6, drive: 0.42, tremOn: true, tremMode: 'trem', tremSync: '1/16', tremDepth: 0.55, reverbWet: 0.06 }],
         ['SHIMMER HALL', 'shimmer · granular · width', { shimmerOn: true, shimmerLevel: 0.28, reverbWet: 0.42, reverbDecay: 5.5, gcOn: true, gcMix: 0.25, gcSize: 220, gcDens: 12, widthOn: true, width: 1.6, rvToneOn: true, rvHp: 250, rvLp: 11000 }]];
-      const starter = (i) => Object.assign(STD(), cp(STARTERS[i][2]));
+/*F{*//*P6*/      STARTERS[3] = ['DRIP ECHO', 'drip filter · ping-pong', { mfOn: true, mfType: 'drip', mfMode: 'rain', mfCut: 900, mfRes: 0.68, mfMix: 0.6, mfGuard: 0.4, mfPing: 0.8, mfBubble: 0.55, ppOn: true, ppSync: '3/16', ppFb: 0.5, ppMix: 0.32, reverbWet: 0.18 }];   // trial 126: SHIMMER HALL out
+/*}F*/      const starter = (i) => Object.assign(STD(), cp(STARTERS[i][2]));
       const TIMES = [['1/16', 0.25, '1/16'], ['1/8', 0.5, '1/8'], ['1/8d', 0.75, '1/8.'], ['1/4', 1, '1/4'], ['1/4d', 1.5, '1/4.'], ['1/2', 2, '1/2']];
       const STICKS = [['PARADIDDLE', 'ABAABABBCDCCDCDD'], ['SINGLES', 'ABABABABCDCDCDCD'], ['DOUBLES', 'AABBAABBCCDDCCDD'], ['OFFBEAT', 'A-B-AAB-C-D-CCD-'], ['FOUR CORNERS', 'A---B---C---D---'], ['CLEAR', '----------------']];
       const toSt = (t) => t.split('').map((c) => CL.indexOf(c));
