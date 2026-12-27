@@ -1487,6 +1487,8 @@ body.ofx-mode.ofx-keys .ofx-back { display: inline-flex; margin-right: 8px; }
 .ofx-mf select { min-width: 110px; }
 /*}F*//*F{*//*O6*/
 .ofx-sedit { align-self: center; margin-left: 10px; font-size: 9px; letter-spacing: .14em; padding: 3px 8px; border-radius: 3px; color: #111; background: var(--c, #e2a84a); white-space: nowrap; }
+/*}F*//*F{*//*P5*/
+.page-orb .orb-grid { margin-left: 23px; }   /* trial 125: the same gap both sides (9 + 23 = 32), the pad centred */
 /*}F*//*F{*//*PC*/
 .page-orb .orb-pc-slot { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .page-orb .orb-pc-slot .orb-pc-name { font-size: 11px; letter-spacing: .06em; color: var(--c, #e2a84a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -15836,7 +15838,7 @@ function mount(stage, engine) {
       setInterval(() => { try {
         document.querySelectorAll('.overlay-card em').forEach((e) => { if (e.textContent === 'MOSAIC') e.textContent = 'ORB FX'; });
         if (state !== seen) { seen = state;/*F{*//*OQ*/ keepCorners();/*}F*/ X(); ensureCorners(); if (playing) state.seq.bpm = X().bpm; force = true; schedule(); paintAll(); paintEd(); }
-        const o = X(); if (playing && state.seq && state.seq.bpm !== o.bpm) { state.seq.bpm = o.bpm; schedule(); }
+/*F{*//*P5*/ ofxBpmSync();/*}F*/        const o = X(); if (playing && state.seq && state.seq.bpm !== o.bpm) { state.seq.bpm = o.bpm; schedule(); }
         const fxOn = !!(fxPage && fxPage.classList.contains('on'));
         if (fxOn && (editK < 0 || pendingEdit >= 0)) { startEdit(pendingEdit >= 0 ? pendingEdit : lead); pendingEdit = -1; }
         else if (!fxOn && editK >= 0) endEdit();
@@ -15885,7 +15887,7 @@ function mount(stage, engine) {
       { const kpom = window.__ofxMorph; window.__ofxMorph = (slots, gn) => { try { soundMorph(gn); } catch (e) { console.error('ORB FX sound:', e); } kpom(slots, gn); }; }
       const soundNow = () => { sLead = -1; sW = null; sLast = 0; try { const g = O.live && O.live.g; if (g) soundMorph(g); } catch (e) { /* not yet */ } };
       async function playMosaic() {
-        await ready(); stopSrc(); const o = X(); state.seq.bpm = o.bpm; soundNow(); mStart = performance.now();
+        await ready(); stopSrc();/*F{*//*P5*/ ofxBpmSync();/*}F*/ const o = X(); state.seq.bpm = o.bpm; soundNow(); mStart = performance.now();
         if (o.pat === 'keys') { try { sequencer.stop(); } catch (e) { /* none */ } playing = true; loopT0 = engine.ctx.currentTime + 0.05; }
         else { sequencer.start(); playing = true; loopT0 = engine.ctx.currentTime + 0.06; setTimeout(() => { if (sequencer.startAt) loopT0 = sequencer.startAt; }, 150); }
         thr.wins = []; thr.lastN = -1; pt0 = null; force = true; schedule(); paintAll(); paintStrip();
@@ -16411,6 +16413,12 @@ function mount(stage, engine) {
         else if (!mosaicPage && sOn) { sOn = false; window.__ofxSoundHold = false; sTag.style.display = 'none'; if (sEditK >= 0) { sEditK = -1; soundNow(); } }
         if (sOn && sEditK >= 0 && performance.now() - sLastSave > 450) { sLastSave = performance.now(); const j = soundJ(); if (j !== sEditJ) { sEditJ = j; const sn = SND().slice(), t = JSON.parse(j); sn[sEditK] = t; state.ofxSound = sn; } }
       } catch (e) { console.error('ORB FX sound edit:', e); } }, 250);
+/*}F*//*F{*//*P5*/
+      // ===== trial 125: the tempo both ways (MOSAIC SOUND: a tempo set on Mosaic's side wins, the BPM knob follows)
+      let bpmForced = null;
+      function ofxBpmSync() { const o = X(), sb = state.seq && +state.seq.bpm;
+        if (X().src === 'mosaic' && bpmForced !== null && Number.isFinite(sb) && sb !== bpmForced && sb !== o.bpm) { o.bpm = Math.max(50, Math.min(220, sb)); paintAll(); }
+        bpmForced = o.bpm; }
 /*}F*/      window.__ofx = { X, play, stop, get playing() { return playing; }, get editK() { return editK; }, share, thr, renderDemo, fxMix };/*F{*//*OQ*/ window.__ofx.loadEntry = loadEntry; window.__ofx.pickOpen = pickOpen; window.__ofx.ents = ents;/*}F*//*F{*//*OW*/ window.__ofx.hoLoadBank = hoLoadBank; window.__ofx.hoBanks = hoBanks; window.__ofx.spring = () => spFrom;/*}F*//*F{*//*O3*/ window.__ofx.keyCorner = () => keyCorner;/*}F*//*F{*//*P3*/ window.__ofx.autoLanesFor = autoLanesFor; window.__ofx.lightPush = lightPush;/*}F*/   // tests
     })();
 /*}F*/    return pageNode;
