@@ -15140,7 +15140,16 @@ function mount(stage, engine) {
       const fill = () => { const e = pcS().engine; if (selFor === e) return; selFor = e; sel.innerHTML = '';
         const o0 = el('option', '', 'LOAD…'); o0.value = ''; sel.append(o0);
         FACTORY.forEach((p) => { if (!usable(p, e)) return; const o = el('option', '', p.name); o.value = p.name; sel.append(o); }); };
-      sel.addEventListener('focus', fill); sel.addEventListener('pointerdown', fill);
+      sel.addEventListener('focus', fill); sel.addEventListener('pointerdown', fill);/*F{*//*Q8*/
+      const hxFill = () => { const e = pcS().engine, H = window.MosaicHelix, A = H && H.all ? H.all() : null; if (!A) return; const key = e + '|' + A.length; if (sel._hxKey === key) return;
+        const C = window.__pcHx || (window.__pcHx = {}); if (!C[key]) { C[key] = []; A.forEach((x, i) => { if (e !== 'm') { let st; try { st = H.stateOf(x); } catch (_) { return; } if (!st || !usable(st, e)) return; } C[key].push(i); }); }
+        sel._hxKey = key; sel._hx = A; selFor = e; sel.innerHTML = ''; const o0 = el('option', '', 'LOAD…'); o0.value = ''; sel.append(o0); const G = new Map();
+        C[key].forEach((i) => { const x = A[i], g = x.group || x.category || 'Other'; if (!G.has(g)) { const og = el('optgroup', ''); og.label = g; G.set(g, og); } const o = el('option', '', x.name); o.value = 'hx:' + i; G.get(g).append(o); });
+        G.forEach((og) => sel.append(og)); };
+      sel.addEventListener('focus', hxFill); sel.addEventListener('pointerdown', hxFill);
+      sel.addEventListener('change', () => { const v = sel.value; if (v.indexOf('hx:') !== 0) return; sel.value = ''; const x = sel._hx && sel._hx[+v.slice(3)]; if (!x) return;
+        let st; try { st = normalize(clone(window.MosaicHelix.stateOf(x))); } catch (_) { return; } const part = pcPart(st, pcS().engine); if (!part) return;
+        const sl = pcS().slots.slice(), na = pcS().names.slice(); sl[k] = part; na[k] = x.name; pcPut({ slots: sl, names: na }); });   // trial 128: the whole bank/*}F*/
       sel.addEventListener('change', () => { const n = sel.value; sel.value = ''; if (!n) return; const p = FACTORY.find((q) => q.name === n); if (!p) return;
         const st = normalize(clone(p)), part = pcPart(st, pcS().engine); if (!part) return;
         const sl = pcS().slots.slice(), na = pcS().names.slice(); sl[k] = part; na[k] = n; pcPut({ slots: sl, names: na }); });
@@ -15439,7 +15448,7 @@ function mount(stage, engine) {
 /*F{*//*Q4*/      if (s.skin === 'spiral4') drawWells(x, W, H, s, L);
 /*}F*/      // the sound now, around the X / Y point
       const cx = px(s.x), cy = py(s.y), Rr = Math.min(W, H);
-      if (s.view !== 'off' && s.on) {
+      if (s.view !== 'off' && s.on/*F{*//*Q8*/ || (s.view !== 'off' && s.pc && s.pc.on)/*}F*/) {
         const b = s.view === 'rings' ? bands() : null;
         if (s.view === 'star'/*F{*//*S8*/ && false/*}F*/ && !window.MosaicPlugin) {
           // four stars over each other: each engine's own spectrum, in its corner's colour, its size following its share. The
